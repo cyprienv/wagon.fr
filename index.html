@@ -15,10 +15,10 @@
 /* jour crème, nuit noir légèrement crème */
 :root{color-scheme:light;--bg:#faf3e6;--card:#fffdf8;--ink:#2c2824;--gris:#6b645b;--bleu:#1d3a57;--vert:#487700;--nte:#1d3a57;--ok:#487700;--ko:#b93800;
 --france:#fffdf8;--bord:#c9bba3;--quai:#f1e6d0;--fD:#dfe7ee;--fA:#e3edc8;--sD:#46606f;--sA:#536036;--cD:#1d3a57;--cA:#456f00;--sur:#fff;--mer:#cfe3ea;--vois:#efe6d4;--cote:#d9ccb4}
-:root.nuit{color-scheme:dark;--bg:#1a1713;--card:#28231d;--ink:#f7eede;--gris:#b9ae9d;--bleu:#48b3e8;--vert:#9ccb3b;--nte:#005a89;--ok:#a6d64a;--ko:#ff9f6e;
---france:#2d2820;--bord:#8d806d;--quai:#6f6455;--fD:#16303f;--fA:#29351a;--sD:#a9c6d6;--sA:#c0cda4;--cD:#6cc5f1;--cA:#acd750;--sur:#1a1713;--mer:#142630;--vois:#26211b;--cote:#453c30}
+:root.nuit{color-scheme:dark;--bg:#1a1713;--card:#28231d;--ink:#f7eede;--gris:#b9ae9d;--bleu:#a9c4e0;--vert:#9ccb3b;--nte:#23415f;--ok:#a6d64a;--ko:#ff9f6e;
+--france:#2d2820;--bord:#8d806d;--quai:#6f6455;--fD:#1d2c3c;--fA:#29351a;--sD:#a9bccd;--sA:#c0cda4;--cD:#a9c4e0;--cA:#acd750;--sur:#1a1713;--mer:#142630;--vois:#26211b;--cote:#453c30}
 /* une couleur par type de train : t carte, a liseré, l tracé sur la carte, s texte secondaire */
-.ter{--t:#1d3a57;--a:#7fd0f5;--l:#1d3a57;--s:#d3eaf7}
+.ter{--t:#0075b8;--a:#7fd0f5;--l:#0088ce;--s:#d3eaf7}
 .inoui{--t:#3c3732;--a:#cd0037;--l:#cd0037;--s:#dcd5cb}
 .ouigo{--t:#006a74;--a:#e0005f;--l:#009aa6;--s:#cdeef1}
 .tgv{--t:#8c005d;--a:#ffb612;--l:#a1006b;--s:#f6d3e7}
@@ -183,7 +183,7 @@ button{-webkit-tap-highlight-color:transparent}
 @supports(corner-shape:squircle){.nte,.fi,.ar,#rame,#suivi,#pt footer,#trouve,.aut button,.list>li,.r,.qv,.q b,.li u,.ar u{corner-shape:superellipse(1.4)}}
 /* de jour, les fiches sont claires avec du texte foncé, dans la couleur du train */
 :root:not(.nuit) :is(.fi,#suivi){--fb:color-mix(in srgb,var(--t) 12%,#fffdf8);--fg:#2c2824;--s:color-mix(in srgb,var(--t) 34%,#544c45);--vo:color-mix(in srgb,var(--t) 13%,transparent);--pl:var(--t);--pt:#fff;--pi:color-mix(in srgb,var(--t) 40%,#fff)}
-:root:not(.nuit) :is(.ter .fi,#suivi.ter){--fb:#e1e9f1;--s:#4b5f72;--vo:#1d3a571c}
+:root:not(.nuit) :is(.ter .fi,#suivi.ter){--fb:#dff0fa;--s:#42606f;--vo:#0075b81f}
 :root:not(.nuit) :is(.inoui .fi,#suivi.inoui){--fb:#fceeeb;--s:#70545a;--vo:#cd003717;--pl:#cd0037;--pi:#e79aab}
 </style>
 </head>
