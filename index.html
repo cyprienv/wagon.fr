@@ -129,6 +129,7 @@ h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
 #pt footer{background:var(--card);border-radius:30px;padding:18px 22px}
 .fi{background:var(--t);color:#fff;border-radius:30px;padding:24px 24px 26px;font-size:15px}
 .fi .l1{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:15px}.fi .l1 b{font-weight:500}.fi .l1 span{background:#ffffff26;border-radius:18px;padding:6px 14px;font-weight:600;white-space:nowrap}.fi .l1 .ret{background:#ffb612;color:#2c2824}
+#fi .qv{display:flex;align-items:center;gap:16px;background:#ffffff1c;border-radius:20px;padding:14px 18px;margin:22px 0 0}.qv svg{width:52px;height:56px;flex:none}.qv b{display:block;font-size:20px;line-height:1.2;font-weight:600;letter-spacing:-.015em}.qv span{display:block;font-size:15px;color:var(--s);margin-top:2px}
 .fi .so{color:var(--s);font-size:15px}
 .fi h2{font-size:30px;line-height:1.08;font-weight:600;letter-spacing:-.035em;margin:22px 0 6px;text-wrap:balance}
 .fi .av{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:26px 0 30px}.fi .av b{display:block;margin-top:3px;font-size:24px;line-height:1.1;font-weight:500;letter-spacing:-.02em}
@@ -240,6 +241,8 @@ function cote(uic,t,voie){const g=GARES[uic],c=g.c[voie];if(!c)return'';if(c=='2
  else{const st=t.st,v=plat(st?.length?(t.s=='D'?st[0][0]:st.at(-1)[0]):t.d);if(!st&&g.flou?.test(v))return'';
   const bout=g.e.test(v)?1:g.o.test(v)?-1:0;if(!bout)return'';vers=t.s=='D'?bout>0:bout<0}
  return vers?c:c=='G'?'D':'G'}
+// le train vu de dessus, qui avance vers le haut, et le quai de son côté
+const blocQuai=(c,v,est)=>`<div class="qv"><svg viewBox="0 0 52 56" aria-hidden="true"><path d="M17 54V15Q17 3 26 3T35 15V54Z" fill="none" stroke="#fff" stroke-width="2"/><path d="M21.500 27 26 21.500 30.500 27M26 22V40" fill="none" stroke="#fff" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/>${c!='D'?'<rect x="2" y="3" width="9" height="51" rx="2.500" fill="#ffb612"/>':''}${c!='G'?'<rect x="41" y="3" width="9" height="51" rx="2.500" fill="#ffb612"/>':''}</svg><div><b>Voie ${esc(v)}, quai ${c=='2'?'des deux côtés':c=='G'?'à gauche':'à droite'}</b><span>${est?'Voie estimée, sens':'Dans le sens'} de la marche</span></div></div>`;
 const coteTxt=c=>c?`<div class="cq"><i class="${c=='G'?'g':c=='D'?'dr':'g dr'}"></i>${c=='2'?'Quai des deux côtés':c=='G'?'Quai à gauche':'Quai à droite'}</div>`:'';
 
 /* ---------- accueil ---------- */
@@ -351,12 +354,13 @@ async function pageTrain(){
  const e=t.an?null:etat(t),trajet=`${esc(nom(t.on))} – ${esc(nom(t.dn))}`;
  if(!e){fi.innerHTML=`<div class="l1"><b>${trajet}</b><span class="ret">Supprimé</span></div>`;ar.hidden=true;cacheCarte();return}
  const{st,i,parti,quai,n,D,F,av,reste}=e,k=quai>=0?quai:i,x=st[k],H=m=>iso(m).slice(11),ret=Math.round((t.r||0)/60),der=st.length-1;
- const C=(q,v)=>{const c=GARES[st[q].u]&&v&&q>0?cote(st[q].u,{s:'A',d:nom(t.on),st:[[nomGare(st[q-1].u,t)]]},v):'';return c?`quai ${c=='2'?'des deux côtés':c=='G'?'à gauche':'à droite'}`:''};
+ const C=(q,v)=>!GARES[st[q].u]||!v?'':q>0?cote(st[q].u,{s:'A',d:nom(t.on),st:[[nomGare(st[q-1].u,t)]]},v):der?cote(st[q].u,{s:'D',d:nom(t.dn),st:[[nomGare(st[1].u,t)]]},v):'';
  let voie=x?.v,est=false;if(x&&!voie&&k>0&&GARES[x.u]){const moi=T;voie=await voiePrevue(x.u,iso(x.a).slice(0,10),T);est=!!voie;if(T!=moi)return}
  const arret=x&&k>0&&k<der?x.d-x.a:0,c=x?C(k,voie):'';
  fi.innerHTML=`<div class="l1"><b>${trajet}</b><span class="${ret>0?'ret':''}">${ret>0?`+${ret} min`:'À l’heure'}</span></div>
  <h2>${esc(nomGare((x||st[der]).u,t))}</h2>
- <p>${!x?'Le train est arrivé.':quai>=0?`Départ ${x.d-n<1?'imminent':'dans '+dans(Math.ceil(x.d-n))}`:!parti?`Départ ${reste<1?'imminent':'dans '+dans(reste)}`:reste<1?'Arrivée imminente':`Arrivée dans ${dans(reste)}`}${voie?`, voie ${esc(voie)}${est?' estimée':''}`:''}${c?`, ${c}`:''}</p>
+ <p>${!x?'Le train est arrivé.':quai>=0?`Départ ${x.d-n<1?'imminent':'dans '+dans(Math.ceil(x.d-n))}`:!parti?`Départ ${reste<1?'imminent':'dans '+dans(reste)}`:reste<1?'Arrivée imminente':`Arrivée dans ${dans(reste)}`}${voie&&!c?`, voie ${esc(voie)}${est?' estimée':''}`:''}</p>
+ ${c?blocQuai(c,voie,est):''}
  <div class="av"><div><span class="so">Arrivée</span><b>${!x?H(st[der].a):k==0?'–':H(x.a)}</b></div><div><span class="so">Départ</span><b>${!x||k==der?'–':H(x.d)}</b>${arret>0?`<span class="so">${arret} min d’arrêt</span>`:''}</div></div>
  <div class="tps" role="progressbar" aria-label="Avancement du trajet" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(e.f*100)}"><div class="f" style="width:${e.f*100}%"></div>${st.slice(1,-1).map((_,q)=>`<i style="left:${(q+1)/der*100}%"></i>`).join('')}</div>
  <div class="bt"><span>${H(D)}</span><span>${av>=1?'Trajet terminé':parti||av>0?`Encore ${dans(Math.ceil(F-Math.max(n,D)))}`:`Trajet de ${dans(F-D)}`}</span><span>${H(F)}</span></div>
