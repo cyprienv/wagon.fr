@@ -1,0 +1,10 @@
+name: Rames (provisoire)
+on: {push: {branches: [temp-rames]}}
+permissions: {contents: write}
+jobs:
+  lire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -u lire.py
