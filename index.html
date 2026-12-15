@@ -61,10 +61,9 @@ h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
 #suivi .pro{margin-top:18px;font-size:16px;line-height:1.45}#suivi .pro b{font-weight:500}
 #suivi .ac{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px}#suivi .ac button{text-align:center;white-space:nowrap}#suivi .ac [data-a=voir]{grid-column:1/3}#suivi .ac [data-a=stop]:first-child{grid-column:1/3}#suivi .ac button{min-height:44px;border-radius:22px;padding:0 8px;background:var(--vo,#ffffff26);font-weight:500}#suivi .ac [aria-pressed=true]{background:var(--pl,#fff);color:var(--pt,var(--t))}
 #suivi .no{color:var(--s);font-size:15px;margin-top:12px}
-.nte{position:relative;display:block;width:100%;min-height:300px;border-radius:32px;background:var(--nte);color:#fff;padding:30px 26px 62px;isolation:isolate}
+.nte{position:relative;display:block;width:100%;min-height:0;border-radius:32px;background:var(--nte);color:#fff;padding:30px 26px 30px;isolation:isolate}
 .nte h2{font-size:clamp(34px,9vw,48px);line-height:1.06;font-weight:400;letter-spacing:-.02em;margin-top:0}
-.nte>svg{position:absolute;right:0;top:34px;width:min(54%,320px);z-index:-1}.nte>.lan{right:auto;top:auto;bottom:-21px;left:50%;width:150px;height:22px;margin-left:-75px;fill:var(--nte);z-index:0}
-.nte .plus{position:absolute;left:0;right:0;bottom:-8px;z-index:1;display:grid;justify-items:center;gap:6px;font-size:14px}.nte .plus svg{width:16px;height:8px}
+.nte>svg{position:absolute;right:0;top:34px;width:min(54%,320px);z-index:-1}
 #nteL{display:grid;gap:13px;margin-top:62px}
 .li{display:grid;grid-template-columns:3em 1fr auto;gap:8px;align-items:center;font-size:15px;line-height:1.25}
 .li i{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -73,7 +72,7 @@ h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
 .nte .li u{background:#fff;color:var(--t)}
 .nte .li{font-size:16px;grid-template-columns:3.2em 1fr auto}
 .aut{display:grid;gap:12px;margin-top:20px}
-.aut button{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:18px;align-items:center;min-height:104px;background:var(--card);border-radius:28px;padding:20px 22px}
+.aut button{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:18px;align-items:center;min-height:84px;background:var(--card);border-radius:26px;padding:14px 22px}
 .aut h3{font-size:clamp(16px,4.9vw,19px);line-height:1.2;font-weight:400;letter-spacing:-.01em;text-wrap:balance}
 .aut .ls{display:grid;gap:10px}
 .aut .li{grid-template-columns:2.9em 1fr auto}.aut .li i{color:var(--gris)}.aut .li u{background:var(--bg);color:var(--ink)}
@@ -85,34 +84,32 @@ h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
 .rond{width:48px;height:48px;border-radius:50%;background:var(--card);display:grid;place-items:center}
 .tete h1{font-size:clamp(22px,5.8vw,34px);line-height:1.12;font-weight:450;letter-spacing:-.025em;text-wrap:balance}
 #clock{font-size:clamp(20px,5.2vw,28px);font-weight:400;letter-spacing:-.02em}
-.outils{display:flex;flex-wrap:wrap;gap:12px;margin:24px 0 12px}
+.outils{display:flex;margin:24px 0 18px}
 .seg{display:flex;flex:1 1 100%;background:var(--card);border-radius:28px;padding:5px}
 .seg button{flex:1;height:44px;border-radius:23px;font-weight:500;text-align:center}
 .seg [aria-pressed=true]{color:#fff;background:var(--bleu)}.seg #bA[aria-pressed=true]{background:var(--vert)}.nuit .seg [aria-pressed=true]{color:#1a1713}
-#q{flex:1 1 220px;height:52px;border:0;border-radius:26px;background:var(--card);padding:0 22px}#q::placeholder{color:var(--gris)}
+
 #info{color:var(--gris);font-size:15px;margin:0 6px 12px}
 .col{--retard:var(--ko)}
 .col h2{display:none}
 .vD .col.A,.vA .col.D{display:none}
-.list{display:grid;gap:12px}.list>li{--s:var(--doux);background:var(--fond);border-radius:28px;overflow:hidden}
+.list{display:grid;gap:8px}.list>li{--s:var(--doux);background:var(--fond);border-radius:24px;overflow:hidden}
 .list .j{background:none!important;color:var(--ink);padding:20px 6px 4px;font-size:17px;font-weight:500;letter-spacing:-.02em;border-radius:0}
 .list .v{background:var(--card);padding:26px 20px;color:var(--ink)}
-.r{position:relative;display:grid;grid-template-columns:54px 1fr 64px;gap:14px;align-items:center;width:100%;padding:20px 18px 20px 22px}
-.r{border-radius:28px}.r:focus-visible{outline-offset:-4px}
-.h{font-size:19px;font-weight:450;line-height:1.2}.h s{display:block;font-size:15px;font-weight:400;color:var(--s)}
-.late .h{color:var(--retard)}
-.d{font-size:18px;font-weight:500;line-height:1.25;letter-spacing:-.01em}
-.m{font-size:15px;color:var(--s);margin-top:8px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}.ty{font-style:normal;background:var(--t);color:#fff;border-radius:9px;padding:2px 9px;font-size:14px;font-weight:450;white-space:nowrap}.inoui .ty{background:var(--a)}.late .m b,.sup .m b{color:var(--retard);font-weight:500}
-.cq{display:flex;align-items:center;gap:8px;font-size:15px;margin-top:8px;font-weight:400}
-.cq i{width:18px;height:14px;border:1.500px solid var(--s);border-radius:4px;flex:none}
+.r{display:grid;gap:7px;width:100%;padding:12px 16px 12px 20px;border-radius:24px}.r:focus-visible{outline-offset:-4px}
+.l1,.l2{display:flex;align-items:center;gap:10px}.l1{align-items:baseline;white-space:nowrap}.l2{min-height:32px}
+.l1 s{font-size:14px;color:var(--s);margin-right:-3px}.h,.d{font-size:18px;line-height:1.3}.h{font-weight:400}.late .h{color:var(--retard)}
+.d{font-weight:500;letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis}
+.ty{font-style:normal;background:var(--t);color:#fff;border-radius:8px;padding:2px 8px;font-size:13px;font-weight:450;white-space:nowrap}.inoui .ty{background:var(--a)}.an{color:var(--retard);font-size:14px;font-weight:500}
+.cq{display:flex;align-items:center;gap:7px;font-size:14px;color:var(--ink);white-space:nowrap}
+.cq i{width:17px;height:14px;border:1.500px solid var(--s);border-radius:4px;flex:none}
 .cq .g{border-left:5px solid var(--vif)}.cq .dr{border-right:5px solid var(--vif)}
 .sup .d,.sup .h{text-decoration:line-through;opacity:.7}
-.q{text-align:center;line-height:1.3;display:grid;justify-items:center;gap:6px;font-size:13px;color:var(--s)}
-.q b{display:grid;place-items:center;width:48px;height:44px;border-radius:15px;font-size:20px;font-weight:500;line-height:1;letter-spacing:-.03em;border:2px solid transparent}
-.q .o{background:var(--vif);color:var(--sur)}.q .e{border:1.500px dashed var(--vif);color:var(--vif)}.q .n{font-weight:400}
-.x{padding:4px 24px 24px 22px;font-size:15px}.x p+p,.x ul+p,.x p+ul{margin-top:10px}
-.x ul{display:grid;gap:6px}.x ul li{background:none!important;display:grid;grid-template-columns:4.6em 1fr 7.4em;gap:10px;align-items:center}
-.x ul i{display:block;height:8px;border-radius:4px;background:var(--vif)}.x .st{color:var(--s)}
+.q{display:grid;place-items:center;min-width:42px;height:32px;padding:0 8px;border-radius:11px;font-size:17px;font-weight:500;line-height:1;border:1.500px solid transparent}.l2 .q{margin-left:auto}
+.q.o{background:var(--vif);color:var(--sur)}.q.e{border:1.500px dashed var(--vif);color:var(--vif)}.q.n{font-weight:400;color:var(--s)}
+.x{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;margin:0 16px 0 20px;padding:14px 0 18px;border-top:1px solid color-mix(in srgb,var(--s) 28%,transparent);font-size:14px;color:var(--s)}
+.x dl{margin:0;display:grid;grid-template-columns:auto auto;gap:4px 12px;white-space:nowrap}.x dd{margin:0;color:var(--ink);font-weight:500}
+.qs{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px}.qs div{display:grid;justify-items:center;gap:4px}.qs span{color:var(--ink);font-size:13px}
 /* page du train : la France en grand, qui reste en haut quand on descend */
 #pt{max-width:none;padding:0;position:relative}
 .carte{position:absolute;inset:0 0 auto;height:100svh;overflow:hidden;background:var(--mer);-webkit-mask:linear-gradient(#000 66%,transparent 96%);mask:linear-gradient(#000 66%,transparent 96%)}
@@ -152,18 +149,19 @@ h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
 #rame img{display:block;height:56px;width:auto;max-width:none}#rame .rl{height:5px;background:var(--bord);margin:0 -26px;min-width:calc(100% + 52px)}
 #rame p{color:var(--gris);font-size:15px;padding:18px 26px 0}
 footer{color:var(--gris);font-size:15px;padding:22px 6px 0}footer p+p{margin-top:8px}footer a{color:inherit}
+@media(max-width:379px){.lg{display:none}}
 @media(max-width:899px){.fi{padding:22px 24px}.fi h2{margin:16px 0 4px}#fi .qv{margin-top:16px}.fi .av{margin:18px 0 20px}.fi .ac{margin-top:20px}}
 @media(min-width:900px){
  .w{padding:36px 28px 48px}
  #home{grid-template-columns:1.05fr 1fr;gap:20px;align-items:start}
- .nte{min-height:400px;margin-top:20px}.nte>svg:not(.lan){top:56px}#nteL{margin-top:104px}.aut{gap:14px;margin-top:0}.aut button{padding:22px 28px}.aut h3{font-size:21px}#home footer{grid-column:1/3}
- .seg{display:none}#q{flex:0 1 380px}
+ .nte{min-height:0;margin-top:20px}.nte>svg{top:56px}#nteL{margin-top:104px}.aut{gap:14px;margin-top:0}.aut button{padding:16px 28px}.aut h3{font-size:21px}#home footer{grid-column:1/3}
+ .seg{display:none}
  .carte{-webkit-mask:linear-gradient(#000 90%,transparent);mask:linear-gradient(#000 90%,transparent)}
  #passe{position:fixed;left:0;right:460px;bottom:22px;height:60px}#passe img{height:52px}
  #vt,#vt.seul{width:460px;margin:-48px 0 0 auto;padding:0 24px 24px}#pt .tete{padding:24px 24px 0;width:calc(100% - 460px)}
  .cols{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
  .vD .col.A,.vA .col.D{display:block}.col h2{display:block;padding:8px 6px 16px;font-size:22px;font-weight:450;letter-spacing:-.03em;position:sticky;top:0;background:var(--bg);color:var(--c);z-index:2}
- .r{padding:20px 24px}.list .v{padding-inline:24px}.x{padding:4px 24px 24px 92px}
+ .r{padding:12px 20px 12px 24px}.x{margin:0 20px 0 24px}.list .v{padding-inline:24px}
 }
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 /* coins adoucis (comme sur iOS) là où le navigateur sait le faire */
@@ -182,7 +180,7 @@ footer{color:var(--gris);font-size:15px;padding:22px 6px 0}footer p+p{margin-top
   <button class="nte" id="nte" type="button" style="margin-top:22px">
    <h2>Gare de<br>Nantes</h2><div id="nteL"></div>
    <svg viewBox="0 0 320 190" aria-hidden="true"><path d="M0 176h370" stroke="#7fc3e6" stroke-width="4"/><path d="M370 26H214C150 26 96 62 44 118c-18 19-22 40 6 44h320z" fill="#fffaf0"/><path d="M370 128H35c-6 18 0 31 15 34h320z" fill="#ded5c6"/><path d="M370 112H50l-15 16h335z" fill="#e05206"/><path d="M190 36c-44 10-80 36-112 70l62-6c20-18 42-34 66-44 14-6 6-24-16-20z" fill="#2c2824"/><path d="M228 52h52a8 8 0 0 1 8 8v24a8 8 0 0 1-8 8h-76c8-16 16-28 24-40zM304 52h66v40h-66a8 8 0 0 1-8-8V60a8 8 0 0 1 8-8z" fill="#3c3732"/><path d="M58 132l26-4-6 12-24 2z" fill="#ffb612"/><g fill="#2c2824"><path d="M120 162h84v10h-84zM262 162h84v10h-84z"/><circle cx="140" cy="172" r="11"/><circle cx="184" cy="172" r="11"/><circle cx="282" cy="172" r="11"/><circle cx="326" cy="172" r="11"/></g></svg>
-   <span class="plus">Voir tous les horaires<svg viewBox="0 0 16 8" aria-hidden="true"><path d="M2 1.500 8 6.500l6-5" fill="none" stroke="currentColor" stroke-width="1.500" stroke-linecap="round" stroke-linejoin="round"/></svg></span><svg class="lan" viewBox="0 0 150 22" aria-hidden="true"><path d="M0 0C34 0 34 22 62 22H88C116 22 116 0 150 0Z"/></svg></button>
+   </button>
  </div>
  <div class="aut" id="aut"></div>
  <footer><p id="maj"></p><p class="src"></p></footer>
@@ -195,10 +193,10 @@ footer{color:var(--gris);font-size:15px;padding:22px 6px 0}footer p+p{margin-top
 <main class="w vD" id="gare" hidden>
  <div class="tete"><button class="rond ret0" id="retour" type="button" aria-label="Retour à l’accueil"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M13.500 4.500L7 11l6.500 6.500"/></svg></button><h1 id="nom"></h1><div id="clock"></div></div>
  <div class="outils"><div class="seg"><button id="bD" type="button" aria-pressed="true">Départs</button><button id="bA" type="button" aria-pressed="false">Arrivées</button></div>
- <input id="q" type="search" placeholder="Filtrer par ville ou numéro" aria-label="Filtrer par ville ou numéro"></div>
- <p id="info" role="status"></p>
+ </div>
+ <p id="info" role="status" hidden></p>
  <div class="cols"><section class="col D"><h2>Départs</h2><ul class="list" id="lD"></ul></section><section class="col A"><h2>Arrivées</h2><ul class="list" id="lA"></ul></section></div>
- <footer><p>Case pleine : voie publiée par la SNCF, en général une vingtaine de minutes avant le départ. Case en pointillés : voie estimée d’après les jours précédents, à vérifier en gare.</p><p>Le côté du quai est donné dans le sens de la marche, au départ pour les départs et à l’arrivée pour les arrivées. Il vient du plan OpenStreetMap et il est absent quand la direction n’est pas sûre.</p><p class="src"></p></footer>
+ <footer><p id="etat"></p><p>Case pleine : quai officiel. Case en pointillés : quai estimé d’après les jours précédents, à vérifier en gare.</p><p>Le côté du quai est donné dans le sens de la marche, au départ pour les départs et à l’arrivée pour les arrivées. Il vient du plan OpenStreetMap et il est absent quand la direction n’est pas sûre.</p><p class="src"></p></footer>
 </main>
 <script>{
 /* ---------- les gares ----------
@@ -250,7 +248,7 @@ function cote(uic,t,voie){const g=GARES[uic],c=g.c[voie];if(!c)return'';if(c=='2
  return vers?c:c=='G'?'D':'G'}
 // le train vu de dessus, qui avance vers le haut, et le quai de son côté
 const blocQuai=(c,v,est)=>`<div class="qv"><svg viewBox="0 0 60 60" aria-hidden="true"><g${c=='G'?' transform="matrix(-1 0 0 1 60 0)"':''}><g transform="translate(${c=='2'?9.500:0})"><path d="M13 29V24C13 17 17.500 8 20.500 8S28 17 28 24V29ZM13 31.500H28V41H13ZM13 43.500H28V53H13Z" fill="#fff"/><path d="M18.300 16.500h4.400l2 5.500h-8.400Z" style="fill:var(--tu)"/></g>${c=='2'?'<path d="M8 11V49M52 11V49" stroke="#fff" stroke-width="5" stroke-linecap="round"/>':'<path d="M33 30h7M37 26.500l3.500 3.500-3.500 3.500" fill="none" stroke="#fff" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/><path d="M48 10V51" stroke="#fff" stroke-width="5" stroke-linecap="round"/>'}</g></svg><div><b>Voie ${esc(v)}, quai ${c=='2'?'des deux côtés':c=='G'?'à gauche':'à droite'}</b><span>${est?'Voie estimée, sens':'Dans le sens'} de la marche</span></div></div>`;
-const coteTxt=c=>c?`<div class="cq"><i class="${c=='G'?'g':c=='D'?'dr':'g dr'}"></i>${c=='2'?'Quai des deux côtés':c=='G'?'Quai à gauche':'Quai à droite'}</div>`:'';
+const coteTxt=c=>c?`<span class="cq"><i class="${c=='G'?'g':c=='D'?'dr':'g dr'}"></i><span><span class="lg">Quai </span>${c=='2'?'deux côtés':c=='G'?'<span class="lg">à </span>gauche':'<span class="lg">à </span>droite'}</span></span>`:'';
 
 /* ---------- accueil ---------- */
 const autres=['87484006','87396002','87391003','87393702','87111849','87271494','87212027'];
@@ -471,33 +469,24 @@ async function tourGare(){const g=G;if(!g)return;await Promise.all([direct(g),Da
 
 function rendu(){for(const s of'DA')liste(s);
  const l=liveAt?hh(paris(new Date(liveAt)).slice(11)):'';
- $('info').textContent=(panne?(l?`Le direct est coupé depuis ${l}. `:data?`Direct indisponible, voies relevées à ${hh(paris(new Date(data.maj)).slice(11))}. `:'Le direct ne répond pas. La page réessaie chaque minute. '):l?`En direct, données de ${l}. `:'')+(data?data.jours<7?`Estimations en apprentissage, ${data.jours} jour${data.jours>1?'s':''} relevé${data.jours>1?'s':''}.`:`Estimations sur ${data.jours} jours.`:'Pas encore d’estimations pour cette gare.')}
+ const txt=(panne?(l?`Le direct est coupé depuis ${l}. `:data?`Direct indisponible, voies relevées à ${hh(paris(new Date(data.maj)).slice(11))}. `:'Le direct ne répond pas. La page réessaie chaque minute. '):l?`En direct, données de ${l}. `:'')+(data?data.jours<7?`Estimations en apprentissage, ${data.jours} jour${data.jours>1?'s':''} relevé${data.jours>1?'s':''}.`:`Estimations sur ${data.jours} jours.`:'Pas encore d’estimations pour cette gare.');
+ const souci=panne||!l;$('info').hidden=!souci;$('info').textContent=souci?txt:'';$('etat').textContent=souci?'':txt}
 function liste(sens){
- const n=now(),q=plat($('q').value.trim());
- const l=[...trains.values()].filter(t=>t.s==sens&&reel(t)>=n-1&&(!q||plat(t.d+' '+t.n+' '+(t.st||[]).map(x=>x[0]).join(' ')).includes(q))).sort((a,b)=>min(a.j+'T'+a.h)-min(b.j+'T'+b.h));
+ const n=now();
+ const l=[...trains.values()].filter(t=>t.s==sens&&reel(t)>=n-1).sort((a,b)=>min(a.j+'T'+a.h)-min(b.j+'T'+b.h));
  let j=paris(new Date()).slice(0,10),o='';
  for(const t of l){if(t.j!=j){j=t.j;o+=`<li class="j">${new Date(j+'T12:00Z').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'}).replace(/^./,c=>c.toUpperCase())}</li>`}
   const k=key(t),late=reel(t)-min(t.j+'T'+t.h),gros=late>=RETARD,p=gros?t.pr||t.p:t.p,is=open==k,voie=t.sup?null:t.v||p?.v;
-  const quai=t.sup?'<b class="n">–</b>':t.v?`<b class="o">${esc(t.v)}</b>${t.av&&t.av!=t.v?'changée':'officielle'}`:p?`<b class="e">${esc(p.v)}</b>${gros?'si retard':'estimée'}`:'<b class="n">–</b>pas encore';
-  o+=`<li class="${teinte(t.t)} ${t.sup?'sup':late>0?'late':''}"><button class="r" type="button" data-k="${esc(k)}" aria-expanded="${is}"><span class="h">${late>0&&!t.sup?`<s>${t.h}</s>${t.hr}`:t.h}</span><span><span class="d">${esc(t.d)}</span><div class="m"><em class="ty">${esc(t.t)} ${esc(t.n)}</em>${t.sup?'<b>Supprimé</b>':late>0?`<b>+${late} min</b>`:''}</div>${voie?coteTxt(cote(G,t,voie)):''}</span><span class="q">${quai}</span></button>${is?detail(t,p,gros):''}</li>`}
- $('l'+sens).innerHTML=o||`<li class="v">${q?'Aucun train ne correspond. Essaie une autre ville ou un autre numéro.':!liveAt&&!panne?'Chargement des trains':panne&&!data?'Aucun train reçu pour le moment.':'Aucun train à venir pour le moment.'}</li>`}
-const barres=(l,n)=>{const mx=Math.max(...l.map(x=>x[1]));return`<ul>${l.map(([v,k])=>`<li><span>Voie ${esc(v)}</span><i style="width:${k/mx*100}%"></i><span>${k} fois sur ${n}</span></li>`).join('')}</ul>`};
-function detail(t,p,gros){
- let o='<div class="x">';
- if(t.sup)o+='<p>Ce train ne circule pas.</p>';
- else if(t.v)o+=`<p>Voie ${esc(t.v)}, publiée par la SNCF.${t.av&&t.av!=t.v?` Avant le changement : voie ${esc(t.av)}.`:''}</p>`;
- else if(p){
-  o+=`<p>Voie ${esc(p.v)} probable, fiabilité ${esc(p.f)}.</p>`;
-  if(gros&&p.ret){const n=p.ret.reduce((a,x)=>a+x[1],0);o+=`<p>${n>1?`Les ${n} fois`:'La seule fois'} où ce train avait ${RETARD} min de retard ou plus&nbsp;:</p>`+barres(p.ret,n)}
-  else if(gros)o+='<p>Ce train n’a encore jamais été relevé en retard : il peut changer de quai.</p>';
-  o+=`<p>${p.src=='train'?`Tous les jours confondus, ${p.n} relevé${p.n>1?'s':''}&nbsp;:`:`Ce train n’a pas encore été relevé. Les autres trains ${t.s=='D'?'vers':'depuis'} ${esc(t.d)}, ${p.n} relevés&nbsp;:`}</p>`+barres(p.top,p.n)}
- else o+='<p>Pas assez de relevés pour estimer la voie.</p>';
- if(t.rt&&!t.sup)o+=`<p>${t.rt[0]?`En retard de ${RETARD} min ou plus ${t.rt[0]} fois sur ${t.rt[1]}.`:`Jamais ${RETARD} min de retard sur ${t.rt[1]} relevés.`}</p>`;
- if(t.st?.length)o+=`<p class="st">${t.st.map(([n,h])=>esc(n)+' '+hh(h)).join(', ')}</p>`;
- return o+'</div>'}
+  const quai=voie?`<b class="q ${t.v?'o':'e'}" aria-label="Voie ${esc(voie)}, ${t.v?'officielle':'estimée'}">${esc(voie)}</b>`:t.sup?'':'<b class="q n" aria-label="Voie pas encore connue">–</b>';
+  o+=`<li class="${teinte(t.t)} ${t.sup?'sup':late>0?'late':''}"><button class="r" type="button" data-k="${esc(k)}" aria-expanded="${is}"><span class="l1">${late>0&&!t.sup?`<s>${t.h}</s>`:''}<span class="h">${t.sup?t.h:t.hr||t.h}</span><span class="d">${esc(t.d)}</span></span><span class="l2"><em class="ty">${esc(t.t)} ${esc(t.n)}</em>${t.sup?'<b class="an">Supprimé</b>':voie?coteTxt(cote(G,t,voie)):''}${quai}</span></button>${is?detail(t,p,gros):''}</li>`}
+ $('l'+sens).innerHTML=o||`<li class="v">${!liveAt&&!panne?'Chargement des trains':panne&&!data?'Aucun train reçu pour le moment.':'Aucun train à venir pour le moment.'}</li>`}
+// au clic : l'horaire théorique et les quais possibles, en pointillés avec leur fréquence tant que rien n'est décidé
+function detail(t,p,gros){const l=p?gros&&p.ret?p.ret:p.top:[],n=p?gros&&p.ret?l.reduce((a,x)=>a+x[1],0):p.n:0;
+ const q=t.sup||t.v?'':l.map(([v,k])=>`<div><b class="q e">${esc(v)}</b><span>${Math.round(k/n*100)} %</span></div>`).join('')||'<p>Quai inconnu</p>';
+ return`<div class="x"><dl><dt>Horaire théorique</dt><dd>${t.h}</dd>${!t.v&&n?`<dt>Relevés</dt><dd>${n}</dd>`:''}</dl><div class="qs">${q}</div></div>`}
 document.querySelector('.cols').onclick=e=>{const b=e.target.closest('.r');if(!b)return;open=open==b.dataset.k?null:b.dataset.k;rendu();[...document.querySelectorAll('.r')].find(x=>x.dataset.k==b.dataset.k)?.focus({preventScroll:true})};
 function dir(s){open=null;$('gare').className='w v'+s;$('bD').setAttribute('aria-pressed',s=='D');$('bA').setAttribute('aria-pressed',s=='A');rendu()}
-$('bD').onclick=()=>dir('D');$('bA').onclick=()=>dir('A');$('q').oninput=rendu;
+$('bD').onclick=()=>dir('D');$('bA').onclick=()=>dir('A');
 
 /* ---------- nuit : appareil en sombre, ou entre le coucher et le lever du soleil (calculés pour Nantes) ---------- */
 const sombre=matchMedia('(prefers-color-scheme:dark)');
@@ -511,7 +500,7 @@ json(BASE+'marques.json').then(m=>{marques=m;homeAt=0;tour();dessine()}).catch((
 let T=null;
 function route(){const g=GARES[location.hash.slice(1)]?location.hash.slice(1):null,tr=(location.hash.match(/^#train-(\d{1,7})$/)||[])[1];
  $('home').hidden=!!g||!!tr;$('pt').hidden=!tr;$('gare').hidden=!g;
- if(g!=G){G=g;open=data=null;trains=new Map();liveAt=prevuAt=0;panne=false;$('q').value='';scrollTo(0,0);
+ if(g!=G){G=g;open=data=null;trains=new Map();liveAt=prevuAt=0;panne=false;scrollTo(0,0);
   if(g){$('nom').textContent=(g==PRINCIPALE?'Gare de ':'')+GARES[g].n;document.title=GARES[g].n+', voies';rendu()}else document.title='Voies'}
  if(tr){if(T!=tr){T=tr;scrollTo(0,0)}document.title='Train '+tr;$('ptN').textContent='Train '+tr;pageTrain()}else{T=null;finPasse()}
  tour()}
