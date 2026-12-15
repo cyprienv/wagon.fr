@@ -10,10 +10,22 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-GARE, UIC = "Nantes", "87481002"
+# dossier des données : (nom affiché, codes UIC de la gare)
+GARES = {
+    "87481002": ("Nantes", ("87481002",)),
+    "87484006": ("Angers Saint-Laud", ("87484006",)),
+    "87396002": ("Le Mans", ("87396002",)),
+    "87391003": ("Paris Montparnasse", ("87391003", "87391102")),
+    "87393702": ("Massy TGV", ("87393702",)),
+    "87111849": ("Marne-la-Vallée Chessy TGV", ("87111849",)),
+    "87271494": ("Aéroport Charles de Gaulle 2 TGV", ("87271494",)),
+    "87212027": ("Strasbourg", ("87212027",)),
+}
+VERS = {u: g for g, (_, uics) in GARES.items() for u in uics}
 DIRECT = "https://proxy.transport.data.gouv.fr/resource/sncf-siri-lite-estimated-timetable"
 HORAIRES = "https://eu.ftp.opendatasoft.com/sncf/plandata/Export_OpenData_SNCF_GTFS_NewTripId.zip"
 JOURS_GARDES = 60
+RETARD = 10  # à partir de combien de minutes un train compte comme « en retard »
 PARIS = ZoneInfo("Europe/Paris")
 NS = "{http://www.siri.org.uk/siri}"
 
@@ -21,7 +33,7 @@ NS = "{http://www.siri.org.uk/siri}"
 def telecharge(url, essais=3):
     for i in range(essais):
         try:
-            r = urllib.request.Request(url, headers={"User-Agent": "voies-nantes (projet personnel)"})
+            r = urllib.request.Request(url, headers={"User-Agent": "panneau-voies (projet personnel)"})
             with urllib.request.urlopen(r, timeout=120) as f:
                 return f.read()
         except OSError:
@@ -47,6 +59,8 @@ def marque(s):
     b = s.upper()
     if "TRAMTRAIN" in b.replace("-", "").replace(" ", ""):
         return "Tram-train"
+    if "CLASSIQUE" in b:
+        return "OUIGO Classique"
     for cle, v in (("OUIGO", "OUIGO"), ("INOUI", "TGV INOUI"), ("TGV", "TGV"), ("INTERCIT", "Intercités"), ("TER", "TER")):
         if cle in b:
             return v
@@ -54,12 +68,41 @@ def marque(s):
 
 
 CATEGORIES = {"highSpeedRail": "TGV", "longDistance": "Intercités", "tramTrain": "Tram-train",
-              "regionalRail": "TER", "interregionalRail": "TER"}
+              "regionalRail": "TER", "interregionalRail": "TER", "suburbanRailway": "Transilien", "local": "Transilien"}
+
+
+def minutes(j, h):
+    return int(datetime.fromisoformat(f"{j}T{h}").timestamp() // 60)
+
+
+def retard(h, hr):
+    """Minutes entre l'heure prévue et l'heure réelle, même de part et d'autre de minuit."""
+    a, b = (int(x[:2]) * 60 + int(x[3:]) for x in (h, hr))
+    return (b - a + 720) % 1440 - 720
+
+
+def lire_historique(p):
+    """{jour: {"D5306": {"voie", "dest", "type", "prevu", "retard", "avant"}}}, D pour départ et A pour arrivée."""
+    histo = lire(p, {})
+    for obs in histo.values():
+        for k, o in obs.items():
+            if isinstance(o, list):  # ancien format : [voie, destination, type]
+                obs[k] = {"voie": o[0], "dest": o[1], "type": o[2], "retard": 0}
+    return histo
+
+
+def ecrire_historique(p, histo):
+    """Une ligne par train, pour pouvoir lire le fichier sur GitHub."""
+    jours = []
+    for j, obs in histo.items():
+        lignes = ",\n".join(f"  {json.dumps(k)}: {json.dumps(o, ensure_ascii=False)}" for k, o in sorted(obs.items(), key=lambda x: (x[1].get("prevu", ""), x[0])))
+        jours.append(f"{json.dumps(j)}: {{\n{lignes}\n}}")
+    p.write_text("{\n" + ",\n".join(jours) + "\n}\n", "utf-8")
 
 
 # ---------- flux en direct ----------
 def lire_direct(xml):
-    """Passages à la gare dans le flux : [{j, n, s, h, hr, v, d, t, sup}], s vaut D (départ) ou A (arrivée)."""
+    """Passages aux gares suivies dans le flux : [{g, j, n, s, h, hr, v, d, t, sup}], s vaut D (départ) ou A (arrivée)."""
     out = []
     for _, e in ET.iterparse(io.BytesIO(xml)):
         if e.tag != NS + "EstimatedVehicleJourney":
@@ -71,30 +114,38 @@ def lire_direct(xml):
         if num and "oach" not in cat and "Bus" not in cat:
             annule = g(e, "Cancellation") == "true"
             for c in list(e.iter(NS + "EstimatedCall")) + list(e.iter(NS + "RecordedCall")):
-                if not (g(c, "StopPointRef") or "").endswith(UIC):
+                gare = VERS.get((g(c, "StopPointRef") or "")[-8:])
+                if not gare:
                     continue
                 for s, k, bout in (("D", "Departure", "Destination"), ("A", "Arrival", "Origin")):
                     prevu = g(c, f"Aimed{k}Time")
                     # au terminus, pas de départ ; à l'origine, pas d'arrivée
-                    if not prevu or (g(e, bout + "Ref") or "").endswith(UIC):
+                    if not prevu or VERS.get((g(e, bout + "Ref") or "")[-8:]) == gare:
                         continue
                     p = datetime.fromisoformat(prevu).astimezone(PARIS)
                     reel = datetime.fromisoformat(g(c, f"Expected{k}Time") or prevu).astimezone(PARIS)
-                    out.append({"j": p.date().isoformat(), "n": num, "s": s, "h": p.strftime("%H:%M"), "hr": reel.strftime("%H:%M"),
-                                "v": (g(c, f"{k}PlatformName") or "").strip() or None, "d": nom(g(e, bout + "Name")),
+                    voie = (g(c, f"{k}PlatformName") or "").strip()
+                    out.append({"g": gare, "j": p.date().isoformat(), "n": num, "s": s, "h": p.strftime("%H:%M"), "hr": reel.strftime("%H:%M"),
+                                "v": None if voie.lower().startswith("hall") else voie or None, "d": nom(g(e, bout + "Name")),
                                 "t": CATEGORIES.get(cat, "Train"), "sup": annule or g(c, "Cancellation") == "true"})
         e.clear()
     return out
 
 
 # ---------- horaires de la journée ----------
+def numero(tete, course):
+    """Numéro commercial du train, lu dans trip_headsign ou à défaut dans l'identifiant de course."""
+    m = re.fullmatch(r"\d+", tete.strip()) or re.match(r"OCES[A-Z](\d+)", course)
+    return (m.group(1) if m.lastindex else m.group(0)) if m else None
+
+
 def lire_horaires(z, debut, nb=3):
-    """Trains de la gare pour les jours à venir, avec leurs arrêts."""
+    """Trains des gares suivies pour les jours à venir avec leurs arrêts, et noms de toutes les gares."""
     z = zipfile.ZipFile(io.BytesIO(z))
-    noms = set(z.namelist())
+    fichiers = set(z.namelist())
 
     def table(f):
-        return csv.DictReader(io.TextIOWrapper(z.open(f), "utf-8-sig")) if f in noms else iter(())
+        return csv.DictReader(io.TextIOWrapper(z.open(f), "utf-8-sig")) if f in fichiers else iter(())
 
     # un jour de marge avant : un train de la veille peut passer après minuit
     jours = [debut + timedelta(days=i) for i in range(-1, nb)]
@@ -109,8 +160,22 @@ def lire_horaires(z, debut, nb=3):
         if r["date"] in cles:
             (actifs[r["service_id"]].add if r["exception_type"] == "1" else actifs[r["service_id"]].discard)(cles[r["date"]])
     courses = {r["trip_id"]: (r["service_id"], r.get("trip_headsign") or "") for r in table("trips.txt") if actifs.get(r["service_id"])}
-    ici = {r["trip_id"] for r in table("stop_times.txt") if r["trip_id"] in courses and r["stop_id"].endswith(UIC)}
-    arrets = {r["stop_id"]: r["stop_name"] for r in table("stops.txt")}
+    ici, marques = set(), {}
+    for r in table("stop_times.txt"):
+        t = r["trip_id"]
+        if t in courses:
+            if r["stop_id"][-8:] in VERS:
+                ici.add(t)
+            num = numero(courses[t][1], t)
+            if num and num not in marques:
+                marques[num] = marque(r["stop_id"])
+    # la page devine déjà les TER ; on ne garde que les trains à marque
+    marques = {n: m for n, m in marques.items() if m in ("OUIGO", "OUIGO Classique", "TGV INOUI", "Intercités")}
+    arrets, noms = {}, {}
+    for r in table("stops.txt"):
+        arrets[r["stop_id"]] = r["stop_name"]
+        if r["stop_id"][-8:].isdigit() and len(noms.get(r["stop_id"][-8:], [])) < 3:  # nom et position de chaque gare, pour la carte du train
+            noms[r["stop_id"][-8:]] = [nom(r["stop_name"])] + [round(float(r[k]), 4) for k in ("stop_lat", "stop_lon") if r.get(k)]
     suites = defaultdict(list)
     for r in table("stop_times.txt"):
         if r["trip_id"] in ici:
@@ -123,62 +188,144 @@ def lire_horaires(z, debut, nb=3):
     vus, out = set(), []
     for tid, st in suites.items():
         st.sort()
-        i = next(k for k, x in enumerate(st) if x[1].endswith(UIC))
-        if re.search(r"(OCE|\b)(auto)?car\b|\bbus\b", st[i][1], re.I):
-            continue
         service, tete = courses[tid]
-        m = re.fullmatch(r"\d+", tete.strip()) or re.match(r"OCES[A-Z](\d+)", tid)
-        if not m:
+        num = numero(tete, tid)
+        if not num:
             continue
-        num = m.group(1) if m.lastindex else m.group(0)
-        for d in actifs[service]:
-            for s, reste, k in (("D", st[i + 1:], 3), ("A", st[:i], 2)):
-                if not reste:
-                    continue
-                t = quand(d, st[i][k])
-                if not debut <= t.date() < debut + timedelta(days=nb) or (t.date(), num, s) in vus:
-                    continue
-                vus.add((t.date(), num, s))
-                bout, via = (reste[-1], reste[:-1]) if s == "D" else (reste[0], reste[1:])
-                out.append({"j": t.date().isoformat(), "n": num, "s": s, "h": t.strftime("%H:%M"), "d": nom(arrets.get(bout[1], "")),
-                            "t": marque(st[i][1]), "st": [[nom(arrets.get(x[1], "")), quand(d, x[2] or x[3]).strftime("%H:%M")] for x in via]})
-    return out
+        ici = {}
+        for i, x in enumerate(st):
+            if x[1][-8:] in VERS and not re.search(r"(OCE|\b)(auto)?car\b|\bbus\b", x[1], re.I):
+                ici.setdefault(VERS[x[1][-8:]], i)
+        for g, i in ici.items():
+            for d in actifs[service]:
+                for s, reste, k in (("D", st[i + 1:], 3), ("A", st[:i], 2)):
+                    if not reste:
+                        continue
+                    t = quand(d, st[i][k])
+                    if not debut <= t.date() < debut + timedelta(days=nb) or (g, t.date(), num, s) in vus:
+                        continue
+                    vus.add((g, t.date(), num, s))
+                    bout, via = (reste[-1], reste[:-1]) if s == "D" else (reste[0], reste[1:])
+                    out.append({"g": g, "j": t.date().isoformat(), "n": num, "s": s, "h": t.strftime("%H:%M"), "d": nom(arrets.get(bout[1], "")),
+                                "t": marque(st[i][1]), "st": [[nom(arrets.get(x[1], "")), quand(d, x[2] or x[3]).strftime("%H:%M")] for x in via]})
+    return out, noms, marques
 
 
 # ---------- estimation ----------
-def estime(train, histo, aujourdhui):
-    """Voie probable : d'abord le même train les jours passés, puis les trains de même destination."""
-    poids, vues, lignes = defaultdict(float), defaultdict(int), defaultdict(int)
+def estime(train, histo, aujourdhui, en_retard=False, prises=()):
+    """Voie probable : le même train les jours passés, puis les trains de même destination.
+
+    Les jours où le train était dans la même situation (à l'heure ou en retard) comptent bien plus.
+    """
+    poids, vues, lignes, pareils = defaultdict(float), defaultdict(int), defaultdict(int), defaultdict(int)
     j = date.fromisoformat(train["j"])
     cle = train["s"] + train["n"]
     for jour, obs in histo.items():
         d = date.fromisoformat(jour)
-        recul = (aujourdhui - d).days
         if d > j:
             continue
-        frais = 0.5 ** (max(recul, 0) / 21)
-        for k, (voie, dest, typ) in obs.items():
+        frais = 0.5 ** (max((aujourdhui - d).days, 0) / 21)
+        for k, o in obs.items():
+            voie = o.get("voie")
+            if not voie:
+                continue
+            pareil = (o.get("retard", 0) >= RETARD) == en_retard
+            situation = 1 if pareil else 0.2
             if k == cle and d < j:
-                poids[voie] += frais * (1.5 if (d.weekday() >= 5) == (j.weekday() >= 5) else 1)
+                poids[voie] += frais * situation * (1.5 if (d.weekday() >= 5) == (j.weekday() >= 5) else 1)
                 vues[voie] += 1
-            elif k[0] == train["s"] and dest == train["d"]:
-                poids[voie] += frais * 0.1
+                if pareil:
+                    pareils[voie] += 1
+            elif k != cle and k[0] == train["s"] and o["dest"] == train["d"]:
+                poids[voie] += frais * situation * 0.1
                 lignes[voie] += 1
     n, m = sum(vues.values()), sum(lignes.values())
     if not n and m < 3:
         return None
+    for v in prises:  # un autre train part déjà de cette voie au même moment
+        if v in poids:
+            poids[v] *= 0.3
     total = sum(poids.values())
     rang = sorted(poids, key=lambda v: (-poids[v], v))
     part = poids[rang[0]] / total
-    if n >= 4 and part >= 0.75:
+    sur = sum(pareils.values()) if en_retard else n
+    if sur >= 4 and part >= 0.75:
         f = "bonne"
-    elif (n >= 2 and part >= 0.6) or (not n and m >= 10 and part >= 0.75):
+    elif (sur >= 2 and part >= 0.6) or (not n and not en_retard and m >= 10 and part >= 0.75):
         f = "moyenne"
     else:
         f = "faible"
     compte = vues if n else lignes
-    return {"v": rang[0], "f": f, "src": "train" if n else "ligne", "n": n or m,
-            "top": [[v, compte[v]] for v in rang if compte.get(v)][:4]}
+    out = {"v": rang[0], "f": f, "src": "train" if n else "ligne", "n": n or m, "top": [[v, compte[v]] for v in rang if compte.get(v)][:4]}
+    if en_retard and pareils:
+        out["ret"] = [[v, pareils[v]] for v in rang if pareils.get(v)][:4]
+    return out
+
+
+def voies_prises(train, occupees, histo):
+    """Voies officielles d'autres trains du même sens à moins de 8 minutes, sauf s'ils partagent souvent leur voie (trains couplés)."""
+    q, cle, out = train["q"], train["s"] + train["n"], set()
+    for q2, voie, cle2 in occupees:
+        if cle2 != cle and cle2[0] == train["s"] and abs(q2 - q) < 8:
+            couples = any(cle in o and cle2 in o and o[cle].get("voie") and o[cle].get("voie") == o[cle2].get("voie") for o in histo.values())
+            if not couples:
+                out.add(voie)
+    return out
+
+
+def une_gare(dossier, gare, plan, direct, now):
+    """Met à jour l'historique et le panneau d'une gare."""
+    dossier.mkdir(exist_ok=True)
+    auj = now.date()
+    histo = lire_historique(dossier / "historique.json")
+    tout = {(t["j"], t["s"], t["n"]): dict(t) for t in plan if t["g"] == gare}
+    for x in direct:
+        if x["g"] != gare:
+            continue
+        t = tout.setdefault((x["j"], x["s"], x["n"]), dict(x))
+        t.update(h=x["h"], hr=x["hr"], v=x["v"], sup=x["sup"])
+        if x["sup"]:
+            histo.get(x["j"], {}).pop(x["s"] + x["n"], None)
+            continue
+        jour = histo.setdefault(x["j"], {})
+        vieux = jour.get(x["s"] + x["n"], {})
+        o = {"voie": x["v"] or vieux.get("voie"), "dest": t["d"], "type": t["t"], "prevu": x["h"], "retard": max(0, retard(x["h"], x["hr"]))}
+        avant = vieux.get("voie") if vieux.get("voie") not in (None, o["voie"]) else vieux.get("avant")
+        if avant and avant != o["voie"]:
+            o["avant"] = avant
+        jour[x["s"] + x["n"]] = o
+    # ce qui a été relevé reste affiché même si le flux ne le donne plus
+    for (j, s, n), t in tout.items():
+        o = histo.get(j, {}).get(s + n)
+        if o:
+            t["v"] = t.get("v") or o.get("voie")
+            t["av"] = o.get("avant")
+            if not t.get("hr") and o.get("retard"):
+                t["hr"] = (datetime.fromisoformat(f"{j}T{t['h']}") + timedelta(minutes=o["retard"])).strftime("%H:%M")
+        t["q"] = minutes(j, t["h"]) + (retard(t["h"], t["hr"]) if t.get("hr") else 0)
+    occupees = [(t["q"], t["v"], s + n) for (j, s, n), t in tout.items() if t.get("v") and not t.get("sup")]
+
+    limite = (auj - timedelta(days=JOURS_GARDES)).isoformat()
+    histo = {j: o for j, o in sorted(histo.items()) if j >= limite}
+    ecrire_historique(dossier / "historique.json", histo)
+
+    maintenant = minutes(auj.isoformat(), now.strftime("%H:%M"))
+    trains = []
+    for t in tout.values():
+        if not maintenant - 60 <= t["q"] <= maintenant + 30 * 60:
+            continue
+        if not t.get("v") and not t.get("sup"):
+            prises = voies_prises(t, occupees, histo)
+            # les deux cas sont préparés : la page choisit selon le retard du moment
+            t["p"] = estime(t, histo, auj, False, prises)
+            t["pr"] = estime(t, histo, auj, True, prises)
+        passes = [o[t["s"] + t["n"]] for j, o in histo.items() if j < t["j"] and t["s"] + t["n"] in o]
+        if len(passes) >= 3:
+            t["rt"] = [sum(o.get("retard", 0) >= RETARD for o in passes), len(passes)]
+        trains.append({k: v for k, v in t.items() if k not in ("q", "g") and v not in (None, False)})
+    trains.sort(key=lambda t: (t["j"], t["h"], t["n"]))
+    ecrire(dossier / "panneau.json", {"gare": GARES[gare][0], "maj": now.isoformat(timespec="seconds"), "jours": len(histo), "trains": trains})
+    print(f"{GARES[gare][0]} : {len(trains)} trains, {sum(bool(t.get('v')) for t in trains)} voies relevées, {sum('p' in t for t in trains)} estimées, {len(histo)} jours appris")
 
 
 def main(dossier):
@@ -186,53 +333,35 @@ def main(dossier):
     dossier.mkdir(exist_ok=True)
     now = datetime.now(PARIS)
     auj = now.date()
-    histo = lire(dossier / "historique.json", {})
-    plan = lire(dossier / "horaires.json", {"fait": "", "trains": []})
 
-    if plan["fait"] != auj.isoformat():
+    # première version du site : l'historique de Nantes était à la racine
+    ancien = dossier / "historique.json"
+    if ancien.exists():
+        (dossier / "87481002").mkdir(exist_ok=True)
+        ancien.replace(dossier / "87481002" / "historique.json")
+        (dossier / "panneau.json").unlink(missing_ok=True)
+
+    # les horaires sont refaits deux fois par jour, le matin et l'après-midi
+    demi = f"{auj.isoformat()} {'matin' if now.hour < 12 else 'après-midi'}"
+    plan = lire(dossier / "horaires.json", {"fait": "", "trains": []})
+    if plan["fait"] != demi or not (dossier / "marques.json").exists():
         try:
-            trains = lire_horaires(telecharge(HORAIRES), auj)
+            trains, noms, marques = lire_horaires(telecharge(HORAIRES), auj)
             if not trains:
-                raise ValueError("aucun train trouvé pour la gare")
-            plan = {"fait": auj.isoformat(), "trains": trains}
+                raise ValueError("aucun train trouvé")
+            plan = {"fait": demi, "trains": trains}
             ecrire(dossier / "horaires.json", plan)
-            print(len(trains), "trains aux horaires")
+            ecrire(dossier / "noms.json", noms)
+            ecrire(dossier / "marques.json", marques)
+            print(len(trains), "passages aux horaires")
         except Exception as e:  # les horaires ne doivent jamais bloquer le relevé des voies
             print("Horaires non mis à jour :", repr(e))
+    prevus = [t for t in plan["trains"] if "g" in t]
 
     direct = lire_direct(telecharge(DIRECT))
     print(len(direct), "passages en direct,", sum(bool(x["v"]) for x in direct), "voies publiées")
-
-    tout = {(t["j"], t["s"], t["n"]): dict(t) for t in plan["trains"]}
-    for x in direct:
-        k = (x["j"], x["s"], x["n"])
-        t = tout.setdefault(k, {"st": [], **x})
-        t.update(h=x["h"], hr=x["hr"], v=x["v"], sup=x["sup"])
-        if x["v"] and not x["sup"]:
-            histo.setdefault(x["j"], {})[x["s"] + x["n"]] = [x["v"], t["d"], t["t"]]
-    # une voie déjà relevée reste affichée même si le flux ne la donne plus
-    for (j, s, n), t in tout.items():
-        if not t.get("v") and s + n in histo.get(j, {}):
-            t["v"] = histo[j][s + n][0]
-
-    limite = (auj - timedelta(days=JOURS_GARDES)).isoformat()
-    histo = {j: o for j, o in sorted(histo.items()) if j >= limite}
-    ecrire(dossier / "historique.json", histo)
-
-    local = now.replace(tzinfo=None)
-    trains = []
-    for t in tout.values():
-        q = datetime.fromisoformat(f"{t['j']}T{t['h']}")
-        if not local - timedelta(hours=3) <= q <= local + timedelta(hours=30):
-            continue
-        if not t.get("v"):
-            p = estime(t, histo, auj)
-            if p:
-                t["p"] = p
-        trains.append({k: v for k, v in t.items() if v not in (None, False, [])})
-    trains.sort(key=lambda t: (t["j"], t["h"], t["n"]))
-    ecrire(dossier / "panneau.json", {"gare": GARE, "maj": now.isoformat(timespec="seconds"), "jours": len(histo), "trains": trains})
-    print(len(trains), "trains au panneau,", sum("p" in t for t in trains), "voies estimées,", len(histo), "jours appris")
+    for gare in GARES:
+        une_gare(dossier / gare, gare, prevus, direct, now)
 
 
 if __name__ == "__main__":

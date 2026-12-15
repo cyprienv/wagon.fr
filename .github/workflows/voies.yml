@@ -3,6 +3,8 @@ on:
   schedule:
     - cron: "4-59/10 2-23 * * *"
   workflow_dispatch:
+  push:
+    branches: [main]
 permissions:
   contents: write
 concurrency:
