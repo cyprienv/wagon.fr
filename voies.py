@@ -3,7 +3,7 @@
 Usage : python voies.py <dossier des données>
 Sources ouvertes, sans clé : flux temps réel SIRI Lite et horaires GTFS de la SNCF (licence ODbL).
 """
-import csv, io, json, re, sys, time, urllib.request, zipfile
+import csv, http.client, io, json, re, sys, time, urllib.request, zipfile
 import xml.etree.ElementTree as ET
 from collections import defaultdict
 from datetime import date, datetime, timedelta
@@ -30,13 +30,13 @@ PARIS = ZoneInfo("Europe/Paris")
 NS = "{http://www.siri.org.uk/siri}"
 
 
-def telecharge(url, essais=3):
+def telecharge(url, essais=4):
     for i in range(essais):
         try:
             r = urllib.request.Request(url, headers={"User-Agent": "panneau-voies (projet personnel)"})
             with urllib.request.urlopen(r, timeout=120) as f:
                 return f.read()
-        except OSError:
+        except (OSError, http.client.HTTPException):  # dont un téléchargement coupé en route
             if i == essais - 1:
                 raise
             time.sleep(5 * (i + 1))
