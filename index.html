@@ -359,8 +359,8 @@ const pos=u=>noms?.[u]?.length==3?noms[u].slice(1):POS[u];
 const prevues={};
 async function voiePrevue(g,j,n){const c=prevues[g];if(!c||Date.now()-c.at>3e5){prevues[g]={at:Date.now(),d:c?.d};try{prevues[g].d=await json(BASE+g+'/panneau.json?'+Math.floor(Date.now()/6e4));dessine()}catch{}}
  const t=prevues[g].d?.trains.find(t=>t.n==n&&t.s=='A'&&t.j==j);return t&&!t.v?t.p?.v:null}
-const nomCourt=x=>x.length<27?`<i>${esc(x)}</i>`:esc(x);
-async function fiche(t,e,num,accueil){const trajet=`${nomCourt(nom(t.on))} – ${nomCourt(nom(t.dn))}`;
+const nomCourt=x=>x.length<29?`<i>${esc(x)}</i>`:esc(x);
+async function fiche(t,e,num,accueil){const trajet=`${nomCourt(nom(t.on)+'\u00a0–')} ${nomCourt(nom(t.dn))}`;
  const{st,i,parti,quai,n,D,F,av,reste}=e,k=quai>=0?quai:i,x=st[k],H=m=>iso(m).slice(11),ret=Math.round((t.r||0)/60),der=st.length-1;
  const C=(q,v)=>!GARES[st[q].u]||!v?'':q>0?cote(st[q].u,{s:'A',d:nom(t.on),st:[[nomGare(st[q-1].u,t)]]},v):der?cote(st[q].u,{s:'D',d:nom(t.dn),st:[[nomGare(st[1].u,t)]]},v):'';
  let voie=x?.v,est=false;if(x&&!voie&&k>0&&GARES[x.u]){voie=await voiePrevue(x.u,iso(x.a).slice(0,10),num);est=!!voie}
@@ -378,7 +378,7 @@ async function pageTrain(){
  if(!tous){fi.innerHTML=`<h2>${Date.now()-debut<8e3?'Recherche du train':'Le direct ne répond pas'}</h2><p class="so">${Date.now()-debut<8e3?'Un instant':'La page réessaie toute seule.'}</p>`;ar.hidden=true;cacheCarte();return}
  const t=tous.trains[T];if(!t){rame();fi.innerHTML='<h2>Train introuvable</h2><p class="so">Un train apparaît environ une heure avant son départ et disparaît après son arrivée.</p>';ar.hidden=true;cacheCarte();return}
  const moi=suis?.n==T&&suis.j==tous.jour,genre=type(T,t.p);$('ptN').textContent=genre+' '+T;$('pt').className='w '+teinte(genre);rame(t);attend(t);
- const e=t.an?null:etat(t),trajet=`${nomCourt(nom(t.on))} – ${nomCourt(nom(t.dn))}`;
+ const e=t.an?null:etat(t),trajet=`${nomCourt(nom(t.on)+'\u00a0–')} ${nomCourt(nom(t.dn))}`;
  if(!e){fi.innerHTML=`<div class="l1"><b>${trajet}</b><span class="ret">Supprimé</span></div>`;ar.hidden=true;cacheCarte();return}
  const{st,i,quai}=e,H=m=>iso(m).slice(11),der=st.length-1,voulu=T,{h,x,k}=await fiche(t,e,T);if(T!=voulu)return;
  fi.innerHTML=h+`${x?`<div class="ac"><button type="button" data-a="suivre" aria-pressed="${moi}">${moi?'Ne plus suivre':'Suivre'}</button><button type="button" data-a="notif" aria-label="Me prévenir ${AVANT} min avant chaque gare" aria-pressed="${moi&&!!suis.notif}">${moi&&suis.notif?'Alerte activée':'Me prévenir'}</button></div>`:''}${moi&&suis.msg?`<p class="no">${esc(suis.msg)}</p>`:moi&&suis.notif?`<p class="no">Alerte ${AVANT} min avant chaque gare. Garde le site ouvert : téléphone verrouillé, elle peut ne pas arriver.</p>`:''}`;
