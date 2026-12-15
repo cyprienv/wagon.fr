@@ -1,0 +1,38 @@
+name: Voies
+on:
+  schedule:
+    - cron: "4-59/10 2-23 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: voies
+jobs:
+  releve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Relever les voies
+        env:
+          DEPOT: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
+        run: |
+          set -e
+          # L'historique vit dans la branche "donnees", toujours en un seul commit
+          code=0
+          git ls-remote --exit-code --heads "$DEPOT" donnees > /dev/null || code=$?
+          if [ "$code" = 0 ]; then git clone -q --depth 1 --branch donnees "$DEPOT" data
+          elif [ "$code" = 2 ]; then mkdir data
+          else echo "GitHub ne répond pas, on réessaiera"; exit 1; fi
+          python voies.py data
+          cd data
+          rm -rf .git
+          git init -q -b donnees
+          git config user.name "releve-voies"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Relevé"
+          git push -q --force "$DEPOT" donnees
