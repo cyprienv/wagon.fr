@@ -39,7 +39,7 @@ def telecharge(url, essais=4):
         except (OSError, http.client.HTTPException):  # dont un téléchargement coupé en route
             if i == essais - 1:
                 raise
-            time.sleep(5 * (i + 1))
+            time.sleep((10, 30, 60)[min(i, 2)])
 
 
 def lire(p, defaut):
@@ -358,7 +358,15 @@ def main(dossier):
             print("Horaires non mis à jour :", repr(e))
     prevus = [t for t in plan["trains"] if "g" in t]
 
-    direct = lire_direct(telecharge(DIRECT))
+    try:
+        direct = lire_direct(telecharge(DIRECT))
+    except (OSError, http.client.HTTPException, ET.ParseError) as e:
+        # la SNCF coupe parfois le flux : on passe ce relevé, sauf si ça dure depuis plus de 3 heures
+        maj = lire(dossier / "87481002" / "panneau.json", {}).get("maj", "")
+        if maj and (now - datetime.fromisoformat(maj).astimezone(PARIS)) < timedelta(hours=3):
+            print("::warning::Flux SNCF coupé, relevé passé :", repr(e))
+            return
+        raise
     print(len(direct), "passages en direct,", sum(bool(x["v"]) for x in direct), "voies publiées")
     for gare in GARES:
         une_gare(dossier / gare, gare, prevus, direct, now)

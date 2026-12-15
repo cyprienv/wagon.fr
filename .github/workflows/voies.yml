@@ -1,7 +1,8 @@
 name: Voies
 on:
   schedule:
-    - cron: "4-59/10 2-23 * * *"
+    # toutes les dix minutes environ, hors des minutes rondes où GitHub est chargé ; heures UTC
+    - cron: "7,17,27,37,47,57 2-23 * * *"
   workflow_dispatch:
   push:
     branches: [main]
