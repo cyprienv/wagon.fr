@@ -437,14 +437,15 @@ addEventListener('resize',()=>{if(T&&dernier)carte(...dernier)});
 
 /* ---------- la rame : dessins du dossier rames/ ---------- */
 const RAMES={ouigo:['OUIGO Duplex','ouigo-duplex',6789,150],duplex:['TGV Duplex','inoui-duplex',6752,150],reseau:['TGV Réseau','inoui-reseau',6670,145]};
-// dix secondes après l'ouverture, la rame entière passe une fois au bord de la fiche, vers l'est ou vers l'ouest selon la destination
+// deux secondes après l'ouverture, puis toutes les dix secondes, la rame entière passe au bord de la fiche, vers l'est ou vers l'ouest selon la destination
 let passeT=null,minuteur=0;
 function finPasse(){clearTimeout(minuteur);passeT=null;$('passe').innerHTML=''}
 function attend(t){if(passeT==T)return;finPasse();passeT=T;const k=rameDe(t);if(!k||matchMedia('(prefers-reduced-motion:reduce)').matches)return;const moi=T;
- minuteur=setTimeout(()=>{if(T!=moi)return;const a=pos(t.o),b=pos(t.de);if(!a||!b)return;const est=b[1]>=a[1],im=new Image(),z=$('passe');im.alt='';
+ const passe=()=>{if(T!=moi)return;if(document.hidden){minuteur=setTimeout(passe,1e4);return}const a=pos(t.o),b=pos(t.de);if(!a||!b)return;const est=b[1]>=a[1],im=new Image(),z=$('passe');im.alt='';
   im.onload=()=>{if(T!=moi)return;z.replaceChildren(im);const w=im.offsetWidth,W=z.offsetWidth;if(!w||!W)return;
-   const p=[`translateX(${-w}px)`,`translateX(${W}px)`];if(!est)p.reverse();im.animate({transform:p},{duration:(w+W)/.3,easing:'cubic-bezier(.35,.1,.65,.9)'}).onfinish=()=>im.remove()};
-  im.src=`rames/${RAMES[k][1]}.png`},1e4)}
+   const p=[`translateX(${-w}px)`,`translateX(${W}px)`];if(!est)p.reverse();const du=Math.min(7500,(w+W)/.3);minuteur=setTimeout(passe,1e4);im.animate({transform:p},{duration:du,easing:'cubic-bezier(.35,.1,.65,.9)'}).onfinish=()=>im.remove()};
+  im.src=`rames/${RAMES[k][1]}.png`};
+ minuteur=setTimeout(passe,2e3)}
 let rameVue='';
 // La SNCF ne publie pas la rame du jour. Série prévue par liaison, d'après la base des circulations de l'ART (2025) consultée sur meteotrain.fr :
 // Réseau (un niveau) entre l'Ouest et l'Est ou le Nord, et de Paris Est vers Reims, Nancy et les Vosges ; Duplex ailleurs.
