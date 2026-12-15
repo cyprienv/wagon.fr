@@ -49,17 +49,17 @@ h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
 #trouve .e{font-weight:500;text-align:right}.ok{color:var(--ok)!important}.ko{color:var(--ko)!important}
 #trouve button{display:grid;grid-template-columns:1fr auto;gap:2px 14px;padding:13px 22px;width:100%}#trouve li:has(button){display:block;padding:0}
 #trouve button:hover{background:var(--bg)}#trouve em{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--t);margin-right:7px}.nuit #trouve em{background:var(--l)}#trouve button:focus-visible{outline-offset:-3px}
-#suivi{background:var(--t);color:#fff;border-radius:32px;padding:28px 26px 26px;margin-top:18px}
+#suivi{background:var(--fb,var(--t));color:var(--fg,#fff);border-radius:32px;padding:28px 26px 26px;margin-top:18px}
 #suivi .h1{display:flex;justify-content:space-between;gap:14px;align-items:flex-start}
 #suivi h2{font-size:19px;line-height:1.25;font-weight:500;letter-spacing:-.02em}#suivi .g{color:var(--s);font-size:15px;margin-top:2px}
-#suivi .mn{background:#fff;color:var(--t);border-radius:22px;padding:6px 14px;font-weight:500;font-size:16px;white-space:nowrap}
+#suivi .mn{background:var(--pl,#fff);color:var(--pt,var(--t));border-radius:22px;padding:6px 14px;font-weight:500;font-size:16px;white-space:nowrap}
 #suivi .mn.ret{background:#ffb612;color:#2c2824}
-.rail{position:relative;height:10px;border-radius:7px;background:#ffffff3d;margin:26px 0 18px}
-.rail .f{position:absolute;inset:0 auto 0 0;border-radius:7px;background:#fff}
-.rail .p{position:absolute;top:3px;width:4px;height:4px;border-radius:50%;background:var(--t);transform:translateX(-50%)}
+.rail{position:relative;height:10px;border-radius:7px;background:var(--vo,#ffffff3d);margin:26px 0 18px}
+.rail .f{position:absolute;inset:0 auto 0 0;border-radius:7px;background:var(--pl,#fff)}
+.rail .p{position:absolute;top:3px;width:4px;height:4px;border-radius:50%;background:var(--pi,var(--t));transform:translateX(-50%)}
 .rail svg{position:absolute;top:-12px;width:44px;height:34px;transform:translateX(-50%)}
 #suivi .pro{margin-top:18px;font-size:16px;line-height:1.45}#suivi .pro b{font-weight:500}
-#suivi .ac{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px}#suivi .ac button{text-align:center;white-space:nowrap}#suivi .ac [data-a=voir]{grid-column:1/3}#suivi .ac [data-a=stop]:first-child{grid-column:1/3}#suivi .ac button{min-height:44px;border-radius:22px;padding:0 8px;background:#ffffff26;font-weight:500}#suivi .ac [aria-pressed=true]{background:#fff;color:var(--t)}
+#suivi .ac{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px}#suivi .ac button{text-align:center;white-space:nowrap}#suivi .ac [data-a=voir]{grid-column:1/3}#suivi .ac [data-a=stop]:first-child{grid-column:1/3}#suivi .ac button{min-height:44px;border-radius:22px;padding:0 8px;background:var(--vo,#ffffff26);font-weight:500}#suivi .ac [aria-pressed=true]{background:var(--pl,#fff);color:var(--pt,var(--t))}
 #suivi .no{color:var(--s);font-size:15px;margin-top:12px}
 .nte{position:relative;display:block;width:100%;min-height:300px;border-radius:32px;background:var(--nte);color:#fff;padding:30px 26px 62px;isolation:isolate}
 .nte h2{font-size:clamp(34px,9vw,48px);line-height:1.06;font-weight:400;letter-spacing:-.02em;margin-top:0}
@@ -123,20 +123,21 @@ h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
 #pt .tete{position:relative;z-index:3;padding:16px 16px 0;grid-template-columns:48px 1fr auto;pointer-events:none}#pt .tete>*{pointer-events:auto}
 #pt .rond,#pt h1{box-shadow:0 3px 14px #14161c24}
 #pt h1{justify-self:center;background:var(--card);border-radius:24px;padding:0 20px;font-size:16px;font-weight:450;line-height:48px;letter-spacing:-.02em;white-space:nowrap}
-#vt{position:relative;z-index:2;padding:0 12px 20px;margin-top:calc(50svh - 64px);pointer-events:none}#vt>*{pointer-events:auto}
+#vt{position:relative;z-index:2;padding:0 12px 20px;margin-top:calc(var(--haut,50svh) - 64px);pointer-events:none}#vt>*{pointer-events:auto}
 #vt.seul{margin-top:24px}
+#passe{position:absolute;left:12px;right:12px;bottom:100%;height:40px;overflow:hidden;pointer-events:none!important;-webkit-mask:linear-gradient(90deg,transparent 4%,#000 14% 86%,transparent 96%);mask:linear-gradient(90deg,transparent 4%,#000 14% 86%,transparent 96%)}#passe img{position:absolute;left:0;bottom:0;height:34px;width:auto;max-width:none}#vt.seul #passe{display:none}
 #pt footer{background:var(--card);border-radius:32px;padding:24px 26px}
-.fi{background:var(--t);color:#fff;border-radius:32px;padding:28px 26px 26px;font-size:15px}
-.fi .l1{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:15px}.fi .l1 b{font-weight:450}.fi .l1 span{background:#ffffff26;border-radius:18px;padding:5px 12px;font-size:14px;font-weight:450;white-space:nowrap}.fi .l1 .ret{background:#ffb612;color:#2c2824}
-#fi .qv{display:flex;align-items:center;gap:16px;background:#ffffff17;border-radius:24px;padding:12px;margin:26px 0 0}.qv svg{width:56px;height:56px;flex:none;border-radius:16px;background:var(--tu)}.qv{--tu:color-mix(in srgb,var(--t) 72%,#000)}.inoui .qv{--tu:#cd0037}.ouigo .qv{--tu:#c9005a}.qv b{display:block;font-size:17px;line-height:1.3;font-weight:450;letter-spacing:-.015em}.qv span{display:block;font-size:15px;color:var(--s);margin-top:2px}
+.fi{background:var(--fb,var(--t));color:var(--fg,#fff);border-radius:32px;padding:28px 26px 26px;font-size:15px}
+.fi .l1{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:15px}.fi .l1 b{font-weight:450}.fi .l1 span{background:var(--vo,#ffffff26);border-radius:18px;padding:5px 12px;font-size:14px;font-weight:450;white-space:nowrap}.fi .l1 .ret{background:#ffb612;color:#2c2824}
+#fi .qv{display:flex;align-items:center;gap:16px;background:var(--vo,#ffffff17);border-radius:24px;padding:12px;margin:26px 0 0}.qv svg{width:56px;height:56px;flex:none;border-radius:16px;background:var(--tu)}.qv{--tu:color-mix(in srgb,var(--t) 72%,#000)}.inoui .qv{--tu:#cd0037}.ouigo .qv{--tu:#c9005a}.qv b{display:block;font-size:17px;line-height:1.3;font-weight:450;letter-spacing:-.015em}.qv span{display:block;font-size:15px;color:var(--s);margin-top:2px}
 .fi .so{color:var(--s);font-size:14px}.fi .av>div+div{text-align:right}
 .fi h2{font-size:26px;line-height:1.15;font-weight:450;letter-spacing:-.025em;margin:28px 0 6px;text-wrap:balance}
 .fi .av{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:30px 0 34px}.fi .av b{display:block;margin-top:4px;font-size:20px;line-height:1.25;font-weight:450;letter-spacing:-.02em}
-.tps{position:relative;height:8px;border-radius:7px;background:#ffffff38}
-.tps .f{position:absolute;inset:0 auto 0 0;border-radius:7px;background:#fff}
-.tps i{position:absolute;top:2px;height:4px;width:4px;border-radius:2px;background:color-mix(in srgb,var(--t) 50%,#fff);transform:translateX(-50%)}
-.fi .bt{display:flex;justify-content:space-between;gap:14px;font-size:15px;color:var(--s);margin-top:12px}.fi .bt span:nth-child(2){color:#fff;font-weight:500;text-align:center}
-.fi .ac{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:32px}.fi .ac button{min-height:46px;border-radius:23px;padding:0 8px;text-align:center;white-space:nowrap;background:#ffffff26;font-weight:500}.fi .ac [aria-pressed=true]{background:#fff;color:var(--t)}
+.tps{position:relative;height:8px;border-radius:7px;background:var(--vo,#ffffff38)}
+.tps .f{position:absolute;inset:0 auto 0 0;border-radius:7px;background:var(--pl,#fff)}
+.tps i{position:absolute;top:2px;height:4px;width:4px;border-radius:2px;background:var(--pi,color-mix(in srgb,var(--t) 50%,#fff));transform:translateX(-50%)}
+.fi .bt{display:flex;justify-content:space-between;gap:14px;font-size:15px;color:var(--s);margin-top:12px}.fi .bt span:nth-child(2){color:var(--fg,#fff);font-weight:500;text-align:center}
+.fi .ac{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:32px}.fi .ac button{min-height:46px;border-radius:23px;padding:0 8px;text-align:center;white-space:nowrap;background:var(--vo,#ffffff26);font-weight:500}.fi .ac [aria-pressed=true]{background:var(--pl,#fff);color:var(--pt,var(--t))}
 .fi .no{font-size:15px;color:var(--s);margin-top:11px}
 .dr2{display:grid;gap:16px}
 .ar{background:var(--card);border-radius:32px;padding:12px 26px}
@@ -144,19 +145,21 @@ h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
 .ar b{font-weight:500}.ar span{font-size:15px;color:var(--gris)}.ar .hr{text-align:right;font-size:16px;color:var(--ink)}
 .ar u{text-decoration:none;background:var(--t);color:#fff;border-radius:10px;text-align:center;font-weight:500;font-size:15px;padding:5px 2px}
 .ar .pa{opacity:.5}.ar .ici b{color:var(--t)}.nuit .ar .ici b{color:var(--l)}.ar .ba b,.ar .ba .hr{text-decoration:line-through}
-#rame{background:var(--card);border-radius:32px;padding:24px 0 26px;overflow:hidden}
-#rame .l{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:0 26px;min-height:40px}#rame h2{font-size:16px;font-weight:500;letter-spacing:-.01em}
+#rame{background:var(--card);border-radius:32px;padding:22px 0 24px;overflow:hidden}
+#rame .l{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:0 26px}#rame h2{font-size:16px;font-weight:500;letter-spacing:-.01em}
 #rame .l span{font-size:14px;color:var(--gris)}
-#rame .voie{overflow-x:auto;background:var(--quai);margin:20px 0 0;padding:26px 26px 0;scrollbar-width:none}#rame .voie::-webkit-scrollbar{display:none}
+#rame .voie{overflow-x:auto;background:var(--quai);margin:16px 0 0;padding:12px 26px 0;scrollbar-width:none}#rame .voie::-webkit-scrollbar{display:none}
 #rame img{display:block;height:56px;width:auto;max-width:none}#rame .rl{height:5px;background:var(--bord);margin:0 -26px;min-width:calc(100% + 52px)}
 #rame p{color:var(--gris);font-size:15px;padding:18px 26px 0}
 footer{color:var(--gris);font-size:15px;padding:22px 6px 0}footer p+p{margin-top:8px}footer a{color:inherit}
+@media(max-width:899px){.fi{padding:22px 24px}.fi h2{margin:16px 0 4px}#fi .qv{margin-top:16px}.fi .av{margin:18px 0 20px}.fi .ac{margin-top:20px}}
 @media(min-width:900px){
  .w{padding:36px 28px 48px}
  #home{grid-template-columns:1.05fr 1fr;gap:20px;align-items:start}
  .nte{min-height:400px;margin-top:20px}.nte>svg:not(.lan){top:56px}#nteL{margin-top:104px}.aut{gap:14px;margin-top:0}.aut button{padding:22px 28px}.aut h3{font-size:21px}#home footer{grid-column:1/3}
  .seg{display:none}#q{flex:0 1 380px}
  .carte{-webkit-mask:linear-gradient(#000 90%,transparent);mask:linear-gradient(#000 90%,transparent)}
+ #passe{position:fixed;left:0;right:460px;bottom:22px;height:60px}#passe img{height:52px}
  #vt,#vt.seul{width:460px;margin:-48px 0 0 auto;padding:0 24px 24px}#pt .tete{padding:24px 24px 0;width:calc(100% - 460px)}
  .cols{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
  .vD .col.A,.vA .col.D{display:block}.col h2{display:block;padding:8px 6px 16px;font-size:22px;font-weight:450;letter-spacing:-.03em;position:sticky;top:0;background:var(--bg);color:var(--c);z-index:2}
@@ -165,6 +168,8 @@ footer{color:var(--gris);font-size:15px;padding:22px 6px 0}footer p+p{margin-top
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 /* coins adoucis (comme sur iOS) là où le navigateur sait le faire */
 @supports(corner-shape:squircle){.nte,.fi,.ar,#rame,#suivi,#pt footer,#trouve,.aut button,.list>li,.r,.qv,.q b,.li u,.ar u{corner-shape:superellipse(1.4)}}
+/* de jour, la fiche INOUI est claire avec du texte foncé */
+:root:not(.nuit) :is(.inoui .fi,#suivi.inoui){--fb:#fceeeb;--fg:#2c2824;--s:#70545a;--vo:#cd003717;--pl:#cd0037;--pt:#fff;--pi:#e79aab}
 </style>
 </head>
 <body>
@@ -185,7 +190,7 @@ footer{color:var(--gris);font-size:15px;padding:22px 6px 0}footer p+p{margin-top
 <main class="w ter" id="pt" hidden>
  <div class="tete"><button class="rond ret0" type="button" aria-label="Retour à l’accueil"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M13.500 4.500L7 11l6.500 6.500"/></svg></button><h1 id="ptN"></h1><span style="width:48px"></span></div>
  <div class="carte" id="carte" hidden></div>
- <div id="vt"><div class="dr2"><section class="fi" id="fi"></section><section id="rame" aria-label="La rame" hidden></section><ul class="ar" id="ar" hidden></ul><footer><p>La SNCF ne publie pas la rame du jour. Le modèle vient des séries prévues par liaison : Autorité de régulation des transports, vues sur <a href="https://meteotrain.fr">MeteoTrain</a>.</p><p>La position est calculée d’après les horaires et les retards : elle est approximative. Le train suit le chemin le plus probable sur les lignes de la carte SNCF Réseau de mars 2026.</p><p class="src"></p></footer></div></div>
+ <div id="vt"><div id="passe" aria-hidden="true"></div><div class="dr2"><section class="fi" id="fi"></section><section id="rame" aria-label="La rame" hidden></section><ul class="ar" id="ar" hidden></ul><footer><p>La SNCF ne publie pas la rame du jour. Le modèle vient des séries prévues par liaison : Autorité de régulation des transports, vues sur <a href="https://meteotrain.fr">MeteoTrain</a>.</p><p>La position est calculée d’après les horaires et les retards : elle est approximative. Le train suit le chemin le plus probable sur les lignes de la carte SNCF Réseau de mars 2026.</p><p class="src"></p></footer></div></div>
 </main>
 <main class="w vD" id="gare" hidden>
  <div class="tete"><button class="rond ret0" id="retour" type="button" aria-label="Retour à l’accueil"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M13.500 4.500L7 11l6.500 6.500"/></svg></button><h1 id="nom"></h1><div id="clock"></div></div>
@@ -305,7 +310,12 @@ async function majSuivi(){
  if(!noms)json(BASE+'noms.json').then(x=>{noms=x;dessine()}).catch(()=>{});
  try{await chargeTous()}catch{}dessine()}
 function dessine(){
- if(suis&&tous&&!suis.j){suis.j=tous.jour;garde()}pageTrain();
+ if(suis&&tous&&!suis.j){suis.j=tous.jour;garde()}
+ // arrivé au terminus : le suivi s'arrête tout seul, même si le site était fermé à ce moment-là
+ if(suis&&tous){const t=tous.jour==suis.j?tous.trains[suis.n]:null,e=t&&!t.an?etat(t):null;
+  if(e&&suis.f!=e.F){suis.f=e.F;garde()}
+  if(e?e.i>=e.st.length:now()>=(suis.f||0)){suis=null;garde()}}
+ pageTrain();
  const el=$('suivi');if(!suis||!tous){el.hidden=!suis;if(suis&&!tous)el.innerHTML='<h2>Trajet en cours</h2><p class="g">Le direct ne répond pas pour le moment.</p>';return}
  const t=tous.trains[suis.n];el.hidden=false;
  const fin='<div class="ac"><button type="button" data-a="stop">Ne plus suivre</button></div>';
@@ -351,7 +361,7 @@ async function pageTrain(){
  if(!T)return;const fi=$('fi'),ar=$('ar');
  if(!tous){fi.innerHTML=`<h2>${Date.now()-debut<8e3?'Recherche du train':'Le direct ne répond pas'}</h2><p class="so">${Date.now()-debut<8e3?'Un instant':'La page réessaie toute seule.'}</p>`;ar.hidden=true;cacheCarte();return}
  const t=tous.trains[T];if(!t){rame();fi.innerHTML='<h2>Train introuvable</h2><p class="so">Un train apparaît environ une heure avant son départ et disparaît après son arrivée.</p>';ar.hidden=true;cacheCarte();return}
- const moi=suis?.n==T&&suis.j==tous.jour,genre=type(T,t.p);$('ptN').textContent=genre+' '+T;$('pt').className='w '+teinte(genre);rame(t);
+ const moi=suis?.n==T&&suis.j==tous.jour,genre=type(T,t.p);$('ptN').textContent=genre+' '+T;$('pt').className='w '+teinte(genre);rame(t);attend(t);
  const e=t.an?null:etat(t),trajet=`${esc(nom(t.on))} – ${esc(nom(t.dn))}`;
  if(!e){fi.innerHTML=`<div class="l1"><b>${trajet}</b><span class="ret">Supprimé</span></div>`;ar.hidden=true;cacheCarte();return}
  const{st,i,parti,quai,n,D,F,av,reste}=e,k=quai>=0?quai:i,x=st[k],H=m=>iso(m).slice(11),ret=Math.round((t.r||0)/60),der=st.length-1;
@@ -399,7 +409,10 @@ function carte(t,e,k){
  const u=!e.parti||a==b?0:Math.max(0,Math.min(1,(e.n-sa.d)/Math.max(1,sb.a-sa.d)));
  const tgv=t.p=='highSpeedRail',et=pts.slice(1).map((p,q)=>etape(pts[q].c,p.c,tgv)),ia=pts.indexOf(a),tout=et.flatMap(x=>x.l),fait=[...et.slice(0,ia).flatMap(x=>x.l),...(a==b?[a.c]:coupe(et[ia],u))],m=fait.at(-1);
  // zone libre de l'écran : entre l'en-tête et la fiche
- const W=innerWidth,Hh=innerHeight,large=W>=900,zx=[large?40:12,large?W-500:W-12],zy=[large?100:76,large?Hh-40:Math.max(Hh*.5-14,300)];
+ const W=innerWidth,large=W>=900,Hh=ca.offsetHeight||innerHeight,
+  haut=Math.round(Math.max(210,Math.min(Hh*.56,Hh-$('fi').offsetHeight-14))); // la fiche tient entière sous la carte, sans descendre
+ if(!large)$('vt').style.setProperty('--haut',haut+'px');
+ const zx=[large?40:12,large?W-500:W-12],zy=[large?100:72,large?Hh-40:haut-($('passe').offsetHeight>0&&rameDe(t)?34:16)];
  // cadrage : centré surtout sur le trajet, avec de la marge pour situer la France autour
  const bord=(v,f0,f1)=>{const a=Math.min(...v),b=Math.max(...v),c=(f0+f1)/8+(a+b)*3/8,t=((f1-f0)*.3+(b-a)*.75)/2;return[c-t,c+t]},[x0,x1]=bord(tout.map(c=>c[0]),-345,662),[y0,y1]=bord(tout.map(c=>c[1]),-5112,-4132);
  const z=Math.min((zx[1]-zx[0])/(x1-x0),(zy[1]-zy[0])/(y1-y0)),ox=(zx[0]+zx[1])/2-(x0+x1)/2*z,oy=(zy[0]+zy[1])/2-(y0+y1)/2*z,S=c=>[c[0]*z+ox,c[1]*z+oy],P=l=>l.map(c=>S(c).map(v=>v.toFixed(1)).join(' ')).join('L');
@@ -426,6 +439,14 @@ addEventListener('resize',()=>{if(T&&dernier)carte(...dernier)});
 
 /* ---------- la rame : dessins du dossier rames/ ---------- */
 const RAMES={ouigo:['OUIGO Duplex','ouigo-duplex',6789,150],duplex:['TGV Duplex','inoui-duplex',6752,150],reseau:['TGV Réseau','inoui-reseau',6670,145]};
+// dix secondes après l'ouverture, la rame entière passe une fois au bord de la fiche, vers l'est ou vers l'ouest selon la destination
+let passeT=null,minuteur=0;
+function finPasse(){clearTimeout(minuteur);passeT=null;$('passe').innerHTML=''}
+function attend(t){if(passeT==T)return;finPasse();passeT=T;const k=rameDe(t);if(!k||matchMedia('(prefers-reduced-motion:reduce)').matches)return;const moi=T;
+ minuteur=setTimeout(()=>{if(T!=moi)return;const a=pos(t.o),b=pos(t.de);if(!a||!b)return;const est=b[1]>=a[1],im=new Image(),z=$('passe');im.alt='';
+  im.onload=()=>{if(T!=moi)return;z.replaceChildren(im);const w=im.offsetWidth,W=z.offsetWidth;if(!w||!W)return;
+   const p=[`translateX(${-w}px)`,`translateX(${W}px)`];if(!est)p.reverse();im.animate({transform:p},{duration:(w+W)/.3,easing:'cubic-bezier(.35,.1,.65,.9)'}).onfinish=()=>im.remove()};
+  im.src=`rames/${RAMES[k][1]}.png`},1e4)}
 let rameVue='';
 // La SNCF ne publie pas la rame du jour. Série prévue par liaison, d'après la base des circulations de l'ART (2025) consultée sur meteotrain.fr :
 // Réseau (un niveau) entre l'Ouest et l'Est ou le Nord, et de Paris Est vers Reims, Nancy et les Vosges ; Duplex ailleurs.
@@ -492,7 +513,7 @@ function route(){const g=GARES[location.hash.slice(1)]?location.hash.slice(1):nu
  $('home').hidden=!!g||!!tr;$('pt').hidden=!tr;$('gare').hidden=!g;
  if(g!=G){G=g;open=data=null;trains=new Map();liveAt=prevuAt=0;panne=false;$('q').value='';scrollTo(0,0);
   if(g){$('nom').textContent=(g==PRINCIPALE?'Gare de ':'')+GARES[g].n;document.title=GARES[g].n+', voies';rendu()}else document.title='Voies'}
- if(tr){if(T!=tr){T=tr;scrollTo(0,0)}document.title='Train '+tr;$('ptN').textContent='Train '+tr;pageTrain()}else T=null;
+ if(tr){if(T!=tr){T=tr;scrollTo(0,0)}document.title='Train '+tr;$('ptN').textContent='Train '+tr;pageTrain()}else{T=null;finPasse()}
  tour()}
 const va=g=>{location.hash=g};
 $('nte').onclick=()=>va(PRINCIPALE);$('aut').onclick=e=>{const b=e.target.closest('button');if(b)va(b.dataset.g)};
