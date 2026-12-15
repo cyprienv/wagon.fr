@@ -1,18 +1,18 @@
 name: Voies
 on:
   schedule:
-    # toutes les dix minutes environ, hors des minutes rondes où GitHub est chargé ; heures UTC
+    # secours si la chaîne du job « suivant » s'arrête : toutes les dix minutes environ, hors des minutes rondes où GitHub est chargé ; heures UTC
     - cron: "7,17,27,37,47,57 2-23 * * *"
   workflow_dispatch:
   push:
     branches: [main]
 permissions:
   contents: write
-concurrency:
-  group: voies
 jobs:
   releve:
     runs-on: ubuntu-latest
+    concurrency:
+      group: voies
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -39,3 +39,33 @@ jobs:
           git add -A
           git commit -q -m "Relevé"
           git push -q --force "$DEPOT" donnees
+
+  # Le minuteur de GitHub n'est pas fiable : chaque relevé attend dix minutes puis lance le suivant.
+  # Pour tout arrêter : onglet Actions > Voies > ... > Disable workflow
+  suivant:
+    needs: releve
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    permissions:
+      actions: write
+    concurrency:
+      group: voies-suivant
+      cancel-in-progress: true   # une seule chaîne à la fois
+    steps:
+      - name: Attendre puis lancer le relevé suivant
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TZ: Europe/Paris
+        run: |
+          attente=560
+          h=$(date +%-H)
+          # pause de 1 h à 4 h 30, presque aucun train ne circule
+          if [ "$h" -ge 1 ] && [ "$(date +%H%M)" -lt 0430 ]; then attente=$(( $(date -d '04:30' +%s) - $(date +%s) )); fi
+          echo "Prochain relevé dans $attente s"
+          sleep "$attente"
+          for essai in 1 2 3 4 5; do
+            gh workflow run voies.yml -R "$GITHUB_REPOSITORY" --ref main && exit 0
+            sleep 60
+          done
+          exit 1
