@@ -262,7 +262,7 @@ function cote(uic,t,voie){const g=GARES[uic],c=g.c[voie];if(!c)return'';if(c=='2
   const bout=g.e.test(v)?1:g.o.test(v)?-1:0;if(!bout)return'';vers=t.s=='D'?bout>0:bout<0}
  return vers?c:c=='G'?'D':'G'}
 // le train vu de dessus, qui avance vers le haut, et le quai de son côté
-const blocQuai=(c,v,est)=>`<div class="qv"><svg viewBox="0 0 60 60" aria-hidden="true"><g${c=='G'?' transform="matrix(-1 0 0 1 60 0)"':''}><g transform="translate(${c=='2'?9.500:0})"><path d="M13 29V24C13 17 17.500 8 20.500 8S28 17 28 24V29ZM13 31.500H28V41H13ZM13 43.500H28V53H13Z" fill="#fff"/><path d="M18.300 16.500h4.400l2 5.500h-8.400Z" style="fill:var(--tu)"/></g>${c=='2'?'<path d="M8 11V49M52 11V49" stroke="#fff" stroke-width="5" stroke-linecap="round"/>':'<path d="M33 30h7M37 26.500l3.500 3.500-3.500 3.500" fill="none" stroke="#fff" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/><path d="M48 10V51" stroke="#fff" stroke-width="5" stroke-linecap="round"/>'}</g></svg><div><b>Voie ${esc(v)}, quai ${c=='2'?'des deux côtés':c=='G'?'à gauche':'à droite'}</b><span>${est?'Voie estimée, sens':'Dans le sens'} de la marche</span></div></div>`;
+const blocQuai=(c,v,est)=>`<div class="qv"><svg viewBox="0 0 60 60" aria-hidden="true"><g${c=='G'?' transform="matrix(-1 0 0 1 60 0)"':''}><g transform="translate(${c=='2'?9.500:0})"><path d="M13 29V24C13 17 17.500 8 20.500 8S28 17 28 24V29ZM13 31.500H28V41H13ZM13 43.500H28V53H13Z" fill="#fff"/><path d="M18.300 16.500h4.400l2 5.500h-8.400Z" style="fill:var(--tu)"/></g>${c=='2'?'<path d="M8 11V49M52 11V49" stroke="#fff" stroke-width="5" stroke-linecap="round"/>':'<path d="M33 30h7M37 26.500l3.500 3.500-3.500 3.500" fill="none" stroke="#fff" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/><path d="M48 10V51" stroke="#fff" stroke-width="5" stroke-linecap="round"/>'}</g></svg><div><b>Voie ${esc(v)}, quai ${c=='2'?'des deux côtés':c=='G'?'à gauche':'à droite'}</b><span>Dans le sens de la marche</span></div></div>`;
 const coteTxt=c=>c?`<span class="cq"><i class="${c=='G'?'g':c=='D'?'dr':'g dr'}"></i><span><span class="lg">Quai </span>${c=='2'?'deux côtés':c=='G'?'<span class="lg">à </span>gauche':'<span class="lg">à </span>droite'}</span></span>`:'';
 
 /* ---------- accueil ---------- */
@@ -381,7 +381,7 @@ async function pageTrain(){
  const{st,i,parti,quai,n,D,F,av,reste}=e,k=quai>=0?quai:i,x=st[k],H=m=>iso(m).slice(11),ret=Math.round((t.r||0)/60),der=st.length-1;
  const C=(q,v)=>!GARES[st[q].u]||!v?'':q>0?cote(st[q].u,{s:'A',d:nom(t.on),st:[[nomGare(st[q-1].u,t)]]},v):der?cote(st[q].u,{s:'D',d:nom(t.dn),st:[[nomGare(st[1].u,t)]]},v):'';
  let voie=x?.v,est=false;if(x&&!voie&&k>0&&GARES[x.u]){const moi=T;voie=await voiePrevue(x.u,iso(x.a).slice(0,10),T);est=!!voie;if(T!=moi)return}
- const arret=x&&k>0&&k<der?x.d-x.a:0,c=x?C(k,voie):'';
+ const arret=x&&k>0&&k<der?x.d-x.a:0,c=x&&!est?C(k,voie):'';
  fi.innerHTML=`<div class="l1"><b>${trajet}</b><span class="${ret>0?'ret':''}">${ret>0?`+${ret} min`:'À l’heure'}</span></div>
  <h2>${esc(nomGare((x||st[der]).u,t))}</h2>
  <p>${!x?'Le train est arrivé.':quai>=0?`Départ ${x.d-n<1?'imminent':'dans '+dans(Math.ceil(x.d-n))}`:!parti?`Départ ${reste<1?'imminent':'dans '+dans(reste)}`:reste<1?'Arrivée imminente':`Arrivée dans ${dans(reste)}`}${voie&&!c?`, voie ${esc(voie)}${est?' estimée':''}`:''}</p>
@@ -495,7 +495,7 @@ function liste(sens){
  for(const t of l){if(t.j!=j){j=t.j;o+=`<li class="j">${new Date(j+'T12:00Z').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'}).replace(/^./,c=>c.toUpperCase())}</li>`}
   const k=key(t),late=reel(t)-min(t.j+'T'+t.h),gros=late>=RETARD,p=gros?t.pr||t.p:t.p,is=open==k,voie=t.sup?null:t.v||p?.v;
   const quai=voie?`<b class="q ${t.v?'o':'e'}" aria-label="Voie ${esc(voie)}, ${t.v?'officielle':'estimée'}">${esc(voie)}</b>`:t.sup?'':'<b class="q n" aria-label="Voie pas encore connue">–</b>';
-  o+=`<li style="--k:${rang++}" class="${teinte(t.t)} ${t.sup?'sup':late>0?'late':''}"><button class="r" type="button" data-k="${esc(k)}" aria-expanded="${is}"><span class="l1">${late>0&&!t.sup?`<s>${t.h}</s>`:''}<span class="h">${t.sup?t.h:t.hr||t.h}</span><span class="d">${esc(t.d)}</span></span><span class="l2"><em class="ty">${esc(t.t)} ${esc(t.n)}</em>${t.sup?'<b class="an">Supprimé</b>':voie?coteTxt(cote(G,t,voie)):''}${quai}</span></button>${is?detail(t,p,gros):''}</li>`}
+  o+=`<li style="--k:${rang++}" class="${teinte(t.t)} ${t.sup?'sup':late>0?'late':''}"><button class="r" type="button" data-k="${esc(k)}" aria-expanded="${is}"><span class="l1">${late>0&&!t.sup?`<s>${t.h}</s>`:''}<span class="h">${t.sup?t.h:t.hr||t.h}</span><span class="d">${esc(t.d)}</span></span><span class="l2"><em class="ty">${esc(t.t)} ${esc(t.n)}</em>${t.sup?'<b class="an">Supprimé</b>':t.v?coteTxt(cote(G,t,t.v)):''}${quai}</span></button>${is?detail(t,p,gros):''}</li>`}
  $('l'+sens).innerHTML=o||`<li class="v">${!liveAt&&!panne?'Chargement des trains':panne&&!data?'Aucun train reçu pour le moment.':'Aucun train à venir pour le moment.'}</li>`}
 // au clic : l'horaire théorique et les quais possibles, en pointillés avec leur fréquence tant que rien n'est décidé
 function detail(t,p,gros){const l=p?gros&&p.ret?p.ret:p.top:[],n=p?gros&&p.ret?l.reduce((a,x)=>a+x[1],0):p.n:0;
