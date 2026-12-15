@@ -98,7 +98,7 @@ h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
 .list .j{background:none!important;color:var(--ink);padding:20px 6px 4px;font-size:17px;font-weight:500;letter-spacing:-.02em;border-radius:0}
 .list .v{background:var(--card);padding:26px 20px;color:var(--ink)}
 .r{display:grid;gap:7px;width:100%;padding:12px 16px 12px 20px;border-radius:24px}.r{position:relative}.go{position:absolute;inset:0;width:100%;border-radius:24px}.go:focus-visible{outline-offset:-4px}.r>span{pointer-events:none}.r button.q{pointer-events:auto;position:relative;text-align:center}.r button.q::after{content:"";position:absolute;inset:-12px -16px}
-.l1,.l2{display:flex;align-items:center;gap:10px}.l1{align-items:baseline;white-space:nowrap}.l2{min-height:32px}
+.r .l1,.r .l2{display:flex;align-items:center;gap:10px}.r .l1{align-items:baseline;white-space:nowrap}.r .l2{min-height:32px}
 .l1 s{font-size:14px;color:var(--s);margin-right:-3px}.h,.d{font-size:18px;line-height:1.3}.h{font-weight:400}.late .h{color:var(--retard)}
 .d{font-weight:500;letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis}
 .ty{font-style:normal;background:var(--t);color:#fff;border-radius:8px;padding:2px 8px;font-size:13px;font-weight:450;white-space:nowrap}.inoui .ty{background:var(--a)}.an{color:var(--retard);font-size:14px;font-weight:500}
@@ -113,20 +113,20 @@ h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
 .qs{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px}.qs div{display:grid;justify-items:center;gap:4px}.qs span{color:var(--ink);font-size:13px}
 /* page du train : la France en grand, qui reste en haut quand on descend */
 #pt{max-width:none;padding:0;position:relative}
-.carte{position:fixed;inset:0 0 auto;height:100lvh;overflow:hidden;background:var(--mer)}#svh{position:fixed;top:0;height:100svh;width:0;visibility:hidden}
+.carte{position:fixed;inset:0 0 auto;height:calc(100lvh + 44px);overflow:hidden;background:var(--mer);will-change:transform}#svh{position:fixed;top:0;height:100svh;width:0;visibility:hidden}
 .carte svg{position:absolute;inset:0;width:100%;height:100%}
 .carte .ma{position:absolute;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:8px;background:var(--t);display:grid;place-items:center;box-shadow:0 0 0 2.500px #fff,0 2px 8px #14161c4d}
 .carte .tg{position:absolute;left:0;top:0;width:88px;height:17px;margin:-9px 0 0 -44px;will-change:transform}.carte .tg img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 1.500px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 2px 3px #0005)}
 .carte .ma{left:0;top:0}.carte .ma svg{position:static;width:15px;height:15px}
-#pt .tete{position:relative;z-index:3;padding:16px 16px 0;grid-template-columns:48px 1fr auto;pointer-events:none}#pt .tete>*{pointer-events:auto}
+#pt .tete{position:fixed;top:0;left:0;right:0;z-index:3;padding:16px 16px 0;grid-template-columns:48px 1fr auto;pointer-events:none}#pt .tete>*{pointer-events:auto}
 #pt .rond,#pt h1{box-shadow:0 3px 14px #14161c24}
-#pt h1{justify-self:center;background:var(--card);border-radius:24px;padding:0 20px;font-size:16px;font-weight:450;line-height:48px;letter-spacing:-.02em;white-space:nowrap}
-#vt{position:relative;z-index:2;padding:0 12px 20px;margin-top:calc(var(--haut,50svh) - 64px);pointer-events:none}#vt>*{pointer-events:auto}
-#vt.seul{margin-top:24px}
+#pt h1{transition:opacity .2s,transform .2s;justify-self:center;background:var(--card);border-radius:24px;padding:0 20px;font-size:16px;font-weight:450;line-height:48px;letter-spacing:-.02em;white-space:nowrap}
+#vt{position:relative;z-index:2;padding:0 12px 20px;margin-top:var(--haut,50svh);pointer-events:none}#vt>*{pointer-events:auto}
+#vt.seul{margin-top:88px}
 #passe{position:absolute;z-index:-1;left:0;right:0;bottom:100%;height:40px;overflow:hidden;pointer-events:none!important;}#passe img{position:absolute;left:0;bottom:0;height:34px;width:auto;max-width:none}#vt.seul #passe{display:none}
 #pt footer{background:var(--card);border-radius:32px;padding:24px 26px}
 .fi{background:var(--fb,var(--t));color:var(--fg,#fff);border-radius:32px;padding:28px 26px 26px;font-size:15px}
-.fi .l1{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:15px}.fi .l1 b{font-weight:450}.fi .l1 span{background:var(--vo,#ffffff26);border-radius:18px;padding:5px 12px;font-size:14px;font-weight:450;white-space:nowrap}.fi .l1 .ret{background:#ffb612;color:#2c2824}
+.fi .l1{display:flex;justify-content:space-between;align-items:flex-start;line-height:1.35;gap:12px;font-size:15px}.fi .l1 b{font-weight:450;text-wrap:balance;padding-top:5px}.fi .l1 span{flex:none}.fi .l1 i{font-style:normal;white-space:nowrap}.fi .l1 span{background:var(--vo,#ffffff26);border-radius:18px;padding:5px 12px;font-size:14px;font-weight:450;white-space:nowrap}.fi .l1 .ret{background:#ffb612;color:#2c2824}
 #fi .qv{display:flex;align-items:center;gap:16px;background:var(--vo,#ffffff17);border-radius:24px;padding:12px;margin:26px 0 0}.qv svg{width:56px;height:56px;flex:none;border-radius:16px;background:var(--tu)}.qv{--tu:color-mix(in srgb,var(--t) 72%,#000)}.inoui .qv{--tu:#cd0037}.ouigo .qv{--tu:#c9005a}.qv b{display:block;font-size:17px;line-height:1.3;font-weight:450;letter-spacing:-.015em}.qv span{display:block;font-size:15px;color:var(--s);margin-top:2px}
 .fi .so{color:var(--s);font-size:14px}.fi .av>div:last-child{text-align:right}.fi .av:not(.un)>.gr:last-child b{margin-left:auto}.fi .av.un>div{text-align:left;grid-column:1/-1}.fi .av .mi{text-align:center}.fi .av .so{display:block}.fi .av.tard .gr b{width:fit-content;background:#ffb612;color:#2c2824;border-radius:12px;padding:3px 10px 4px;margin-left:-2px}.fi .av .gr b{font-size:32px;line-height:1.1;font-weight:500;letter-spacing:-.03em}
 .fi h2{font-size:26px;line-height:1.15;font-weight:450;letter-spacing:-.025em;margin:28px 0 6px;text-wrap:balance}
@@ -147,7 +147,7 @@ h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
 #rame .voie{flex:1;overflow-x:auto;scrollbar-width:none;padding:6px 12px 6px 0;border-radius:8px}#rame .voie::-webkit-scrollbar{display:none}#rame img{display:block;height:44px;width:auto;max-width:none}
 footer{color:var(--gris);font-size:13px;padding:22px 6px 0}footer p+p{margin-top:8px}footer a{color:inherit}
 @media(max-width:379px){.lg{display:none}}
-@media(max-width:899px){.fi{padding:22px 24px}.fi h2{margin:16px 0 4px}#fi .qv{margin-top:16px}.fi .av{margin:18px 0 20px}.fi .ac{margin-top:20px}}
+@media(max-width:899px){#pt.bas h1{opacity:0;transform:translateY(-12px);pointer-events:none}.fi{padding:22px 24px}.fi h2{margin:16px 0 4px}#fi .qv{margin-top:16px}.fi .av{margin:18px 0 20px}.fi .ac{margin-top:20px}}
 @media(min-width:900px){
  .w{padding:36px 28px 48px}
  #home{grid-template-columns:1.05fr 1fr;gap:20px;align-items:start}
@@ -374,7 +374,7 @@ async function pageTrain(){
  if(!tous){fi.innerHTML=`<h2>${Date.now()-debut<8e3?'Recherche du train':'Le direct ne répond pas'}</h2><p class="so">${Date.now()-debut<8e3?'Un instant':'La page réessaie toute seule.'}</p>`;ar.hidden=true;cacheCarte();return}
  const t=tous.trains[T];if(!t){rame();fi.innerHTML='<h2>Train introuvable</h2><p class="so">Un train apparaît environ une heure avant son départ et disparaît après son arrivée.</p>';ar.hidden=true;cacheCarte();return}
  const moi=suis?.n==T&&suis.j==tous.jour,genre=type(T,t.p);$('ptN').textContent=genre+' '+T;$('pt').className='w '+teinte(genre);rame(t);attend(t);
- const e=t.an?null:etat(t),trajet=`${esc(nom(t.on))} – ${esc(nom(t.dn))}`;
+ const e=t.an?null:etat(t),nw=x=>x.length<27?`<i>${esc(x)}</i>`:esc(x),trajet=`${nw(nom(t.on))} – ${nw(nom(t.dn))}`;
  if(!e){fi.innerHTML=`<div class="l1"><b>${trajet}</b><span class="ret">Supprimé</span></div>`;ar.hidden=true;cacheCarte();return}
  const{st,i,parti,quai,n,D,F,av,reste}=e,k=quai>=0?quai:i,x=st[k],H=m=>iso(m).slice(11),ret=Math.round((t.r||0)/60),der=st.length-1;
  const C=(q,v)=>!GARES[st[q].u]||!v?'':q>0?cote(st[q].u,{s:'A',d:nom(t.on),st:[[nomGare(st[q-1].u,t)]]},v):der?cote(st[q].u,{s:'D',d:nom(t.dn),st:[[nomGare(st[1].u,t)]]},v):'';
@@ -425,8 +425,8 @@ function carte(t,e,k){
   haut=Math.round(Math.max(210,Math.min(Hh*.56,Hh-$('fi').offsetHeight-14))); // la fiche tient entière sous la carte, sans descendre
  if(!large)$('vt').style.setProperty('--haut',haut+'px');
  const zx=[large?40:12,large?W-500:W-12],zy=[large?100:72,large?Hh-40:haut-($('passe').offsetHeight>0&&rameDe(t)?34:16)];
- // cadrage : centré surtout sur le trajet, avec de la marge pour situer la France autour
- const bord=(v,f0,f1)=>{const a=Math.min(...v),b=Math.max(...v),c=(f0+f1)/8+(a+b)*3/8,t=((f1-f0)*.3+(b-a)*.75)/2;return[c-t,c+t]},[x0,x1]=bord(tout.map(c=>c[0]),-345,662),[y0,y1]=bord(tout.map(c=>c[1]),-5112,-4132);
+ // cadrage : centré sur le trajet avec de la marge, jamais plus serré que 120 km environ
+ const bord=v=>{const a=Math.min(...v),b=Math.max(...v),c=(a+b)/2,t=Math.max((b-a)*1.4,110)/2;return[c-t,c+t]},[x0,x1]=bord(tout.map(c=>c[0])),[y0,y1]=bord(tout.map(c=>c[1]));
  const z=Math.min((zx[1]-zx[0])/(x1-x0),(zy[1]-zy[0])/(y1-y0)),ox=(zx[0]+zx[1])/2-(x0+x1)/2*z,oy=(zy[0]+zy[1])/2-(y0+y1)/2*z,S=c=>[c[0]*z+ox,c[1]*z+oy],P=l=>l.map(c=>S(c).map(v=>v.toFixed(1)).join(' ')).join('L');
  const R=rameDe(t),sp=pts.map(p=>S(p.c));
  const prem=pts[0],der=pts.at(-1),pr=pts.find(p=>p.q==k);
@@ -531,6 +531,7 @@ $('nte').onclick=()=>va(PRINCIPALE);$('aut').onclick=e=>{const b=e.target.closes
 document.querySelectorAll('.ret0').forEach(b=>b.onclick=()=>{const v=T&&GARES[depuis.slice(1)]?depuis:'';history.pushState(null,'',location.pathname+location.search+v);route()});
 // Entrée : un numéro ouvre directement le train
 $('train').onkeydown=e=>{if(e.key!='Enter'||e.isComposing)return;e.preventDefault();const n=($('train').value.match(/\d{2,7}/)||[])[0];$('train').blur();if(!n)return;$('train').value='';$('trouve').hidden=true;va('train-'+n)};
+addEventListener('scroll',()=>{if(!T)return;$('pt').classList.toggle('bas',scrollY>90);if(!calme.matches)$('carte').style.transform=`translateY(${-Math.min(40,scrollY*.07)}px)`},{passive:true}); // la carte glisse à peine
 addEventListener('hashchange',route);addEventListener('popstate',route);
 document.querySelectorAll('.src').forEach(p=>p.innerHTML='<a href="https://ressources.data.sncf.com/explore/dataset/horaires-sncf/">SNCF</a> (ODbL), via <a href="https://trainnomade.fr/">Train Nomade</a>, © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>. Site personnel, sans lien avec la SNCF.');
 function tour(){if(document.hidden)return;G?tourGare():T?0:accueil();if(suis||T)majSuivi()}
