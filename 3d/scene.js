@@ -177,7 +177,7 @@ ${RZ?`
     for(const u of[-.006,.006])barre([tete[0]+u,tete[1],-.042],[tete[0]+u,tete[1],.042],.003,mN)}
    const om=ombre.clone();om.scale.set(L*1.01,1,o.w*2.2);om.renderOrder=18;g.add(om);g.traverse(q=>{if(q!=om)q.renderOrder=20});{const q=new THREE.Mesh(new THREE.PlaneGeometry(L,.62).rotateX(-Math.PI/2),mSo);q.position.y=.003;q.renderOrder=18;g.add(q)}g.visible=false;sc.add(g);return{g,L}})};
  const RAME={},pret={};
- const prepare=k=>pret[k]??=(async()=>{const R=+(k!='reseau'),[a,b]=await Promise.all([img('../rames/'+{reseau:'inoui-reseau',inoui:'inoui-duplex',ouigo:'ouigo-duplex'}[k]+'.png'),img(k+'_m.png'),GM[R]?0:json(['reseau','duplex'][R]+'_3d.json').then(O=>{if(!GM[R]){GM[R]=monte(O,R);BOG[R]=bogie(GM[R],R)}})]);IM[k]=a;IL[k]=b;IN3[k]=await img(k+'_n.png');RAME[k]=rame(k)})().catch(e=>{delete pret[k];throw e});
+ const prepare=k=>!k?null:pret[k]??=(async()=>{const R=+(k!='reseau'),[a,b]=await Promise.all([img('../rames/'+{reseau:'inoui-reseau',inoui:'inoui-duplex',ouigo:'ouigo-duplex'}[k]+'.png'),img(k+'_m.png'),GM[R]?0:json(['reseau','duplex'][R]+'_3d.json').then(O=>{if(!GM[R]){GM[R]=monte(O,R);BOG[R]=bogie(GM[R],R)}})]);IM[k]=a;IL[k]=b;IN3[k]=await img(k+'_n.png');RAME[k]=rame(k)})().catch(e=>{delete pret[k];throw e});
  // ---- poteaux de caténaire
  const NP=44,gp=(()=>{const P=[],I=[];let k=0;for(const[cx,cy,cz,sx,sy,sz]of[[0,.19,0,.012,.38,.012],[0,.35,-.085,.007,.007,.17],[0,.302,-.085,.004,.004,.17]]){for(const X of[-1,1])for(const Y of[-1,1])for(const Z of[-1,1])P.push(cx+X*sx/2,cy+Y*sy/2,cz+Z*sz/2);for(const f of[[0,1,3,2],[4,6,7,5],[0,4,5,1],[2,3,7,6],[0,2,6,4],[1,5,7,3]])I.push(k+f[0],k+f[1],k+f[2],k+f[0],k+f[2],k+f[3]);k+=8}const q=new THREE.BufferGeometry;q.setAttribute('position',new THREE.Float32BufferAttribute(P,3));q.setIndex(I);return q})();
  const mP=new THREE.MeshBasicMaterial({color:'#7c858c',side:2}),poteaux=new THREE.InstancedMesh(gp,mP,NP);poteaux.frustumCulled=false;poteaux.renderOrder=19;sc.add(poteaux);
@@ -189,12 +189,12 @@ ${RZ?`
  const at=(T,x)=>{const{q,s}=T,n=s.length;let a=0,b=n-1;if(x>0&&x<T.tot)while(b-a>1){const m=a+b>>1;s[m]<=x?a=m:b=m}else if(x<=0)b=1;else a=n-2;const f=(x-s[a])/(s[b]-s[a]||1);return[mix(q[2*a],q[2*b],f),mix(q[2*a+1],q[2*b+1],f)]};
  const etat=(T,m)=>{const h=T.h,n=h.length;for(let i=0;i<n;i++){const d=h[i][1]??1e9,a=h[i][0]??-1e9;if(m<=a||i==0&&m<d&&m<T.h[0][1]){if(!i)return{i:0,q:0,x:0};const b=h[i-1][1],t=cl((m-b)/(a-b),0,1),r=.09;const p=t<r?t*t/(2*r):t>1-r?1-r-(1-t)*(1-t)/(2*r):t-r/2;return{i,q:-1,x:mix(T.sg[i-1],T.sg[i],p/(1-r))}}if(m<d)return{i,q:i,x:T.sg[i]}}return{i:n-1,q:n-1,x:T.tot}};
  // ---- état
- let ORI=null,T=null,m,xv=null,P=null,tourne=false,boucleId=0;const vue='3d',DV=()=>cam.aspect<.85?.36:.42;const C={x:0,z:0,d:1500,p:1.55,y:0},B={d:DV(),p:.3,y:YC,dc:900,cx:0,cz:0,cy:0};
+ let ORI=null,T=null,m,xv=null,P=null,tourne=false,boucleId=0;const vue='3d',sans=()=>!!T&&!T.type,DV=()=>sans()?34:cam.aspect<.85?.36:.42;const C={x:0,z:0,d:1500,p:1.55,y:0},B={d:DV(),p:.3,y:YC,dc:900,cx:0,cz:0,cy:0};
  const lab=new Map,el=(k,t,c)=>{let e=lab.get(k);if(!e){e=document.createElement('div');e.textContent=t;e.className=c||'';noms3.append(e);lab.set(k,e);e._w=e.offsetWidth;e._h=e.offsetHeight}return e};
- const teinte=()=>{const p=PAL(),nu=+sombre();UN.value=nu;jour.intensity=nu?.52:.98;jour.color.set(nu?'#a9b9dc':'#ffffff');jour.groundColor.set(nu?'#5a5448':'#dcd4c9');sol.intensity=nu?.2:.3;sol.color.set(nu?'#9fb4e6':'#fff6e8');for(const v of vitres)v.emissiveIntensity=nu;for(const[q,a]of lueurs){q.opacity=a*nu;q.visible=!!nu}for(const n in p)if(mats[n])mats[n].uniforms.uC.value.set(p[n]);mats.lgvc.uniforms.uC.value.set(p.terre);mats.casse.uniforms.uC.value.set(sombre()?'#000':'#fff');mats.route.uniforms.uC.value.set(T.type=='ouigo'?'#e5127d':'#e0103f');mats.trav.uniforms.uB.value.set(p.bal);mats.fil.uniforms.uC.value.set(sombre()?'#9aa2a8':'#4c5257');mP.color.set(sombre()?'#8b949a':'#767f86');mats.railG.uniforms.uC.value.set(p.rail);mats.railD.uniforms.uC.value.set(p.rail);U.fog.value.set(p.hor);dessA(p.arbre)};
+ const teinte=()=>{const p=PAL(),nu=+sombre();UN.value=nu;jour.intensity=nu?.52:.98;jour.color.set(nu?'#a9b9dc':'#ffffff');jour.groundColor.set(nu?'#5a5448':'#dcd4c9');sol.intensity=nu?.2:.3;sol.color.set(nu?'#9fb4e6':'#fff6e8');for(const v of vitres)v.emissiveIntensity=nu;for(const[q,a]of lueurs){q.opacity=a*nu;q.visible=!!nu}for(const n in p)if(mats[n])mats[n].uniforms.uC.value.set(p[n]);mats.lgvc.uniforms.uC.value.set(p.terre);mats.casse.uniforms.uC.value.set(sombre()?'#000':'#fff');mats.route.uniforms.uC.value.set(getComputedStyle(racine).getPropertyValue('--l').trim()||'#e0103f');mats.trav.uniforms.uB.value.set(p.bal);mats.fil.uniforms.uC.value.set(sombre()?'#9aa2a8':'#4c5257');mP.color.set(sombre()?'#8b949a':'#767f86');mats.railG.uniforms.uC.value.set(p.rail);mats.railD.uniforms.uC.value.set(p.rail);U.fog.value.set(p.hor);dessA(p.arbre)};
  // ---- gestes
  const pts=new Map,dom=R.domElement;let ec=0;
- const zoom=f=>{B.d=cl(B.d*f,.05,1500)};
+ const zoom=f=>{B.d=cl(B.d*f,sans()?3:.05,1500)};
  dom.onpointerdown=e=>{dom.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);ec=0};
  dom.onpointerup=dom.onpointercancel=e=>{pts.delete(e.pointerId);ec=0};
  dom.onpointermove=e=>{const o=pts.get(e.pointerId);if(!o)return;const dx=e.clientX-o[0],dy=e.clientY-o[1];pts.set(e.pointerId,[e.clientX,e.clientY]);
@@ -209,7 +209,7 @@ ${RZ?`
   m=horloge();
   const e=etat(T,m);xv=xv===null||Math.abs(e.x-xv)>60?e.x:mix(xv,e.x,1-Math.exp(-dt*1.2));e.x=xv;const p0=at(T,e.x),der=T.g.length-1;
   // on cadre l'avant de la rame
-  const p=vue=='3d'?at(T,Math.min(T.tot,e.x+10.7*LV*mix(.46,haut()?.42:.34,cl((C.d-.12)/.25,0,1))*cl((7-C.d)/4,0,1))):p0;
+  const p=vue=='3d'?at(T,Math.min(T.tot,e.x+(sans()?0:10.7)*LV*mix(.46,haut()?.42:.34,cl((C.d-.12)/.25,0,1))*cl((7-C.d)/4,0,1))):p0;
   // caméra : même scène pour les deux vues, seule l'inclinaison change
   const a=at(T,e.x-.25),b=at(T,e.x+.25),cap=Math.atan2(b[0]-a[0],b[1]-a[1]),k=P?1-Math.exp(-dt*3.2):1;
   const tr=vue=='3d',cy=tr?cap+Math.PI+B.y:B.cy,cd=tr?B.d:B.dc,cp=tr?B.p:1.5699;
@@ -224,20 +224,20 @@ ${RZ?`
   w('riv',Math.max(.07,pr*.0009));w('front',pr*.0012);const ef=cl((C.d-1)/3,0,1);w('lig',pr*mix(.0014,.0024,pres)*ef);w('lgv',pr*mix(.0021,.0034,pres)*ef);w('lgvc',pr*mix(.0008,.0015,pres)*ef);w('casse',pr*.0052*(1-pres));w('route',pr*.0034*(1-pres));
   const me=L/MT,rl=Math.max(.06*me,pr*.0007)*pres,vo=.7535*me;w('bal',2.05*me*pres);w('trav',1.3*me*pres);W.trav.uniforms.uP.value=.6*me;w('railG',rl);w('railD',rl);W.railG.uniforms.uO.value=vo;W.railD.uniforms.uO.value=-vo;W.fil.uniforms.uY.value=L*.29;w('fil',Math.max(L*.0018,pr*.0007)*pres);VOIE.forEach((v,i)=>v.visible=i<2?pres<1:pres>0&&(i<6||tr));
   // rame : chaque wagon posé sur deux points de la voie, ses deux bogies
-  const cars=RAME[T.type],tl=cars.reduce((z,q)=>z+q.L,0)*L,vis=tr&&C.d<7;let x=e.x+tl/2;
+  const cars=RAME[T.type]||[],tl=cars.reduce((z,q)=>z+q.L,0)*L,vis=tr&&C.d<7;let x=e.x+tl/2;
   for(const q of cars){const l=q.L*L,f=at(T,x-l*.14),g=at(T,x-l*.86);q.g.visible=vis;q.g.position.set((f[0]+g[0])/2,L*.004,(f[1]+g[1])/2);q.g.rotation.y=Math.atan2(f[1]-g[1],-(f[0]-g[0]));q.g.scale.setScalar(L);x-=l}
   arbres.visible=pres>.3;if(arbres.visible){const pas=L*1.1,n0=Math.floor(e.x/pas)-NA/2|0;E.set(0,C.y,0);Q.setFromEuler(E);for(let i=0;i<NA;i++){const n=n0+i,z=n*pas,u=at(T,z),r=at(T,z+.4),dx=r[0]-u[0],dz=r[1]-u[1],h=Math.hypot(dx,dz)||1,o=(alea(n)<.5?-1:1)*L*(.75+alea(n+.3)*alea(n+.7)*9),t0=z<0||z>T.tot?0:L*(.28+alea(n+.5)*.3),nd=(-dz*s+dx*c)/h*Math.sign(o),t=nd>.25?t0*cl((Math.abs(o)*Math.tan(C.p)/nd-t0*.8)/(t0*.25+1e-9),0,1):t0;M4.compose(v3.set(u[0]-dz/h*o,0,u[1]+dx/h*o),Q,SC.set(t,t,t));arbres.setMatrixAt(i,M4)}arbres.instanceMatrix.needsUpdate=true}
   poteaux.visible=tr&&pres>.3;if(poteaux.visible){const pas=L*2.4,n0=Math.round(e.x/pas)-NP/2;for(let i=0;i<NP;i++){const z=(n0+i)*pas,u=at(T,z-.05*L),r=at(T,z+.05*L),an=Math.atan2(r[0]-u[0],r[1]-u[1]),t=z<0||z>T.tot?0:L;E.set(0,an-Math.PI/2,0);Q.setFromEuler(E);M4.compose(v3.set((u[0]+r[0])/2-Math.cos(an)*L*.17,0,(u[1]+r[1])/2+Math.sin(an)*L*.17),Q,SC.set(t,t,t));poteaux.setMatrixAt(i,M4)}poteaux.instanceMatrix.needsUpdate=true}
   if(UN.value&&vis)for(const q of cars)for(const z of q.g.children)if(z.userData.face)z.quaternion.copy(q.g.quaternion).invert().multiply(cam.quaternion);
   R.render(sc,cam);
   // étiquettes 2D posées dans la scène
-  const pris=[],mk=proj(p0[0],0,p0[1]),gros=!tr||C.d>7;mob.style.display=gros&&mk?'block':'none';if(gros&&mk){mob.style.transform=`translate(${mk[0]}px,${mk[1]}px)`;const h=proj(b[0],0,b[1]);if(h)capG.setAttribute('transform',`rotate(${Math.atan2(h[0]-mk[0],mk[1]-h[1])*180/Math.PI} 14 14)`);pris.push([mk[0]-20,mk[1]-20,mk[0]+20,mk[1]+20])}
+  const pris=[],mk=proj(p0[0],0,p0[1]),gros=sans()||C.d>7;mob.style.display=gros&&mk?'block':'none';if(gros&&mk){mob.style.transform=`translate(${mk[0]}px,${mk[1]}px)`;const h=proj(b[0],0,b[1]);if(h)capG.setAttribute('transform',`rotate(${Math.atan2(h[0]-mk[0],mk[1]-h[1])*180/Math.PI} 14 14)`);pris.push([mk[0]-20,mk[1]-20,mk[0]+20,mk[1]+20])}
   const j0=c=>c?6:-1e4;const met=(key,txt,cls,x,z,ok,lev)=>{const u=ok&&proj(x,0,z),e=lab.get(key)||u&&el(key,txt,cls);if(!e)return;let on=false;if(u){const X=cl(u[0]-e._w/2,j0(cls),Math.max(6,LA()-e._w-6)),Y=u[1]-e._h-lev,r=[X-4,Y-2,X+e._w+4,Y+e._h+2];on=r[2]>0&&r[0]<LA()&&r[1]>(Z?Z[2]:60)&&r[1]<HA()&&!pris.some(q=>q[0]<r[2]&&q[2]>r[0]&&q[1]<r[3]&&q[3]>r[1]);if(on){pris.push(r);e.style.transform=`translate(${X}px,${Y}px)`;e.style.setProperty('--m',lev+'px')}}e.style.visibility=on?'visible':'hidden'};
   const loin=(x,z)=>Math.hypot(x-cam.position.x,z-cam.position.z)<U.fb.value*.75;
   const ordre=T.g.map((g,j)=>j).sort((i,j)=>(i==e.i?-1:j==e.i?1:(i==0||i==der?0:1)-(j==0||j==der?0:1)));
   for(const j of ordre){const [gx,gz]=at(T,T.sg[j]);met('a'+j,T.g[j].replace('Aéroport Charles de Gaulle 2 TGV','Charles de Gaulle TGV'),'arr',gx,gz,loin(gx,gz),tr?34:12);const z=lab.get('a'+j);if(z)z.classList.toggle('fait',T.sg[j]<e.x-.01)}
   D.villes.forEach(([n,x,z],j)=>met('v'+j,n,'',x/100,z/100,!T.g.some(g=>g.startsWith(n))&&loin(x/100,z/100)&&(C.d>700?j<21:1),4));
-  surBouge(Math.abs(B.y-YC)>.3||Math.abs(B.p-.3)>.2||B.d>1.2||B.d<.12)};
+  surBouge(Math.abs(B.y-YC)>.3||Math.abs(B.p-.3)>.2||B.d>DV()*3||B.d<DV()/3)};
 
  let t0=0;const boucle=t=>{if(!tourne)return;image(Math.min(.1,(t-t0)/1000));t0=t;boucleId=requestAnimationFrame(boucle)};
  let cle='';
