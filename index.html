@@ -123,6 +123,8 @@ h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
 .w3n{position:absolute;inset:0;overflow:hidden;pointer-events:none}.w3n>div{position:absolute;left:0;top:0;white-space:nowrap;font-size:13px;font-weight:450;color:var(--ink);text-shadow:0 0 3px var(--card),0 0 3px var(--card),0 0 5px var(--card);will-change:transform}
 .w3n .arr{background:var(--card);border-radius:10px;padding:4px 10px;font-size:15px;font-weight:500;text-shadow:none}.w3n .arr.fait{color:var(--gris);font-weight:400}.w3n .arr::after{content:"";position:absolute;left:50%;top:100%;width:2px;height:var(--m,10px);background:var(--ink);margin-left:-1px}
 .w3n .w3m{left:-19px;top:-19px;width:38px;height:38px;border-radius:50%;background:var(--l);border:3px solid #fff}.w3m svg{display:block;width:100%;height:100%}
+#cpt{position:absolute;left:12px;bottom:100%;margin-bottom:12px;width:84px;height:84px;border-radius:50%;background:var(--card);display:grid;place-content:center;justify-items:center;line-height:1;box-shadow:0 3px 14px #14161c24}
+#cpt svg{position:absolute;inset:0;width:100%;height:100%}#cpt path{fill:none;stroke:color-mix(in srgb,var(--l) 20%,var(--card));stroke-width:7;stroke-linecap:round}#cpt #cptA{stroke:var(--l);transition:stroke-dasharray .9s linear}#cpt b{font-size:25px;font-weight:500;letter-spacing:-.02em}#cpt span{font-size:12px;color:var(--gris);margin-top:3px}
 #z3d{position:absolute;right:12px;bottom:100%;margin-bottom:12px;display:flex;gap:8px}#z3d button{height:44px;min-width:44px;border-radius:22px;background:var(--card);text-align:center;font-size:22px;line-height:1;box-shadow:0 3px 14px #14161c24}#z3d [data-z=r]{font-size:15px;padding:0 16px}
 #passe{position:absolute;z-index:-1;left:0;right:0;bottom:100%;height:40px;overflow:hidden;pointer-events:none!important;}#passe img{position:absolute;left:0;bottom:0;height:34px;width:auto;max-width:none}#vt.seul #passe{display:none}
 #pt footer{background:var(--card);border-radius:32px;padding:24px 26px}
@@ -155,7 +157,7 @@ footer{color:var(--gris);font-size:13px;padding:22px 6px 0}footer p+p{margin-top
  #home{grid-template-columns:1.05fr 1fr;gap:20px;align-items:start}
  .nte{min-height:0;margin-top:20px}.tv{margin-top:28px}.tv img{height:92px}#nteL{margin-top:30px}.aut{gap:14px;margin-top:0}.aut button{padding:16px 28px}.aut h3{font-size:21px}#home footer{grid-column:1/3}
  .seg{display:none}
- #z3d{position:fixed;right:484px;bottom:24px;margin:0}#passe{position:fixed;left:0;right:0;bottom:22px;height:60px}#passe img{height:52px}
+ #cpt{position:fixed;left:24px;bottom:24px;margin:0}#z3d{position:fixed;right:484px;bottom:24px;margin:0}#passe{position:fixed;left:0;right:0;bottom:22px;height:60px}#passe img{height:52px}
  #vt,#vt.seul{width:460px;margin:-48px 0 0 auto;padding:0 24px 24px}#pt .tete{position:fixed;top:0;left:0;padding:24px 24px 0;width:calc(100% - 460px)}#pt #vt{margin-top:0;padding-top:24px}
  .cols{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
  .vD .col.A,.vA .col.D{display:block}.col h2{display:block;padding:8px 6px 16px;font-size:22px;font-weight:450;letter-spacing:-.03em;position:sticky;top:0;background:var(--bg);color:var(--c);z-index:2}
@@ -203,7 +205,7 @@ button{-webkit-tap-highlight-color:transparent}
 <main class="w ter" id="pt" hidden>
  <div class="tete"><button class="rond ret0" type="button" aria-label="Retour"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M13.500 4.500L7 11l6.500 6.500"/></svg></button><h1 id="ptN"></h1><span class="b3"><button id="b3d" type="button" aria-pressed="false" hidden>3D</button></span></div>
  <div class="carte" id="carte" hidden></div><div id="s3d" aria-label="Le train sur la carte en relief" role="img" hidden></div><i id="svh"></i>
- <div id="vt"><div id="passe" aria-hidden="true"></div><div id="z3d" hidden><button type="button" data-z="r" hidden>Recentrer</button><button type="button" data-z="+" aria-label="Se rapprocher">+</button><button type="button" data-z="-" aria-label="S’éloigner">−</button></div><div class="dr2"><section class="fi" id="fi"></section><section id="rame" aria-label="La rame" hidden></section><ul class="ar" id="ar" hidden></ul><footer><p>Position approximative, calculée d’après les horaires et la carte SNCF Réseau. Rame habituelle, elle peut changer : séries prévues (ART) vues sur <a href="https://meteotrain.fr">MeteoTrain</a>.</p><p class="src"></p></footer></div></div>
+ <div id="vt"><div id="passe" aria-hidden="true"></div><div id="cpt" role="img" hidden><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M21.700 78.300A40 40 0 1 1 78.300 78.300" pathLength="100"/><path id="cptA" d="M21.700 78.300A40 40 0 1 1 78.300 78.300" pathLength="100" stroke-dasharray="0 200"/></svg><b id="cptN">0</b><span>km/h</span></div><div id="z3d" hidden><button type="button" data-z="r" hidden>Recentrer</button><button type="button" data-z="+" aria-label="Se rapprocher">+</button><button type="button" data-z="-" aria-label="S’éloigner">−</button></div><div class="dr2"><section class="fi" id="fi"></section><section id="rame" aria-label="La rame" hidden></section><ul class="ar" id="ar" hidden></ul><footer><p>Position et vitesse approximatives, calculées d’après les horaires et la carte SNCF Réseau. Rame habituelle, elle peut changer : séries prévues (ART) vues sur <a href="https://meteotrain.fr">MeteoTrain</a>.</p><p class="src"></p></footer></div></div>
 </main>
 <main class="w vD" id="gare" hidden>
  <div class="tete"><button class="rond ret0" id="retour" type="button" aria-label="Retour"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M13.500 4.500L7 11l6.500 6.500"/></svg></button><h1 id="nom"></h1><div id="clock"></div></div>
@@ -436,7 +438,7 @@ function carte(t,e,k){
  // cadrage : centré sur le trajet avec de la marge, jamais plus serré que 120 km environ
  const bord=v=>{const a=Math.min(...v),b=Math.max(...v),c=(a+b)/2,t=Math.max((b-a)*1.4,110)/2;return[c-t,c+t]},[x0,x1]=bord(tout.map(c=>c[0])),[y0,y1]=bord(tout.map(c=>c[1]));
  const z=Math.min((zx[1]-zx[0])/(x1-x0),(zy[1]-zy[0])/(y1-y0)),ox=(zx[0]+zx[1])/2-(x0+x1)/2*z,oy=(zy[0]+zy[1])/2-(y0+y1)/2*z,S=c=>[c[0]*z+ox,c[1]*z+oy],P=l=>l.map(c=>S(c).map(v=>v.toFixed(1)).join(' ')).join('L');
- const R=rameDe(t),sp=pts.map(p=>S(p.c));montre3D(R,e,t,pts,et,[large?0:0,large?W-460:W,large?84:70,large?Hh:haut]);if(en3D())return;
+ const R=rameDe(t),sp=pts.map(p=>S(p.c));troncon=a==b?null:{km:et[ia].d.at(-1)*1.112,d:sa.d,a:sb.a,max:tgv?320:200};montre3D(R,e,t,pts,et,[large?0:0,large?W-460:W,large?84:70,large?Hh:haut]);if(en3D())return;
  const prem=pts[0],der=pts.at(-1),pr=pts.find(p=>p.q==k);
  const r=Math.max(2,Math.min(3.500,60/pts.length));
  ca.innerHTML=`<svg aria-label="Carte de France avec la position approximative du train" role="img"><g transform="translate(${ox} ${oy}) scale(${z})" stroke-linejoin="round"><path d="${VO}" style="fill:var(--vois);stroke:var(--cote)" stroke-width="${1/z}"/><path d="${FR}" style="fill:var(--france);stroke:var(--bord)" stroke-width="${1.5/z}"/></g><path d="M${P(tout)}" fill="none" style="stroke:var(--france)" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/><path d="M${P(tout)}" fill="none" style="stroke:color-mix(in srgb,var(--l) 48%,var(--france))" stroke-width="4.500" stroke-linejoin="round" stroke-linecap="round"/><path id="fait" d="M${P(fait)}" fill="none" style="stroke:var(--l)" stroke-width="4.500" stroke-linejoin="round" stroke-linecap="round"/>${pts.map((p,q)=>{const s=sp[q],o=p==prem||p==der||p==pr;return`<circle cx="${s[0]}" cy="${s[1]}" r="${o?5.500:r}" style="fill:${p==pr?'var(--t)':o?'var(--l)':'#fff'};stroke:${o?'#fff':'var(--l)'}" stroke-width="${o?2:1.600}"/>`}).join('')}</svg>
@@ -459,7 +461,13 @@ const N3={ouigo:'ouigo',duplex:'inoui',reseau:'reseau'};
 let veut3=false,scene3=null,charge3=null,rame3=null;try{veut3=localStorage.getItem('voies.3d')=='1'}catch{}
 const en3D=()=>veut3&&!!rame3;
 const ecart3=()=>{const d=now()-Math.floor(Date.now()/6e4);return()=>Date.now()/6e4+d};
-function vues(){const on=en3D()&&!!T;$('s3d').hidden=!on;if(!$('carte').hidden||on)$('carte').style.visibility=on?'hidden':'';$('z3d').hidden=!on||!scene3;$('b3d').hidden=!T||!rame3;$('b3d').textContent=on?'Carte':'3D';$('b3d').setAttribute('aria-label',on?'Voir tout le trajet sur la carte':'Voir en 3D');scene3?.marche(on&&!document.hidden)}
+function vues(){const on=en3D()&&!!T;$('s3d').hidden=!on;if(!$('carte').hidden||on)$('carte').style.visibility=on?'hidden':'';$('z3d').hidden=!on||!scene3;$('cpt').hidden=$('z3d').hidden;compteur();$('b3d').hidden=!T||!rame3;$('b3d').textContent=on?'Carte':'3D';$('b3d').setAttribute('aria-label',on?'Voir tout le trajet sur la carte':'Voir en 3D');scene3?.marche(on&&!document.hidden)}
+// vitesse calculée : distance par les voies et horaires, avec un démarrage et un freinage, comme la position dans la vue 3D
+let troncon=null;
+function compteur(){if($('cpt').hidden)return;const o=troncon,u=o?(Date.now()/6e4+now()-Math.floor(Date.now()/6e4)-o.d)/Math.max(1,o.a-o.d):-1,z=.09;
+ const v=u<=0||u>=1?0:Math.min(o.max,o.km/Math.max(1,o.a-o.d)*60/(1-z)*Math.min(1,u/z,(1-u)/z)),x=Math.round(v),b=$('cptN');
+ if(b.textContent!=x){b.textContent=x;$('cptA').setAttribute('stroke-dasharray',`${Math.min(100,x/(o?.max||320)*100)} 200`);$('cpt').setAttribute('aria-label',`Vitesse calculée : ${x} km/h`)}$('cptA').style.opacity=x?1:0}
+setInterval(compteur,1000);
 const script=u=>new Promise((ok,ko)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=ko;document.head.append(s)});
 async function ouvre3(){if(scene3)return scene3;return charge3??=(async()=>{const b=$('s3d');b.innerHTML='<p>Chargement de la vue 3D</p>';
   if(!window.THREE)await script('3d/three.min.js');if(!window.Wagon3D)await script('3d/scene.js');
