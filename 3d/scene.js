@@ -194,11 +194,16 @@ ${RZ?`
    while(H.length){const[d,u]=pop();if(d>=best)break;if(d>D[u])continue;if(fin.has(u)&&d+fin.get(u)<best){best=d+fin.get(u);e=u}for(const[v,l,t]of A[u]){const q=d+l*fa[t];if(q<D[v]){D[v]=q;V[v]=u;push(q,v)}}}
    if(e<0)return null;const r=[];for(let u=e;u>=0;u=V[u])r.push(X[u]);r.reverse();const L=r.reduce((s,p,i)=>i?s+Math.hypot(p[0]-r[i-1][0],p[1]-r[i-1][1]):0,0);return L>Math.hypot(a[0]-b[0],a[1]-b[1])*2.6+40?null:r}};
  let routeur=null;
+ // termine une étape en suivant la voie annoncée jusqu'au milieu du quai
+ const auQuai=(q,c)=>{if(!c)return q;const l=c.l,[,ox,oz,f,k]=pLigne(l,...c.m),C=[c.m[0]+ox,c.m[1]+oz],d=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),L=l.length-1;let i=q.length-1;const R=Math.max(d(l[0],C),d(l[L],C))+.25;while(i>0&&d(q[i],C)<R)i--;
+  if(i==0&&d(q[0],C)<R)return q;const av=d(l[0],q[i])<d(l[L],q[i]),suite=av?l.slice(0,k):l.slice(k).reverse();return[...q.slice(0,i+1),...suite,C]};
  // relie les gares par les voies ; en gare, la fin d'une étape et le début de la suivante partagent le même point
- const detaille=(vieux,rangs,gares,tgv)=>{routeur??=itineraire(D.lignes);const G=gares.map(g=>plan(g[0],g[1])),l=[],R=[0];
+ const detaille=(vieux,rangs,gares,tgv,cib)=>{routeur??=itineraire(D.lignes);const G=gares.map(g=>plan(g[0],g[1])),l=[],R=[0];
   for(let k=0;k+1<G.length;k++){let q=routeur(G[k],G[k+1],tgv);if(!q||q.length<2){q=[];for(let i=rangs[k];i<=rangs[k+1];i++)q.push([vieux[2*i],vieux[2*i+1]])}
+   q=auQuai(auQuai(q.slice().reverse(),cib[k]).reverse(),cib[k+1]);
    if(l.length){let b=null;const d0=Math.max(1,l.length-60);for(let a=d0;a<l.length;a++)for(let c=0;c<Math.min(60,q.length-1);c++)if(l[a][0]==q[c][0]&&l[a][1]==q[c][1]&&(!b||l.length-a+c>b[0]))b=[l.length-a+c,a,c];
     const lo=a=>a.reduce((s,p,i)=>i?s+Math.hypot(p[0]-a[i-1][0],p[1]-a[i-1][1]):0,0);
+    if(cib[k]&&l[l.length-1][0]==q[0][0]&&l[l.length-1][1]==q[0][1]){q=q.slice(1);R[k]=l.length-1;l.push(...q);continue}
     if(b&&lo(l.slice(b[1]))+lo(q.slice(0,b[2]+1))<5){l.length=b[1];q=q.slice(b[2])}else if(Math.hypot(l[l.length-1][0]-q[0][0],l[l.length-1][1]-q[0][1])<3){/* deux quais voisins : on reste sur la première voie */q=q.slice(1)}
     R[k]=l.length}
    l.push(...q)}
@@ -252,6 +257,7 @@ ${RZ?`
   for(let i0=0;i0<n;i0++){const dans=i=>i<n&&!!tu[i];if(!dans(i0))continue;let i1=i0;while(dans(i1+1))i1++;
    const et=[];for(let i=i0;i<=i1;i++){const x=b[2*i],z=b[2*i+1],a=Math.max(0,i-2),c=Math.min(n-1,i+2);let dx=b[2*c]-b[2*a],dz=b[2*c+1]-b[2*a+1];const h=Math.hypot(dx,dz)||1;dx/=h;dz/=h;const C=[];
      for(const l of tu[i].rails)for(let k=2;k<l.length;k+=2){const ax=l[k-2],az=l[k-1],ux=l[k]-ax,uz=l[k+1]-az,m=Math.hypot(ux,uz);if(m<1e-6||Math.abs(ux*dx+uz*dz)/m<.9)continue;const f=((x-ax)*ux+(z-az)*uz)/m/m;if(f<-.02||f>1.02)continue;const gl=l.deux?ENTRE*(ux*dx+uz*dz>0?1:-1)/m:0,ox=ax+ux*f+uz*gl-x,oz=az+uz*f-ux*gl-z,d=ox*ox+oz*oz;if(d<1.7)C.push([ox,oz,d,l.sou])}
+     T.cib?.forEach((c,u)=>{if(!c||Math.abs(s[i]-(T.sg0||T.sg)[u])>3)return;const[d,ox,oz,f,k]=pLigne(c.l,x,z);if(d>4||k==1&&f<=0||k==c.l.length-1&&f>=1)return;const pr=Math.hypot(x+ox-c.m[0],z+oz-c.m[1])<.42;if(pr)C.length=0;C.push([ox,oz,pr?0:d*.6,0])});
      C.sort((u,v)=>u[2]-v[2]);et.push(C.slice(0,9))}
    // chemin le moins coûteux
    let av=null,tr=0;const H=[];
@@ -263,9 +269,23 @@ ${RZ?`
   const X=Float32Array.from(T.ox),Z=Float32Array.from(T.oz);let d=-1;const FO=90;for(let i=0;i<n;i++){if(T.ok[i])d=i;else{X[i]=Z[i]=0;if(d>=0&&i-d<FO){const f=1-ss((i-d)/FO);X[i]=T.ox[d]*f;Z[i]=T.oz[d]*f}}}d=-1;
   for(let i=n-1;i>=0;i--){if(T.ok[i])d=i;else if(d>=0&&d-i<FO){const f=1-ss((d-i)/FO);X[i]+=T.ox[d]*f;Z[i]+=T.oz[d]*f}}
   T.bx??=new Float32Array(n);T.bz??=new Float32Array(n);let U=X,V=Z;for(let p=0;p<3;p++){const A=new Float32Array(n),B=new Float32Array(n);for(let i=0;i<n;i++){let a=0,c=0,k=0;for(let j=Math.max(0,i-5);j<=Math.min(n-1,i+5);j++){a+=U[j];c+=V[j];k++}A[i]=a/k;B[i]=c/k}U=A;V=B}{const J=new Uint8Array(n),px=i=>b[2*i]+X[i],pz=i=>b[2*i+1]+Z[i];for(let i=1;i<n-1;i++){const ax=px(i)-px(i-1),az=pz(i)-pz(i-1),cx=px(i+1)-px(i),cz=pz(i+1)-pz(i),h=Math.hypot(ax,az)*Math.hypot(cx,cz);if(!T.ok[i]||h<1e-9||(ax*cx+az*cz)/h<.9988)J[i]=1}
-   const d=new Float32Array(n);let v=99;for(let i=0;i<n;i++){v=J[i]?0:v+1;d[i]=v}v=99;for(let i=n-1;i>=0;i--){v=J[i]?0:v+1;d[i]=Math.min(d[i],v)}for(let i=0;i<n;i++){const k=ss(cl((d[i]-4)/9,0,1));T.bx[i]=mix(U[i],X[i],k);T.bz[i]=mix(V[i],Z[i],k)}}T.vers=1};
+   const d=new Float32Array(n);let v=99;for(let i=0;i<n;i++){v=J[i]?0:v+1;d[i]=v}v=99;for(let i=n-1;i>=0;i--){v=J[i]?0:v+1;d[i]=Math.min(d[i],v)}for(let i=0;i<n;i++){const k=ss(cl((d[i]-4)/9,0,1));T.bx[i]=mix(U[i],X[i],k);T.bz[i]=mix(V[i],Z[i],k)}}posGares(T);T.vers=1};
  const glisse=(T,dt)=>{if(!T.vers)return;const f=T.vers>=1.0?1-Math.exp(-dt*2.5):1;let m=0;T.cx??=new Float32Array(T.s.length);T.cz??=new Float32Array(T.s.length);for(let i=0;i<T.s.length;i++){const a=T.bx[i]-T.cx[i],b=T.bz[i]-T.cz[i];T.cx[i]+=a*f;T.cz[i]+=b*f;m=Math.max(m,Math.abs(a),Math.abs(b));T.q[2*i]=T.q0[2*i]+T.cx[i];T.q[2*i+1]=T.q0[2*i+1]+T.cz[i]}
   ORI=null;T.tic=(T.tic||0)+1;if(m<.0006)T.vers=0;if(!T.vers||T.tic%5==0){const L=[];for(let k=0;k+1<T.c.length;k++)L.push(T.q.slice(2*T.c[k],2*T.c[k+1]));T.geo.dispose();T.geo=geoR(L);VOIE.forEach((v,i)=>{if(i<2)v.geometry=T.geo})}};
+ // ---- gares : voies numérotées et quais (OpenStreetMap), en mètres autour de la gare
+ let GARE3=null;const lg=v=>{const o=[];let x=0,y=0;for(let i=0;i<v.length;i+=2){x+=v[i];y+=v[i+1];o.push([x/10,y/10])}return o};
+ const chargeGares=async()=>{if(GARE3)return;const J=await json('quais.json'),G={};for(const u in J){const[la,lo]=J[u].o,kx=111320*Math.cos(la*Math.PI/180)*1.0018,c=plan(lo,la),f=v=>lg(v).map(([x,y])=>plan(lo+x/kx,la-y/111200));G[u]={c,v:J[u].v.map(([r,v])=>[r,f(v)]),q:J[u].q.map(([r,v])=>[r,f(v)])}}GARE3=G};
+ const pLigne=(l,x,z)=>{let b=[1e9];for(let k=1;k<l.length;k++){const[ax,az]=l[k-1],ux=l[k][0]-ax,uz=l[k][1]-az,f=cl(((x-ax)*ux+(z-az)*uz)/(ux*ux+uz*uz||1),0,1),ox=ax+ux*f-x,oz=az+uz*f-z,d=ox*ox+oz*oz;if(d<b[0])b=[d,ox,oz,f,k]}return b};
+ const milieu=l=>{let x=0,z=0;for(const p of l){x+=p[0];z+=p[1]}return[x/l.length,z/l.length]};
+ // la voie où s'arrêter, pour chaque arrêt dont on connaît le quai
+ const listeCibles=ar=>ar.map(a=>{const g=GARE3?.[a.u];if(!g||!a.v)return null;const v=g.v.filter(x=>x[0]==a.v).map(x=>x[1]);if(!v.length)return null;const q=g.q.find(x=>x[0].split('/').includes(String(a.v))),m=q?milieu(q[1]):g.c;v.sort((x,y)=>pLigne(x,...m)[0]-pLigne(y,...m)[0]);return{l:v[0],m}});
+ const posGares=T=>{if(!T.cib)return;T.sg0??=T.sg.slice();T.cib.forEach((c,u)=>{T.sg[u]=T.sg0[u];if(!c)return;const[lo,hi]=part(T,T.sg0[u]);let b=1e9,k=-1;for(let i=Math.max(lo,0);i<=hi;i++){if(Math.abs(T.s[i]-T.sg0[u])>4)continue;const d=Math.hypot(T.q0[2*i]+T.bx[i]-c.m[0],T.q0[2*i+1]+T.bz[i]-c.m[1]);if(d<b){b=d;k=i}}if(k>=0&&b<1)T.sg[u]=T.s[k]})};
+ const Q3=new Map,quais=T=>{if(!GARE3)return;const c=CE.uCe.value;for(const u in GARE3){const g=GARE3[u],pres=Math.hypot(g.c[0]-c.x,g.c[1]-c.y)<7;let m=Q3.get(u);if(pres&&!m){const pos=[],cen=[],te=[],nor=[],I=[],[OX,OZ]=g.c;for(const[,l]of g.q){const A=l.map(p=>new THREE.Vector2(p[0]-OX,p[1]-OZ));if(A[0].distanceTo(A[A.length-1])<1e-4)A.pop();const[mx,mz]=milieu(l),h=.92*ECH,bo=[mx-OX,mz-OZ],pt=(x,y,z,n,t)=>{pos.push(x,y,z);cen.push(...bo);te.push(...t);nor.push(...n)};
+     for(let i=0;i<A.length;i++){const a=A[i],b=A[(i+1)%A.length],d=a.distanceTo(b)||1,n=[(b.y-a.y)/d,0,-(b.x-a.x)/d],k=pos.length/3;pt(a.x,0,a.y,n,[196,188,200]);pt(b.x,0,b.y,n,[196,188,200]);pt(b.x,h,b.y,n,[196,188,200]);pt(a.x,h,a.y,n,[196,188,200]);I.push(k,k+1,k+2,k,k+2,k+3)}
+     const k=pos.length/3;for(const a of A)pt(a.x,h,a.y,[0,1,0],[221,213,229]);for(const f of THREE.ShapeUtils.triangulateShape(A,[]))I.push(k+f[0],k+f[1],k+f[2])}
+    const G=new THREE.BufferGeometry;G.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));G.setAttribute('cen',new THREE.Float32BufferAttribute(cen,2));G.setAttribute('teinte',new THREE.BufferAttribute(new Uint8Array(te),3,true));G.setAttribute('nor',new THREE.BufferAttribute(new Int8Array(nor.map(x=>x*127)),3,true));G.setIndex(I);
+    const M=mBat.clone();Object.assign(M.uniforms,UV);M.uniforms.uH={value:1};m=new THREE.Mesh(G,M);m.position.set(OX,0,OZ);m.renderOrder=18.5;m.frustumCulled=false;sc.add(m);Q3.set(u,m)}if(m)m.visible=pres&&C.d<25}};
+ const presVoie=(x,z)=>{if(GARE3)for(const u in GARE3){const g=GARE3[u];if(Math.hypot(g.c[0]-x,g.c[1]-z)>2)continue;for(const[,l]of g.v)if(pLigne(l,x,z)[0]<(4.2*ECH)**2)return true}return false};
  const monteTuile=async(t,buf,T)=>{const D=litTuile(buf),[ax,az]=coin(t.x,t.y),[bx,bz]=coin(t.x+1,t.y),[cx,cz]=coin(t.x,t.y+1),[dx,dz]=coin(t.x+1,t.y+1);
   const OX=ax,OZ=az,P=(u,v)=>{u/=4096;v/=4096;const a=1-u,b=1-v;return[(ax*a+bx*u)*b+(cx*a+dx*u)*v-OX,(az*a+bz*u)*b+(cz*a+dz*u)*v-OZ]},mo=r=>{const o=new Float32Array(r.length);for(let i=0;i<r.length;i+=2){const[q,w]=P(r[i],r[i+1]);o[i]=q;o[i+1]=w}return o};
   Object.assign(t,{x0:Math.min(ax,cx),x1:Math.max(bx,dx),z0:Math.min(az,bz),z1:Math.max(cz,dz),g:new THREE.Group,occ:new Uint8Array(128*128),OX,OZ});t.g.position.set(OX,0,OZ);
@@ -278,10 +298,12 @@ ${RZ?`
    if(I.length){const g=new THREE.BufferGeometry;g.setAttribute('position',new THREE.Float32BufferAttribute(V,3));g.setIndex(I);pose1(g,mat,o)}};
   const couvre=(A,val)=>{let a=128,b=-1,y0=1e9,y1=-1e9;for(const w of A){y0=Math.min(y0,w.y);y1=Math.max(y1,w.y)}for(let y=Math.max(0,y0/32|0);y<=Math.min(127,y1/32|0);y++){const yy=y*32+16,X=[];for(let i=0,j=A.length-1;i<A.length;j=i++)if(A[i].y>yy!=A[j].y>yy)X.push((A[j].x-A[i].x)*(yy-A[i].y)/(A[j].y-A[i].y)+A[i].x);X.sort((p,q)=>p-q);for(let k=0;k+1<X.length;k+=2)for(let x=Math.max(0,X[k]/32|0);x<=Math.min(127,X[k+1]/32|0);x++)t.occ[y*128+x]=val}};
   plat(['ocs_vegetation_surf'],()=>1,mVert,1.2);plat(['bati_zai'],p=>/Vert|Sport|Parc|Cimeti/i.test(p.nature||''),mParc,1.3);plat(['hydro_surf'],p=>!/ESTRAN/.test(p.symbo||''),mEau,1.6,1);await souffle();
-  const ru=[],gr=[];for(const n of['routier_route','routier_route_sup'])if(D[n])D.formes(D[n],(o,R)=>{for(const r of R)(/REGIO|PRINC|AUTO|NATIO/.test(o.symbo||'')?gr:ru).push(mo(r))});const lr=[...ru,...gr];if(lr.length)pose1(geoR(lr),mRue,1.8);if(voies.length){const V=[];for(const[y,l]of voies)if(/_2/.test(y))V.push(cote2(l,ENTRE),cote2(l,-ENTRE));else V.push(l);const g=geoR(V);pose1(g,mRail,3.5);pose1(g,mRG,3.6);pose1(g,mRD,3.6)}
+  const ru=[],gr=[];for(const n of['routier_route','routier_route_sup'])if(D[n])D.formes(D[n],(o,R)=>{for(const r of R)(/REGIO|PRINC|AUTO|NATIO/.test(o.symbo||'')?gr:ru).push(mo(r))});const lr=[...ru,...gr];if(lr.length)pose1(geoR(lr),mRue,1.8);if(voies.length){const V=[];for(const[y,l]of voies)if(/_2/.test(y))V.push(cote2(l,ENTRE),cote2(l,-ENTRE));else V.push(l);for(const u in GARE3||{}){const g=GARE3[u];if(g.c[0]<t.x0||g.c[0]>t.x1||g.c[1]<t.z0||g.c[1]>t.z1)continue;const W=[];for(const l of V){let c=[];const n=l.length/2,fin=()=>{if(c.length>3)W.push(Float32Array.from(c));c=[]};for(let i=1;i<n;i++){const ax=l[2*i-2],az=l[2*i-1],bx=l[2*i],bz=l[2*i+1],k=Math.hypot(ax+OX-g.c[0],az+OZ-g.c[1])>3&&Math.hypot(bx+OX-g.c[0],bz+OZ-g.c[1])>3?1:Math.max(1,Math.ceil(Math.hypot(bx-ax,bz-az)/(8*ECH)));for(let j=i==1?0:1;j<=k;j++){const x=mix(ax,bx,j/k),z=mix(az,bz,j/k);if(k>1&&presVoie(x+OX,z+OZ))fin();else c.push(x,z)}}fin()}for(const[,l]of g.v)W.push(Float32Array.from(l.flatMap(p=>[p[0]-OX,p[1]-OZ])));V.length=0;V.push(...W)}
+   const g=geoR(V);pose1(g,mRail,3.5);pose1(g,mRG,3.6);pose1(g,mRD,3.6)}
   // bâtiments
   const L=D.bati_surf;t.nb=L?L.f.length:0;if(L){const B=[];D.formes(L,(o,R)=>{if(R.length)B.push([o,R])});
    const ch=[],cs=[];{const{q,s}=T;for(let i=1;i<s.length;i++){const x=q[2*i],z=q[2*i+1];if(x<t.x0-3||x>t.x1+3||z<t.z0-3||z>t.z1+3)continue;const X=T.bx?T.q0[2*i]+T.bx[i]:x,Z=T.bz?T.q0[2*i+1]+T.bz[i]:z,X0=T.bx?T.q0[2*i-2]+T.bx[i-1]:q[2*i-2],Z0=T.bz?T.q0[2*i-1]+T.bz[i-1]:q[2*i-1];if(Math.hypot(X-X0,Z-Z0)<.4)for(let k=0;k<6;k++){ch.push(mix(X0,X,k/6)-OX,mix(Z0,Z,k/6)-OZ);cs.push(T.tn?.[i])}}}
+   for(const u in GARE3||{}){const g=GARE3[u];if(g.c[0]>t.x0-2&&g.c[0]<t.x1+2&&g.c[1]>t.z0-2&&g.c[1]<t.z1+2)for(const[,l]of g.v)for(let k=1;k<l.length;k++){const n=Math.max(1,Math.ceil(Math.hypot(l[k][0]-l[k-1][0],l[k][1]-l[k-1][1])/(12*ECH)));for(let j=0;j<n;j++){const x=mix(l[k-1][0],l[k][0],j/n),z=mix(l[k-1][1],l[k][1],j/n);if(Math.hypot(x-g.c[0],z-g.c[1])<.9){ch.push(x-OX,z-OZ);cs.push(0)}}}}
    const pos=[],cen=[],te=[],nor=[],I=[];let tps=performance.now(),vu=0;
    for(const[o,R]of B){if(++vu%40==0&&performance.now()-tps>7){await souffle();tps=performance.now()}
     const A=mo(R[0]);let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(let i=0;i<A.length;i+=2){x0=Math.min(x0,A[i]);x1=Math.max(x1,A[i]);z0=Math.min(z0,A[i+1]);z1=Math.max(z1,A[i+1])}
@@ -295,7 +317,7 @@ ${RZ?`
    if(I.length){const g=new THREE.BufferGeometry;g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('cen',new THREE.Float32BufferAttribute(cen,2));g.setAttribute('teinte',new THREE.BufferAttribute(new Uint8Array(te),3,true));g.setAttribute('nor',new THREE.BufferAttribute(new Int8Array(nor.map(x=>x*127)),3,true));g.setIndex(I);
     const m=mBat.clone();Object.assign(m.uniforms,UV);m.uniforms.uH={value:0};t.m=m;const x=new THREE.Mesh(g,m);x.renderOrder=19;x.frustumCulled=false;t.g.add(x)}}
   t.n0=performance.now();sc.add(t.g);t.pret=true};
- const occupe=(x,z)=>{for(const t of TU.values())if(t.pret&&x>t.x0&&x<t.x1&&z>t.z0&&z<t.z1){const u=(x-t.OX)/(t.x1-t.x0)*128|0,v=(z-t.OZ)/(t.z1-t.z0)*128|0;if(u>=0&&u<128&&v>=0&&v<128&&t.occ[v*128+u])return true}return false};
+ const occupe=(x,z)=>{if(GARE3)for(const u in GARE3)if(Math.hypot(GARE3[u].c[0]-x,GARE3[u].c[1]-z)<1)return true;for(const t of TU.values())if(t.pret&&x>t.x0&&x<t.x1&&z>t.z0&&z<t.z1){const u=(x-t.OX)/(t.x1-t.x0)*128|0,v=(z-t.OZ)/(t.z1-t.z0)*128|0;if(u>=0&&u<128&&v>=0&&v<128&&t.occ[v*128+u])return true}return false};
  const oublie=(k,t)=>{if(t.g){sc.remove(t.g);t.g.traverse(o=>o.geometry?.dispose());t.m?.dispose()}TU.delete(k)};
  // si l'image saccade plusieurs secondes de suite : moins de finesse, puis plus de bâtiments
  const mesure=dt=>{if(document.hidden||window.wagonTest)return;SANTE.t+=dt;SANTE.n++;if(SANTE.t<4)return;const i=SANTE.n/SANTE.t;SANTE.t=SANTE.n=0;SANTE.ips=i;if(i>=20){SANTE.mal=0;return}if(++SANTE.mal<2)return;SANTE.mal=0;if(R.getPixelRatio()>1.3){R.setPixelRatio(1.25);taille()}else if(villesOn){villesOn=false;for(const[k,t]of TU)oublie(k,t)}};
@@ -341,7 +363,7 @@ ${RZ?`
   const w=(n,x)=>W[n].uniforms.uW.value=x;const pres=cl((7-C.d)/4,0,1);
   const[lo,hi]=part(T,e.x),bo=T.s[lo]-3,fi=T.s[hi]+3;
   if(pres>0&&(!ORI||ORI.lo!=lo||Math.abs(ORI.s-e.x)>4)){const per=.6*L/MT,x0=Math.max(bo,e.x-16),x1=Math.min(fi,e.x+17),q=[];ORI={s:e.x,lo,x:p0[0],z:p0[1]};for(let x=x0;x<=x1;x+=.1){const u=at(T,x,e.x);q.push(u[0]-p0[0],u[1]-p0[1])}const g=geoR([q]),n=g.attributes.n,dec0=((x0%per)+per)%per;for(let i=0;i<n.count;i++)n.setW(i,n.getW(i)+dec0);VOIE.slice(2).forEach((v,j)=>{if(!j&&v.geometry!=T.geo)v.geometry.dispose();v.geometry=g;v.position.set(p0[0],0,p0[1]);v.updateMatrixWorld()})}
-  w('riv',Math.max(.07,pr*.0009)*(1-vilA));w('front',pr*.0012);const vil=villes(T,e,dt),ef=cl((C.d-1)/3,0,1)*(1-vil);vilA=vil;w('rue',Math.max(.0085,pr*.00045));w('voies',Math.max(1.25*L/MT,pr*.0006));w('railsG',Math.max(.05*L/MT,pr*.00035));w('railsD',Math.max(.05*L/MT,pr*.00035));W.railsG.uniforms.uO.value=.7535*L/MT;W.railsD.uniforms.uO.value=-.7535*L/MT;{const R1=suivi?cl(C.d*.8,1.5,4.2):cl(C.d*1.1,1.5,4.2);CE.uCe.value.set(p0[0],p0[1]);CE.uRa.value.set(R1*.62,R1);CE.uTe.value.set(mats.terre.uniforms.uC.value);RAY=R1}w('lig',pr*mix(.0014,.0024,pres)*ef);w('lgv',pr*mix(.0021,.0034,pres)*ef);w('lgvc',pr*mix(.0008,.0015,pres)*ef);w('casse',pr*.0052*(1-pres));w('route',pr*.0034*(1-pres));
+  w('riv',Math.max(.07,pr*.0009)*(1-vilA));w('front',pr*.0012);quais(T);const vil=villes(T,e,dt),ef=cl((C.d-1)/3,0,1)*(1-vil);vilA=vil;w('rue',Math.max(.0085,pr*.00045));w('voies',Math.max(1.25*L/MT,pr*.0006));w('railsG',Math.max(.05*L/MT,pr*.00035));w('railsD',Math.max(.05*L/MT,pr*.00035));W.railsG.uniforms.uO.value=.7535*L/MT;W.railsD.uniforms.uO.value=-.7535*L/MT;{const R1=suivi?cl(C.d*.8,1.5,4.2):cl(C.d*1.1,1.5,4.2);CE.uCe.value.set(p0[0],p0[1]);CE.uRa.value.set(R1*.62,R1);CE.uTe.value.set(mats.terre.uniforms.uC.value);RAY=R1}w('lig',pr*mix(.0014,.0024,pres)*ef);w('lgv',pr*mix(.0021,.0034,pres)*ef);w('lgvc',pr*mix(.0008,.0015,pres)*ef);w('casse',pr*.0052*(1-pres));w('route',pr*.0034*(1-pres));
   const me=L/MT,rl=Math.max(.06*me,pr*.0007)*pres,vo=.7535*me;w('bal',2.05*me*pres);w('trav',1.3*me*pres);W.trav.uniforms.uP.value=.6*me;w('railG',rl);w('railD',rl);W.railG.uniforms.uO.value=vo;W.railD.uniforms.uO.value=-vo;W.fil.uniforms.uY.value=L*.29;w('fil',Math.max(L*.0018,pr*.0007)*pres);VOIE.forEach((v,i)=>v.visible=i<2?pres<1:pres>0&&(i<6||tr));
   // rame : chaque wagon posé sur deux points de la voie, ses deux bogies
   const tous=RAME[T.type]||[],GX=mix(1,Math.max(1,C.d*1.05),sv),GL=mix(1,Math.max(1,C.d/7),sv),cars=tous,LG=L*GL,tl=cars.reduce((z,q)=>z+q.L,0)*LG,vis=tr&&(C.d<7||suivi);let x=e.x+tl/2;
@@ -357,6 +379,7 @@ ${RZ?`
   const loin=(x,z)=>Math.hypot(x-cam.position.x,z-cam.position.z)<U.fb.value*.75;
   const ordre=T.g.map((g,j)=>j).sort((i,j)=>(i==e.i?-1:j==e.i?1:(i==0||i==der?0:1)-(j==0||j==der?0:1)));
   for(const j of ordre){const [gx,gz]=at(T,T.sg[j]);met('a'+j,T.g[j].replace('Aéroport Charles de Gaulle 2 TGV','Charles de Gaulle TGV'),'arr',gx,gz,loin(gx,gz),tr?34:12);const z=lab.get('a'+j);if(z)z.classList.toggle('fait',T.sg[j]<e.x-.01)}
+  if(GARE3)for(const u in GARE3){const g=GARE3[u],ici=C.d<2.6&&Math.hypot(g.c[0]-p0[0],g.c[1]-p0[1])<2.5;if(!ici&&!g.vu)continue;g.vu=ici;g.n??=[...new Set(g.v.map(v=>v[0]))].map(n=>{const q=g.q.find(x=>x[0].split('/').includes(n)),m=q?milieu(q[1]):g.c,l=g.v.filter(v=>v[0]==n).map(v=>v[1]).sort((a,b)=>pLigne(a,...m)[0]-pLigne(b,...m)[0])[0],b=pLigne(l,...m);return[n,m[0]+b[1],m[1]+b[2]]});for(const[n,x,z]of g.n)met('q'+u+n,n,'vo',x,z,ici,4)}
   D.villes.forEach(([n,x,z],j)=>met('v'+j,n,'',x/100,z/100,!T.g.some(g=>g.startsWith(n))&&loin(x/100,z/100)&&(C.d>700?j<21:1),4));
   surBouge(Math.abs(B.y-LA3())>.3||Math.abs(B.p-PV())>.2||B.d>DV()*3||B.d<DV()/3)};
 
@@ -368,8 +391,8 @@ ${RZ?`
   zone(z){Z=z},
   marche(on){if(on==tourne)return;tourne=on;cancelAnimationFrame(boucleId);if(on){taille();t0=performance.now();boucleId=requestAnimationFrame(boucle)}},
   // type de rame, arrêts {n,a,d} en minutes, tracé [longitude, latitude] et rang de chaque arrêt dans le tracé
-  async train(k,nom,arrets,trace,rangs,gares,tgv){await prepare(k);const c=k+nom+trace.length+rangs.join();
-   if(c!=cle){cle=c;const neuf=!T||T.nom!=nom,x={nom,type:k,g:arrets.map(a=>a.n),i:rangs,p:trace.flatMap(p=>plan(p[0],p[1]))};{const t=detaille(x.p,rangs,gares,tgv);if(t){x.p=t.p;x.i=t.i}}if(T)T.geo.dispose();T=voie3(x);for(const[k,t]of TU)oublie(k,t);VOIE.forEach(v=>{v.geometry=T.geo;v.position.set(0,0,0);v.updateMatrixWorld()});ORI=null;for(const j in RAME)RAME[j].forEach(q=>q.g.visible=j==k);for(const[j,e]of lab)if(j[0]=='a'){e.remove();lab.delete(j)}P=null;xv=null;if(neuf){B.d=DV();B.p=PV();B.y=LA3();C.d=B.d*6}taille();teinte()}
+  async train(k,nom,arrets,trace,rangs,gares,tgv){await prepare(k);await chargeGares().catch(()=>{});const voies=arrets.map(a=>a.v||'').join('|'),c=k+nom+trace.length+rangs.join()+voies,cib=listeCibles(arrets);
+   if(c!=cle){cle=c;const neuf=!T||T.nom!=nom,x={nom,type:k,g:arrets.map(a=>a.n),i:rangs,p:trace.flatMap(p=>plan(p[0],p[1]))};{const t=detaille(x.p,rangs,gares,tgv,cib);if(t){x.p=t.p;x.i=t.i}}if(T)T.geo.dispose();T=voie3(x);T.cib=cib;for(const[k,t]of TU)oublie(k,t);VOIE.forEach(v=>{v.geometry=T.geo;v.position.set(0,0,0);v.updateMatrixWorld()});ORI=null;for(const j in RAME)RAME[j].forEach(q=>q.g.visible=j==k);for(const[j,e]of lab)if(j[0]=='a'){e.remove();lab.delete(j)}P=null;xv=null;if(neuf){B.d=DV();B.p=PV();B.y=LA3();C.d=B.d*6}taille();teinte()}
    T.h=arrets.map((a,i)=>[i?a.a:null,i<arrets.length-1?a.d:null])}}
 };
 window.Wagon3D=cree}
