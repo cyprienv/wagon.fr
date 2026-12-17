@@ -225,7 +225,7 @@ ${RZ?`
      float a=step(.68,ha(floor(g)+vM.z*17.));c=mix(c,c*vec3(.8,.86,.93),w*n*.8);nuit+=vec3(1.,.74,.4)*(w*a*n+(1.-n)*.085)*.85;}
     gl_FragColor=vec4(mix(c,nuit,uN),1.);}`});
  const mVert=aplat('bois'),mParc=aplat('parc'),mEau=aplat('eau'),mRue=ruban('rue'),mRail=ruban('voies');
- const TU=new Map,SANTE={mal:0,ko:0,lent:0,pause:0,ips:0,t:0,n:0};let villeA=0,villesOn=(()=>{try{return localStorage.getItem("voies.villes")=="1"}catch{return false}})(),centre=false;
+ const TU=new Map,SANTE={mal:0,ko:0,lent:0,pause:0,ips:0,t:0,n:0};let villeA=0,villesOn=!navigator.connection?.saveData,centre=false;
  const souffle=()=>new Promise(r=>setTimeout(r,0));
  // recale le trajet sur les vrais rails : à chaque point on choisit le rail proche et parallèle, en évitant de sauter d'une ligne à l'autre
  const recale=(T,t,rails)=>{const{q,s}=T,n=s.length;T.ox??=new Float32Array(n);T.oz??=new Float32Array(n);T.ok??=new Uint8Array(n);T.q0??=Float64Array.from(q);const b=T.q0;
@@ -242,7 +242,7 @@ ${RZ?`
   // entre les zones connues, le décalage s'estompe ; puis léger lissage
   const X=Float32Array.from(T.ox),Z=Float32Array.from(T.oz);let d=-1;const FO=90;for(let i=0;i<n;i++){if(T.ok[i])d=i;else{X[i]=Z[i]=0;if(d>=0&&i-d<FO){const f=1-ss((i-d)/FO);X[i]=T.ox[d]*f;Z[i]=T.oz[d]*f}}}d=-1;
   for(let i=n-1;i>=0;i--){if(T.ok[i])d=i;else if(d>=0&&d-i<FO){const f=1-ss((d-i)/FO);X[i]+=T.ox[d]*f;Z[i]+=T.oz[d]*f}}
-  T.bx??=new Float32Array(n);T.bz??=new Float32Array(n);for(let i=0;i<n;i++){let a=0,c=0,k=0;for(let j=Math.max(0,i-2);j<=Math.min(n-1,i+2);j++){a+=X[j];c+=Z[j];k++}T.bx[i]=a/k;T.bz[i]=c/k}T.vers=1};
+  T.bx??=new Float32Array(n);T.bz??=new Float32Array(n);for(let i=0;i<n;i++){let a=0,c=0,k=0;for(let j=Math.max(0,i-4);j<=Math.min(n-1,i+4);j++){a+=X[j];c+=Z[j];k++}T.bx[i]=a/k;T.bz[i]=c/k}T.vers=1};
  const glisse=(T,dt)=>{if(!T.vers)return;const f=T.vers>=1.0?1-Math.exp(-dt*2.5):1;let m=0;T.cx??=new Float32Array(T.s.length);T.cz??=new Float32Array(T.s.length);for(let i=0;i<T.s.length;i++){const a=T.bx[i]-T.cx[i],b=T.bz[i]-T.cz[i];T.cx[i]+=a*f;T.cz[i]+=b*f;m=Math.max(m,Math.abs(a),Math.abs(b));T.q[2*i]=T.q0[2*i]+T.cx[i];T.q[2*i+1]=T.q0[2*i+1]+T.cz[i]}
   ORI=null;T.tic=(T.tic||0)+1;if(m<.0006)T.vers=0;if(!T.vers||T.tic%5==0){const L=[];for(let k=0;k+1<T.c.length;k++)L.push(T.q.slice(2*T.c[k],2*T.c[k+1]));T.geo.dispose();T.geo=geoR(L);VOIE.forEach((v,i)=>{if(i<2)v.geometry=T.geo})}};
  const monteTuile=async(t,buf,T)=>{const D=litTuile(buf),[ax,az]=coin(t.x,t.y),[bx,bz]=coin(t.x+1,t.y),[cx,cz]=coin(t.x,t.y+1),[dx,dz]=coin(t.x+1,t.y+1);
@@ -283,7 +283,7 @@ ${RZ?`
   if(performance.now()-villeA>700&&C.d<30&&!document.hidden&&performance.now()>SANTE.pause&&!eco()){villeA=performance.now();const V=new Map,ici=TU.get(cleT(at(T,e.x))),r=ici?.nb>1200?2.6:1;
    for(const x of[0,1.5,3,4.5,6,-1.5,-3]){const p=at(T,e.x+x*(suivi?1.1:1),e.x);for(const[a,b]of[[0,0],[r,0],[-r,0],[0,r],[0,-r]]){const k=cleT([p[0]+a,p[1]+b]);if(!V.has(k))V.set(k,1)}}
    let vol=0;for(const t of TU.values())if(!t.pret&&!t.ko)vol++;
-   for(const k of V.keys())if(!TU.has(k)&&vol<3){vol++;const[x,y]=k.split('/').map(Number),t={x,y};TU.set(k,t);const t1=performance.now();fetch(`https://data.geopf.fr/tms/1.0.0/PLAN.IGN/14/${x}/${y}.pbf`,{signal:AbortSignal.timeout?.(12000)}).then(r=>{if(!r.ok)throw r.status;return r.arrayBuffer()}).then(b=>{SANTE.ko=0;if(performance.now()-t1>5000){if(++SANTE.lent>1)SANTE.pause=performance.now()+12e4}else SANTE.lent=0;return TU.get(k)==t&&monteTuile(t,b,T)}).catch(x=>{t.ko=performance.now();if(typeof x!='number'&&++SANTE.ko>1)SANTE.pause=performance.now()+6e4;if(typeof x!='number'&&x?.name!='TypeError')console.error(x)})}
+   for(const k of V.keys())if(!TU.has(k)&&vol<3){vol++;const[x,y]=k.split('/').map(Number),t={x,y};TU.set(k,t);const t1=performance.now();fetch(`https://data.geopf.fr/tms/1.0.0/PLAN.IGN/14/${x}/${y}.pbf`,{signal:AbortSignal.timeout?.(20000)}).then(r=>{if(!r.ok)throw r.status;return r.arrayBuffer()}).then(b=>{SANTE.ko=0;if(performance.now()-t1>5000){if(++SANTE.lent>3)SANTE.pause=performance.now()+12e4}else SANTE.lent=0;return TU.get(k)==t&&monteTuile(t,b,T)}).catch(x=>{t.ko=performance.now();if(typeof x!='number'&&++SANTE.ko>2)SANTE.pause=performance.now()+6e4;if(typeof x!='number'&&!/Type|Timeout|Abort/.test(x?.name))console.error(x)})}
    for(const[k,t]of TU)if(t.ko&&performance.now()-t.ko>3e4)oublie(k,t);else if(t.pret&&!V.has(k)&&TU.size>10)oublie(k,t)}
   return on*pres2};
  const cleT=p=>{const[a,b]=tuileDe(...terreVers(p[0],p[1]));return Math.floor(a)+'/'+Math.floor(b)};
@@ -320,7 +320,7 @@ ${RZ?`
   const w=(n,x)=>W[n].uniforms.uW.value=x;const pres=cl((7-C.d)/4,0,1);
   const[lo,hi]=part(T,e.x),bo=T.s[lo]-3,fi=T.s[hi]+3;
   if(pres>0&&(!ORI||ORI.lo!=lo||Math.abs(ORI.s-e.x)>4)){const per=.6*L/MT,x0=Math.max(bo,e.x-16),x1=Math.min(fi,e.x+17),q=[];ORI={s:e.x,lo,x:p0[0],z:p0[1]};for(let x=x0;x<=x1;x+=.1){const u=at(T,x,e.x);q.push(u[0]-p0[0],u[1]-p0[1])}const g=geoR([q]),n=g.attributes.n,dec0=((x0%per)+per)%per;for(let i=0;i<n.count;i++)n.setW(i,n.getW(i)+dec0);VOIE.slice(2).forEach((v,j)=>{if(!j&&v.geometry!=T.geo)v.geometry.dispose();v.geometry=g;v.position.set(p0[0],0,p0[1]);v.updateMatrixWorld()})}
-  w('riv',Math.max(.07,pr*.0009)*(1-vilA));w('front',pr*.0012);const vil=villes(T,e,dt),ef=cl((C.d-1)/3,0,1)*(1-vil);vilA=vil;w('rue',Math.max(.0085,pr*.00045));w('voies',Math.max(.0045,pr*.0005));w('lig',pr*mix(.0014,.0024,pres)*ef);w('lgv',pr*mix(.0021,.0034,pres)*ef);w('lgvc',pr*mix(.0008,.0015,pres)*ef);w('casse',pr*.0052*(1-pres));w('route',pr*.0034*(1-pres));
+  w('riv',Math.max(.07,pr*.0009)*(1-vilA));w('front',pr*.0012);const vil=villes(T,e,dt),ef=cl((C.d-1)/3,0,1)*(1-vil);vilA=vil;w('rue',Math.max(.0085,pr*.00045));w('voies',Math.max(.0034,pr*.0005));w('lig',pr*mix(.0014,.0024,pres)*ef);w('lgv',pr*mix(.0021,.0034,pres)*ef);w('lgvc',pr*mix(.0008,.0015,pres)*ef);w('casse',pr*.0052*(1-pres));w('route',pr*.0034*(1-pres));
   const me=L/MT,rl=Math.max(.06*me,pr*.0007)*pres,vo=.7535*me;w('bal',2.05*me*pres);w('trav',1.3*me*pres);W.trav.uniforms.uP.value=.6*me;w('railG',rl);w('railD',rl);W.railG.uniforms.uO.value=vo;W.railD.uniforms.uO.value=-vo;W.fil.uniforms.uY.value=L*.29;w('fil',Math.max(L*.0018,pr*.0007)*pres);VOIE.forEach((v,i)=>v.visible=i<2?pres<1:pres>0&&(i<6||tr));
   // rame : chaque wagon posé sur deux points de la voie, ses deux bogies
   const tous=RAME[T.type]||[],GX=mix(1,Math.max(1,C.d*1.75),sv),cars=suivi?tous.filter((q,i)=>i<2||i==9):tous,LG=L*GX,tl=cars.reduce((z,q)=>z+q.L,0)*LG,vis=tr&&(C.d<7||suivi);if(suivi)tous.forEach((q,i)=>{if(i>1&&i<9)q.g.visible=false});let x=e.x+tl/2;

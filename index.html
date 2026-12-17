@@ -298,7 +298,7 @@ const enMemoire=()=>{try{const t={};for(const n of[suis?.n,T])if(n&&tous.trains[
 async function chargeTous(){const dl=lente()?3e5:12e4;if(tous&&Date.now()-tousAt<dl)return;const t1=Date.now();
  charge1??=json(API+'sncf.json').then(j=>{if(tous?.jour==j.jour)for(const n of[suis?.n,T])if(n&&!j.trains[n]&&tous.trains[n])j.trains[n]=tous.trains[n];tous=j;recuA=tousAt=Date.now();echec=false;if(tousAt-t1>9000)lentA=tousAt+18e4;enMemoire()}).catch(x=>{echec=true;lentA=Date.now()+6e4;if(tous)throw x;
   let d=null;try{d=JSON.parse(localStorage.getItem('voies.dernier'))}catch{}if(!d||d.jour!=paris(new Date()).slice(0,10)||!d.trains[T||suis?.n])throw x;tous={jour:d.jour,trains:d.trains};recuA=d.at;tousAt=0}).finally(()=>charge1=null);await charge1}
-function signal(){const el=$('net'),x=!T||!tous?'':echec||!navigator.onLine?`Sans réseau : d’après les horaires de ${hh(paris(new Date(recuA||Date.now())).slice(11))}`:lente()||en3D()&&scene3?.leger()?'Connexion faible : version légère':'';if(el.textContent!=x)el.textContent=x;el.hidden=!x}
+function signal(){const el=$('net'),x=!T||!tous?'':echec||!navigator.onLine?`Sans réseau : d’après les horaires de ${hh(paris(new Date(recuA||Date.now())).slice(11))}`:lente()?'Connexion faible : version légère':'';if(el.textContent!=x)el.textContent=x;el.hidden=!x}
 setInterval(signal,2000);addEventListener('online',()=>{lentA=0;tousAt=0;if(suis||T)majSuivi()});
 async function cherche(){
  const q=plat($('train').value.trim()),el=$('trouve');if(q.length<2){el.hidden=true;return}
@@ -466,7 +466,7 @@ function roule(l,fin,R){cancelAnimationFrame(image);const d=[0];for(let i=1;i<l.
   el.style.transform=`translate(${p[0].toFixed(1)}px,${p[1].toFixed(1)}px) rotate(${rot.toFixed(1)}deg)`;if(x<1)image=requestAnimationFrame(pas)};
  pas(t0)}
 /* ---------- vue 3D (dossier 3d/), chargée seulement si on la demande ---------- */
-const V3D='g1'; // à changer à chaque modification de 3d/scene.js : évite de mélanger deux versions en mémoire
+const V3D='h1'; // à changer à chaque modification de 3d/scene.js : évite de mélanger deux versions en mémoire
 const N3={ouigo:'ouigo',duplex:'inoui',reseau:'reseau'};
 let veut3=false,suit3=false,scene3=null,charge3=null,rame3=null;try{const v=localStorage.getItem('voies.3d');veut3=v=='1';suit3=localStorage.getItem('voies.3d.suivi')=='1'}catch{}
 const en3D=()=>veut3&&!!rame3;
