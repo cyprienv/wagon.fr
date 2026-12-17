@@ -269,22 +269,26 @@ const coteTxt=c=>c?`<span class="cq"><i class="${c=='G'?'g':c=='D'?'dr':'g dr'}"
 const autres=['87484006','87396002','87391003','87393702','87111849','87271494','87212027'];
 $('aut').innerHTML=autres.map((u,k)=>`<button type="button" style="--k:${k}" data-g="${u}"><h3>${esc(GARES[u].b||GARES[u].n)}</h3><div class="ls" id="l${u}"><p class="vide">Chargement</p></div></button>`).join('');
 const connu={};let homeAt=0;const debut=Date.now();
-const ligne=t=>`<div class="li ${teinte(t.t)}"><b>${t.hr}</b><i>${esc(t.d)}</i>${t.v?`<u>${esc(t.v)}</u>`:'<span></span>'}</div>`;
+const ligne=t=>`<div class="li ${teinte(t.t)}"><b>${t.hr||t.h}</b><i>${esc(t.d)}</i>${t.v?`<u>${esc(t.v)}</u>`:'<span></span>'}</div>`;
+// relevés de la gare : ils complètent le direct, qui oublie parfois des trains
+const releves={};
+async function releve(g){const c=releves[g];if(c&&Date.now()-c.at<3e5)return c.d;let d=c?.d||null;try{d=await json(BASE+g+'/panneau.json?'+Math.floor(Date.now()/6e4))}catch{}releves[g]={at:Date.now(),d};return d}
+function complete(direct,d){const m=new Map((d?.trains||[]).map(t=>[key(t),t]));for(const x of direct){const o=m.get(key(x));m.set(key(x),o?{...o,...x,d:o.d||x.d,t:/^(TGV|Train)$/.test(o.t||'')||!o.t?x.t:o.t,v:x.v||o.v}:x)}return[...m.values()]}
 async function accueil(){
  if(Date.now()-homeAt<11e4)return;homeAt=Date.now();
  const h=+paris(new Date()).slice(11,13);$('salut').textContent=h>=18||h<5?'Bonsoir':'Bonjour';
  const u=Object.keys(GARES).sort((a,b)=>(b==PRINCIPALE)-(a==PRINCIPALE)),lots=[u.slice(0,4),u.slice(4)]; // l'API accepte 4 gares par appel
- await Promise.all(lots.map(async l=>{let j=null;try{j=await json(API+'gare/'+l.join(',')+'.json')}catch{homeAt=0}
+ await Promise.all(lots.map(async l=>{let j=null;const R=Object.fromEntries(await Promise.all([...l.map(async g=>[g,await releve(g)]),json(API+'gare/'+l.join(',')+'.json').then(x=>{j=x},()=>{homeAt=0}).then(()=>['',0])]));
   if(j)for(const g of l)connu[g]={...connu[g],direct:lireGare(j,g),liveAt:Date.parse(j.donnee_du)};
   for(const g of l){const el=g==PRINCIPALE?$('nteL'):$('l'+g);
-   if(!j){el.innerHTML='<p class="vide">Horaires indisponibles pour le moment</p>';continue}
-   const p=lireGare(j,g).filter(t=>t.s=='D'&&!t.sup&&reel(t)>=now()).sort((a,b)=>reel(a)-reel(b));
+   if(!j&&!R[g]){el.innerHTML='<p class="vide">Horaires indisponibles pour le moment</p>';continue}
+   const p=complete(j?lireGare(j,g):[],R[g]).filter(t=>t.s=='D'&&!t.sup&&reel(t)>=now()).sort((a,b)=>reel(a)-reel(b));
    el.innerHTML=p.slice(0,g==PRINCIPALE?4:2).map(ligne).join('')||'<p class="vide">Pas de départ dans les 3 heures</p>';}
   if(j)$('maj').textContent=`Prochains départs en direct, relevés à ${hh(paris(new Date(j.donnee_du)).slice(11))}.`}))}
 
 /* ---------- recherche d'un train en direct ---------- */
 let tous=null,tousAt=0,tq=0,charge1=null;
-async function chargeTous(){if(tous&&Date.now()-tousAt<12e4)return;charge1??=json(API+'sncf.json').then(j=>{tous=j;tousAt=Date.now()}).finally(()=>charge1=null);await charge1}
+async function chargeTous(){if(tous&&Date.now()-tousAt<12e4)return;charge1??=json(API+'sncf.json').then(j=>{if(tous?.jour==j.jour)for(const n of[suis?.n,T])if(n&&!j.trains[n]&&tous.trains[n])j.trains[n]=tous.trains[n];tous=j;tousAt=Date.now()}).finally(()=>charge1=null);await charge1}
 async function cherche(){
  const q=plat($('train').value.trim()),el=$('trouve');if(q.length<2){el.hidden=true;return}
  el.hidden=false;if(!tous)el.innerHTML='<li><span>Recherche en cours</span></li>';
@@ -465,7 +469,7 @@ async function montre3D(R,e,t,pts,et,zone){rame3=N3[R]||'sans';if((N3[R]||veut3)
  try{const s=await ouvre3();if(T!=moi||!en3D())return;s.zone(zone);
   // tracé continu : en gare, on garde la voie et pas le point de la gare, et on retire les petits allers-retours
   let l=[],rangs=[0];et.forEach((x,i)=>{let q=x.l.length>2?x.l.slice(1,-1):x.l;if(l.length){let b=null;for(let a=Math.max(1,l.length-30);a<l.length;a++)for(let c=0;c<Math.min(30,q.length-1);c++)if(l[a][0]==q[c][0]&&l[a][1]==q[c][1]&&(!b||l.length-a+c>b[0]))b=[l.length-a+c,a,c];
-    const g=b&&long(l.slice(b[1]))+long(q.slice(0,b[2]+1));if(b&&g<6){l=l.slice(0,b[1]);q=q.slice(b[2])}rangs[i]=l.length}l=l.concat(q)});rangs.push(l.length-1);
+    const g=b&&long(l.slice(b[1]))+long(q.slice(0,b[2]+1));if(b&&g<2){l=l.slice(0,b[1]);q=q.slice(b[2])}rangs[i]=l.length}l=l.concat(q)});rangs.push(l.length-1);
   await s.train(N3[R]||'',T,pts.map(p=>({n:nomGare(e.st[p.q].u,t),a:e.st[p.q].a,d:e.st[p.q].d})),l.map(p=>[p[0]/68.8,-p[1]/100]),rangs);
   if(T!=moi)return;s.boite.style.visibility='';$('s3d').querySelector('p')?.remove();vues()}
  catch(x){console.error(x);if(T!=moi)return;veut3=false;rame3=null;$('s3d').innerHTML='';scene3=null;dernier&&carte(...dernier);$('b3d').hidden=true}}

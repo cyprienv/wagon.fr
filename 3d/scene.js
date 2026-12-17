@@ -182,11 +182,18 @@ ${RZ?`
  const NP=44,gp=(()=>{const P=[],I=[];let k=0;for(const[cx,cy,cz,sx,sy,sz]of[[0,.19,0,.012,.38,.012],[0,.35,-.085,.007,.007,.17],[0,.302,-.085,.004,.004,.17]]){for(const X of[-1,1])for(const Y of[-1,1])for(const Z of[-1,1])P.push(cx+X*sx/2,cy+Y*sy/2,cz+Z*sz/2);for(const f of[[0,1,3,2],[4,6,7,5],[0,4,5,1],[2,3,7,6],[0,2,6,4],[1,5,7,3]])I.push(k+f[0],k+f[1],k+f[2],k+f[0],k+f[2],k+f[3]);k+=8}const q=new THREE.BufferGeometry;q.setAttribute('position',new THREE.Float32BufferAttribute(P,3));q.setIndex(I);return q})();
  const mP=new THREE.MeshBasicMaterial({color:'#7c858c',side:2}),poteaux=new THREE.InstancedMesh(gp,mP,NP);poteaux.frustumCulled=false;poteaux.renderOrder=19;sc.add(poteaux);
  // ---- trajets
- const voie3=t=>{const q0=t.p,s0=[0],PAS=.1;for(let i=2;i<q0.length;i+=2)s0.push(s0[s0.length-1]+Math.hypot(q0[i]-q0[i-2],q0[i+1]-q0[i-1]));
-  const N=Math.ceil(s0[s0.length-1]/PAS),q1=new Float64Array(2*N+2);for(let i=0,j=0;i<=N;i++){const x=i/N*s0[s0.length-1];while(j<s0.length-2&&s0[j+1]<x)j++;const f=cl((x-s0[j])/(s0[j+1]-s0[j]||1),0,1);q1[2*i]=mix(q0[2*j],q0[2*j+2],f);q1[2*i+1]=mix(q0[2*j+1],q0[2*j+3],f)}
+ // un trajet est fait de morceaux : le train change de sens entre deux, quand il repart d'une gare par où il est venu
+ const morceau=(q0,PAS=.1)=>{const s0=[0];for(let i=2;i<q0.length;i+=2)s0.push(s0[s0.length-1]+Math.hypot(q0[i]-q0[i-2],q0[i+1]-q0[i-1]));const L=s0[s0.length-1]||1e-6;
+  const N=Math.max(2,Math.ceil(L/PAS)),q1=new Float64Array(2*N+2);for(let i=0,j=0;i<=N;i++){const x=i/N*L;while(j<s0.length-2&&s0[j+1]<x)j++;const f=cl((x-s0[j])/(s0[j+1]-s0[j]||1),0,1);q1[2*i]=mix(q0[2*j],q0[2*j+2],f);q1[2*i+1]=mix(q0[2*j+1],q0[2*j+3],f)}
   let q=q1;for(let k=0;k<4;k++){const z=new Float64Array(q.length),W=9;for(let i=0;i<=N;i++){const w=Math.min(W,i,N-i);let a=0,b=0;for(let j=i-w;j<=i+w;j++){a+=q[2*j];b+=q[2*j+1]}z[2*i]=a/(2*w+1);z[2*i+1]=b/(2*w+1)}q=z}
-  const s=[0];for(let i=2;i<q.length;i+=2)s.push(s[s.length-1]+Math.hypot(q[i]-q[i-2],q[i+1]-q[i-1]));return{...t,q,s,tot:s[s.length-1],sg:t.i.map(i=>s[Math.min(N,Math.round(s0[i]/s0[s0.length-1]*N))]),geo:geoR([q])}};
- const at=(T,x)=>{const{q,s}=T,n=s.length;let a=0,b=n-1;if(x>0&&x<T.tot)while(b-a>1){const m=a+b>>1;s[m]<=x?a=m:b=m}else if(x<=0)b=1;else a=n-2;const f=(x-s[a])/(s[b]-s[a]||1);return[mix(q[2*a],q[2*b],f),mix(q[2*a+1],q[2*b+1],f)]};
+  return{q,r:s0.map(x=>Math.round(x/L*N))}};
+ const voie3=t=>{const Q=t.p,n=Q.length/2,vers=(i,d)=>{let j=i,l=0;while(j+d>=0&&j+d<n&&l<1.5){l+=Math.hypot(Q[2*j+2*d]-Q[2*j],Q[2*j+2*d+1]-Q[2*j+1]);j+=d}const x=Q[2*j]-Q[2*i],y=Q[2*j+1]-Q[2*i+1],h=Math.hypot(x,y)||1;return[x/h,y/h]},
+   bouts=[0,...t.i.slice(1,-1).filter(i=>i>0&&i<n-1&&(([a,b],[c,d])=>a*c+b*d>.5)(vers(i,-1),vers(i,1))),n-1],q=[],s=[],c=[],L=[],sg=[];let tot=0;
+  for(let k=0;k+1<bouts.length;k++){const a=bouts[k],b=bouts[k+1],{q:m,r}=morceau(Q.slice(2*a,2*b+2)),d=s.length;c.push(d);for(let i=0;i<m.length;i+=2){if(i)tot+=Math.hypot(m[i]-m[i-2],m[i+1]-m[i-1]);q.push(m[i],m[i+1]);s.push(tot)}L.push(m);t.i.forEach((i,u)=>{if(i>=a&&i<=b)sg[u]=s[d+r[i-a]]})}
+  c.push(s.length);return{...t,q,s,c,tot,sg,geo:geoR(L)}};
+ // morceau où se trouve le train ; avant et après, la voie continue tout droit
+ const part=(T,x)=>{let k=0;while(k<T.c.length-2&&x>=T.s[T.c[k+1]])k++;return[T.c[k],T.c[k+1]-1]};
+ const at=(T,x,ref=x)=>{const{q,s}=T,[lo,hi]=part(T,ref);let a=lo,b=hi;if(x<=s[lo])b=lo+1;else if(x>=s[hi])a=hi-1;else while(b-a>1){const m=a+b>>1;s[m]<=x?a=m:b=m}const f=(x-s[a])/(s[b]-s[a]||1);return[mix(q[2*a],q[2*b],f),mix(q[2*a+1],q[2*b+1],f)]};
  const etat=(T,m)=>{const h=T.h,n=h.length;for(let i=0;i<n;i++){const d=h[i][1]??1e9,a=h[i][0]??-1e9;if(m<=a||i==0&&m<d&&m<T.h[0][1]){if(!i)return{i:0,q:0,x:0};const b=h[i-1][1],t=cl((m-b)/(a-b),0,1),r=.09;const p=t<r?t*t/(2*r):t>1-r?1-r-(1-t)*(1-t)/(2*r):t-r/2;return{i,q:-1,x:mix(T.sg[i-1],T.sg[i],p/(1-r))}}if(m<d)return{i,q:i,x:T.sg[i]}}return{i:n-1,q:n-1,x:T.tot}};
  // ---- état
  let ORI=null,T=null,m,xv=null,P=null,tourne=false,boucleId=0;const vue='3d',sans=()=>!!T&&!T.type,DV=()=>sans()?34:cam.aspect<.85?.36:.42;const C={x:0,z:0,d:1500,p:1.55,y:0},B={d:DV(),p:.3,y:YC,dc:900,cx:0,cz:0,cy:0};
@@ -209,9 +216,9 @@ ${RZ?`
   m=horloge();
   const e=etat(T,m);xv=xv===null||Math.abs(e.x-xv)>60?e.x:mix(xv,e.x,1-Math.exp(-dt*1.2));e.x=xv;const p0=at(T,e.x),der=T.g.length-1;
   // on cadre l'avant de la rame
-  const p=vue=='3d'?at(T,Math.min(T.tot,e.x+(sans()?0:10.7)*LV*mix(.46,haut()?.42:.34,cl((C.d-.12)/.25,0,1))*cl((7-C.d)/4,0,1))):p0;
+  const p=vue=='3d'?at(T,e.x+(sans()?0:10.7)*LV*mix(.46,haut()?.42:.34,cl((C.d-.12)/.25,0,1))*cl((7-C.d)/4,0,1),e.x):p0;
   // caméra : même scène pour les deux vues, seule l'inclinaison change
-  const a=at(T,e.x-.25),b=at(T,e.x+.25),cap=Math.atan2(b[0]-a[0],b[1]-a[1]),k=P?1-Math.exp(-dt*3.2):1;
+  const a=at(T,e.x-.25,e.x),b=at(T,e.x+.25,e.x),cap=Math.atan2(b[0]-a[0],b[1]-a[1]),k=P?1-Math.exp(-dt*3.2):1;
   const tr=vue=='3d',cy=tr?cap+Math.PI+B.y:B.cy,cd=tr?B.d:B.dc,cp=tr?B.p:1.5699;
   if(P&&tr){C.x+=p[0]-P[0];C.z+=p[1]-P[1]}P=p;
   C.x=mix(C.x,tr?p[0]:B.cx,k);C.z=mix(C.z,tr?p[1]:B.cz,k);C.d=Math.exp(mix(Math.log(C.d),Math.log(cd),k));C.p=mix(C.p,cp,k);let dy=(cy-C.y)%(2*Math.PI);if(dy>Math.PI)dy-=2*Math.PI;if(dy<-Math.PI)dy+=2*Math.PI;C.y+=dy*k;
@@ -220,14 +227,15 @@ ${RZ?`
   U.fa.value=C.d*5+10;U.fb.value=C.d*26+60;if(C.p>1.2){U.fa.value=1e5;U.fb.value=2e5}
   const L=LV,W=mats,pr=C.d;
   const w=(n,x)=>W[n].uniforms.uW.value=x;const pres=cl((7-C.d)/4,0,1);
-  if(pres>0&&(!ORI||Math.abs(ORI.s-e.x)>4)){const per=.6*L/MT,i0=Math.max(0,Math.floor((e.x-16)/T.tot*(T.s.length-1))),i1=Math.min(T.s.length-1,i0+330),q=[];ORI={s:e.x,x:p0[0],z:p0[1]};for(let i=i0;i<=i1;i++)q.push(T.q[2*i]-p0[0],T.q[2*i+1]-p0[1]);const g=geoR([q]),n=g.attributes.n,dec0=T.s[i0]%per;for(let i=0;i<n.count;i++)n.setW(i,n.getW(i)+dec0);VOIE.slice(2).forEach((v,j)=>{if(!j&&v.geometry!=T.geo)v.geometry.dispose();v.geometry=g;v.position.set(p0[0],0,p0[1]);v.updateMatrixWorld()})}
+  const[lo,hi]=part(T,e.x),bo=T.s[lo]-3,fi=T.s[hi]+3;
+  if(pres>0&&(!ORI||ORI.lo!=lo||Math.abs(ORI.s-e.x)>4)){const per=.6*L/MT,x0=Math.max(bo,e.x-16),x1=Math.min(fi,e.x+17),q=[];ORI={s:e.x,lo,x:p0[0],z:p0[1]};for(let x=x0;x<=x1;x+=.1){const u=at(T,x,e.x);q.push(u[0]-p0[0],u[1]-p0[1])}const g=geoR([q]),n=g.attributes.n,dec0=((x0%per)+per)%per;for(let i=0;i<n.count;i++)n.setW(i,n.getW(i)+dec0);VOIE.slice(2).forEach((v,j)=>{if(!j&&v.geometry!=T.geo)v.geometry.dispose();v.geometry=g;v.position.set(p0[0],0,p0[1]);v.updateMatrixWorld()})}
   w('riv',Math.max(.07,pr*.0009));w('front',pr*.0012);const ef=cl((C.d-1)/3,0,1);w('lig',pr*mix(.0014,.0024,pres)*ef);w('lgv',pr*mix(.0021,.0034,pres)*ef);w('lgvc',pr*mix(.0008,.0015,pres)*ef);w('casse',pr*.0052*(1-pres));w('route',pr*.0034*(1-pres));
   const me=L/MT,rl=Math.max(.06*me,pr*.0007)*pres,vo=.7535*me;w('bal',2.05*me*pres);w('trav',1.3*me*pres);W.trav.uniforms.uP.value=.6*me;w('railG',rl);w('railD',rl);W.railG.uniforms.uO.value=vo;W.railD.uniforms.uO.value=-vo;W.fil.uniforms.uY.value=L*.29;w('fil',Math.max(L*.0018,pr*.0007)*pres);VOIE.forEach((v,i)=>v.visible=i<2?pres<1:pres>0&&(i<6||tr));
   // rame : chaque wagon posé sur deux points de la voie, ses deux bogies
   const cars=RAME[T.type]||[],tl=cars.reduce((z,q)=>z+q.L,0)*L,vis=tr&&C.d<7;let x=e.x+tl/2;
-  for(const q of cars){const l=q.L*L,f=at(T,x-l*.14),g=at(T,x-l*.86);q.g.visible=vis;q.g.position.set((f[0]+g[0])/2,L*.004,(f[1]+g[1])/2);q.g.rotation.y=Math.atan2(f[1]-g[1],-(f[0]-g[0]));q.g.scale.setScalar(L);x-=l}
-  arbres.visible=pres>.3;if(arbres.visible){const pas=L*1.1,n0=Math.floor(e.x/pas)-NA/2|0;E.set(0,C.y,0);Q.setFromEuler(E);for(let i=0;i<NA;i++){const n=n0+i,z=n*pas,u=at(T,z),r=at(T,z+.4),dx=r[0]-u[0],dz=r[1]-u[1],h=Math.hypot(dx,dz)||1,o=(alea(n)<.5?-1:1)*L*(.75+alea(n+.3)*alea(n+.7)*9),t0=z<0||z>T.tot?0:L*(.28+alea(n+.5)*.3),nd=(-dz*s+dx*c)/h*Math.sign(o),t=nd>.25?t0*cl((Math.abs(o)*Math.tan(C.p)/nd-t0*.8)/(t0*.25+1e-9),0,1):t0;M4.compose(v3.set(u[0]-dz/h*o,0,u[1]+dx/h*o),Q,SC.set(t,t,t));arbres.setMatrixAt(i,M4)}arbres.instanceMatrix.needsUpdate=true}
-  poteaux.visible=tr&&pres>.3;if(poteaux.visible){const pas=L*2.4,n0=Math.round(e.x/pas)-NP/2;for(let i=0;i<NP;i++){const z=(n0+i)*pas,u=at(T,z-.05*L),r=at(T,z+.05*L),an=Math.atan2(r[0]-u[0],r[1]-u[1]),t=z<0||z>T.tot?0:L;E.set(0,an-Math.PI/2,0);Q.setFromEuler(E);M4.compose(v3.set((u[0]+r[0])/2-Math.cos(an)*L*.17,0,(u[1]+r[1])/2+Math.sin(an)*L*.17),Q,SC.set(t,t,t));poteaux.setMatrixAt(i,M4)}poteaux.instanceMatrix.needsUpdate=true}
+  for(const q of cars){const l=q.L*L,f=at(T,x-l*.14,e.x),g=at(T,x-l*.86,e.x);q.g.visible=vis;q.g.position.set((f[0]+g[0])/2,L*.004,(f[1]+g[1])/2);q.g.rotation.y=Math.atan2(f[1]-g[1],-(f[0]-g[0]));q.g.scale.setScalar(L);x-=l}
+  arbres.visible=pres>.3;if(arbres.visible){const pas=L*1.1,n0=Math.floor(e.x/pas)-NA/2|0;E.set(0,C.y,0);Q.setFromEuler(E);for(let i=0;i<NA;i++){const n=n0+i,z=n*pas,u=at(T,z,e.x),r=at(T,z+.4,e.x),dx=r[0]-u[0],dz=r[1]-u[1],h=Math.hypot(dx,dz)||1,o=(alea(n)<.5?-1:1)*L*(.75+alea(n+.3)*alea(n+.7)*9),t0=z<bo||z>fi?0:L*(.28+alea(n+.5)*.3),nd=(-dz*s+dx*c)/h*Math.sign(o),t=nd>.25?t0*cl((Math.abs(o)*Math.tan(C.p)/nd-t0*.8)/(t0*.25+1e-9),0,1):t0;M4.compose(v3.set(u[0]-dz/h*o,0,u[1]+dx/h*o),Q,SC.set(t,t,t));arbres.setMatrixAt(i,M4)}arbres.instanceMatrix.needsUpdate=true}
+  poteaux.visible=tr&&pres>.3;if(poteaux.visible){const pas=L*2.4,n0=Math.round(e.x/pas)-NP/2;for(let i=0;i<NP;i++){const z=(n0+i)*pas,u=at(T,z-.05*L,e.x),r=at(T,z+.05*L,e.x),an=Math.atan2(r[0]-u[0],r[1]-u[1]),t=z<bo||z>fi?0:L;E.set(0,an-Math.PI/2,0);Q.setFromEuler(E);M4.compose(v3.set((u[0]+r[0])/2-Math.cos(an)*L*.17,0,(u[1]+r[1])/2+Math.sin(an)*L*.17),Q,SC.set(t,t,t));poteaux.setMatrixAt(i,M4)}poteaux.instanceMatrix.needsUpdate=true}
   if(UN.value&&vis)for(const q of cars)for(const z of q.g.children)if(z.userData.face)z.quaternion.copy(q.g.quaternion).invert().multiply(cam.quaternion);
   R.render(sc,cam);
   // étiquettes 2D posées dans la scène
