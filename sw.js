@@ -11,7 +11,7 @@ self.addEventListener('fetch', e => {
   if (e.request.method != 'GET' || u.origin != location.origin || !/\/(3d|rames)\//.test(u.pathname)) return;
   e.respondWith((async () => {
     const c = await caches.open('wagon-3d'), vieux = await c.match(e.request);
-    const neuf = fetch(e.request, { cache: 'no-cache' }).then(async r => { if (r.ok) await c.put(e.request, r.clone()); return r; });
+    const neuf = fetch(e.request, { cache: 'no-cache' }).then(async r => { if (r.ok) { for (const k of await c.keys()) if (k.url != e.request.url && new URL(k.url).pathname == u.pathname) await c.delete(k); await c.put(e.request, r.clone()); } return r; });
     if (!vieux) return neuf;
     e.waitUntil(neuf.catch(() => {}));
     return vieux;

@@ -457,6 +457,7 @@ function roule(l,fin,R){cancelAnimationFrame(image);const d=[0];for(let i=1;i<l.
   el.style.transform=`translate(${p[0].toFixed(1)}px,${p[1].toFixed(1)}px) rotate(${rot.toFixed(1)}deg)`;if(x<1)image=requestAnimationFrame(pas)};
  pas(t0)}
 /* ---------- vue 3D (dossier 3d/), chargée seulement si on la demande ---------- */
+const V3D='f1'; // à changer à chaque modification de 3d/scene.js : évite de mélanger deux versions en mémoire
 const N3={ouigo:'ouigo',duplex:'inoui',reseau:'reseau'};
 let veut3=false,suit3=false,scene3=null,charge3=null,rame3=null;try{const v=localStorage.getItem('voies.3d');veut3=v=='1';suit3=localStorage.getItem('voies.3d.suivi')=='1'}catch{}
 const en3D=()=>veut3&&!!rame3;
@@ -470,7 +471,7 @@ function compteur(){if($('cpt').hidden)return;const o=troncon,u=o?(Date.now()/6e
 setInterval(compteur,1000);
 const script=u=>new Promise((ok,ko)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=ko;document.head.append(s)});
 async function ouvre3(){if(scene3)return scene3;return charge3??=(async()=>{const b=$('s3d');b.innerHTML='<p>Chargement de la vue 3D</p>';
-  if(!window.THREE)await script('3d/three.min.js');if(!window.Wagon3D)await script('3d/scene.js');
+  if(!window.THREE)await script('3d/three.min.js');if(!window.Wagon3D)await script('3d/scene.js?v='+V3D);
   const z=document.createElement('div');z.style.cssText='position:absolute;inset:0;visibility:hidden';b.append(z);
   scene3=await window.Wagon3D(z,ecart3(),x=>{const r=$('z3d').querySelector('[data-z=r]');if(r.hidden==x)r.hidden=!x});scene3.boite=z;return scene3})().finally(()=>charge3=null)}
 async function montre3D(R,e,t,pts,et,zone){rame3=N3[R]||'sans';if((N3[R]||veut3)&&passeT)finPasse();vues();if(!en3D())return;const moi=T;
