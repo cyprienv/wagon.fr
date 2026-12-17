@@ -253,11 +253,11 @@ ${RZ?`
  const ENTRE=1.95*ECH,cote2=(l,d)=>{const n=l.length/2,o=new Float32Array(l.length);for(let i=0;i<n;i++){const a=Math.max(0,i-1),b=Math.min(n-1,i+1),x=l[2*b]-l[2*a],z=l[2*b+1]-l[2*a+1],h=Math.hypot(x,z)||1;o[2*i]=l[2*i]+z/h*d;o[2*i+1]=l[2*i+1]-x/h*d}return o};
  const souffle=()=>new Promise(r=>setTimeout(r,0));
  // recale le trajet sur les vrais rails : à chaque point on choisit le rail proche et parallèle, en évitant de sauter d'une ligne à l'autre
- const recale=T=>{const TR2=[...TU.values()].filter(t=>t.rails);const{q,s}=T,n=s.length;T.ox??=new Float32Array(n);T.oz??=new Float32Array(n);T.ok??=new Uint8Array(n);T.q0??=Float64Array.from(q);T.ok.fill(0);(T.tn??=new Uint8Array(n)).fill(0);const b=T.q0,tu=new Array(n);for(let i=0;i<n;i++){const x=b[2*i],z=b[2*i+1];for(const t of TR2)if(x>=t.x0&&x<=t.x1&&z>=t.z0&&z<=t.z1){tu[i]=t;break}}
+ const recale=T=>{const TR2=[...TU.values()].filter(t=>t.rails);const{q,s}=T,n=s.length;T.ox??=new Float32Array(n);T.oz??=new Float32Array(n);T.ok??=new Uint8Array(n);T.q0??=Float64Array.from(q);const FZ=new Uint8Array(n);T.ok.fill(0);(T.tn??=new Uint8Array(n)).fill(0);const b=T.q0,tu=new Array(n);for(let i=0;i<n;i++){const x=b[2*i],z=b[2*i+1];for(const t of TR2)if(x>=t.x0&&x<=t.x1&&z>=t.z0&&z<=t.z1){tu[i]=t;break}}
   for(let i0=0;i0<n;i0++){const dans=i=>i<n&&!!tu[i];if(!dans(i0))continue;let i1=i0;while(dans(i1+1))i1++;
    const et=[];for(let i=i0;i<=i1;i++){const x=b[2*i],z=b[2*i+1],a=Math.max(0,i-2),c=Math.min(n-1,i+2);let dx=b[2*c]-b[2*a],dz=b[2*c+1]-b[2*a+1];const h=Math.hypot(dx,dz)||1;dx/=h;dz/=h;const C=[];
      for(const l of tu[i].rails)for(let k=2;k<l.length;k+=2){const ax=l[k-2],az=l[k-1],ux=l[k]-ax,uz=l[k+1]-az,m=Math.hypot(ux,uz);if(m<1e-6||Math.abs(ux*dx+uz*dz)/m<.9)continue;const f=((x-ax)*ux+(z-az)*uz)/m/m;if(f<-.02||f>1.02)continue;const gl=l.deux?ENTRE*(ux*dx+uz*dz>0?1:-1)/m:0,ox=ax+ux*f+uz*gl-x,oz=az+uz*f-ux*gl-z,d=ox*ox+oz*oz;if(d<1.7)C.push([ox,oz,d,l.sou])}
-     T.cib?.forEach((c,u)=>{if(!c||Math.abs(s[i]-(T.sg0||T.sg)[u])>3)return;const[d,ox,oz,f,k]=pLigne(c.l,x,z);if(d>4||k==1&&f<=0||k==c.l.length-1&&f>=1)return;const pr=Math.hypot(x+ox-c.m[0],z+oz-c.m[1])<.42;if(pr)C.length=0;C.push([ox,oz,pr?0:d*.6,0])});
+     T.cib?.forEach((c,u)=>{if(!c||Math.abs(s[i]-(T.sg0||T.sg)[u])>3)return;const[d,ox,oz,f,k]=pLigne(c.l,x,z);if(d>4||k==1&&f<=0||k==c.l.length-1&&f>=1)return;const pr=Math.hypot(x+ox-c.m[0],z+oz-c.m[1])<.42;if(pr){C.length=0;FZ[i]=1}C.push([ox,oz,pr?0:d*.6,0])});
      C.sort((u,v)=>u[2]-v[2]);et.push(C.slice(0,9))}
    // chemin le moins coûteux
    let av=null,tr=0;const H=[];
@@ -269,7 +269,8 @@ ${RZ?`
   const X=Float32Array.from(T.ox),Z=Float32Array.from(T.oz);let d=-1;const FO=90;for(let i=0;i<n;i++){if(T.ok[i])d=i;else{X[i]=Z[i]=0;if(d>=0&&i-d<FO){const f=1-ss((i-d)/FO);X[i]=T.ox[d]*f;Z[i]=T.oz[d]*f}}}d=-1;
   for(let i=n-1;i>=0;i--){if(T.ok[i])d=i;else if(d>=0&&d-i<FO){const f=1-ss((d-i)/FO);X[i]+=T.ox[d]*f;Z[i]+=T.oz[d]*f}}
   T.bx??=new Float32Array(n);T.bz??=new Float32Array(n);let U=X,V=Z;for(let p=0;p<3;p++){const A=new Float32Array(n),B=new Float32Array(n);for(let i=0;i<n;i++){let a=0,c=0,k=0;for(let j=Math.max(0,i-5);j<=Math.min(n-1,i+5);j++){a+=U[j];c+=V[j];k++}A[i]=a/k;B[i]=c/k}U=A;V=B}{const J=new Uint8Array(n),px=i=>b[2*i]+X[i],pz=i=>b[2*i+1]+Z[i];for(let i=1;i<n-1;i++){const ax=px(i)-px(i-1),az=pz(i)-pz(i-1),cx=px(i+1)-px(i),cz=pz(i+1)-pz(i),h=Math.hypot(ax,az)*Math.hypot(cx,cz);if(!T.ok[i]||h<1e-9||(ax*cx+az*cz)/h<.9988)J[i]=1}
-   const d=new Float32Array(n);let v=99;for(let i=0;i<n;i++){v=J[i]?0:v+1;d[i]=v}v=99;for(let i=n-1;i>=0;i--){v=J[i]?0:v+1;d[i]=Math.min(d[i],v)}for(let i=0;i<n;i++){const k=ss(cl((d[i]-4)/9,0,1));T.bx[i]=mix(U[i],X[i],k);T.bz[i]=mix(V[i],Z[i],k)}}posGares(T);T.vers=1};
+   const d=new Float32Array(n);let v=99;for(let i=0;i<n;i++){v=J[i]?0:v+1;d[i]=v}v=99;for(let i=n-1;i>=0;i--){v=J[i]?0:v+1;d[i]=Math.min(d[i],v)}for(let i=0;i<n;i++){const k=ss(cl((d[i]-4)/9,0,1));T.bx[i]=mix(U[i],X[i],k);T.bz[i]=mix(V[i],Z[i],k)}
+   const q2=new Float32Array(n).fill(99);v=99;for(let i=0;i<n;i++){v=FZ[i]?0:v+1;q2[i]=v}v=99;for(let i=n-1;i>=0;i--){v=FZ[i]?0:v+1;q2[i]=Math.min(q2[i],v)}for(let i=0;i<n;i++)if(q2[i]<9){const k=ss(1-q2[i]/9);T.bx[i]=mix(T.bx[i],X[i],k);T.bz[i]=mix(T.bz[i],Z[i],k)}}posGares(T);T.vers=1};
  const glisse=(T,dt)=>{if(!T.vers)return;const f=T.vers>=1.0?1-Math.exp(-dt*2.5):1;let m=0;T.cx??=new Float32Array(T.s.length);T.cz??=new Float32Array(T.s.length);for(let i=0;i<T.s.length;i++){const a=T.bx[i]-T.cx[i],b=T.bz[i]-T.cz[i];T.cx[i]+=a*f;T.cz[i]+=b*f;m=Math.max(m,Math.abs(a),Math.abs(b));T.q[2*i]=T.q0[2*i]+T.cx[i];T.q[2*i+1]=T.q0[2*i+1]+T.cz[i]}
   ORI=null;T.tic=(T.tic||0)+1;if(m<.0006)T.vers=0;if(!T.vers||T.tic%5==0){const L=[];for(let k=0;k+1<T.c.length;k++)L.push(T.q.slice(2*T.c[k],2*T.c[k+1]));T.geo.dispose();T.geo=geoR(L);VOIE.forEach((v,i)=>{if(i<2)v.geometry=T.geo})}};
  // ---- gares : voies numérotées et quais (OpenStreetMap), en mètres autour de la gare
@@ -385,7 +386,7 @@ ${RZ?`
 
  let t0=0;const boucle=t=>{if(!tourne)return;image(Math.min(.1,(t-t0)/1000));t0=t;boucleId=requestAnimationFrame(boucle)};
  let cle='';
- return{zoom,tunnel(){if(!T?.tn||xv===null)return false;const[lo,hi]=part(T,xv);let a=lo,b=hi;while(b-a>1){const m=a+b>>1;T.s[m]<=xv?a=m:b=m}return!!T.tn[a]},leger:()=>performance.now()<SANTE.pause,
+ return{zoom,ecarts:()=>T?.cib?.map((c,u)=>{if(!c)return null;const p=at(T,T.sg[u]);return[c.r,+(Math.sqrt(pLigne(c.l,...p)[0])*352.85).toFixed(1),+(Math.hypot(p[0]-c.m[0],p[1]-c.m[1])*352.85).toFixed(0)]}),tunnel(){if(!T?.tn||xv===null)return false;const[lo,hi]=part(T,xv);let a=lo,b=hi;while(b-a>1){const m=a+b>>1;T.s[m]<=xv?a=m:b=m}return!!T.tn[a]},leger:()=>performance.now()<SANTE.pause,
   recentre(){B.d=DV();B.p=PV();B.y=LA3()},
   suivre(on){if(on==suivi)return;suivi=on;this.recentre()},
   zone(z){Z=z},
