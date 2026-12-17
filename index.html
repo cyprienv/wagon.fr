@@ -116,6 +116,7 @@ h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
 #vt{position:relative;z-index:2;padding:0 12px 20px;margin-top:var(--haut,50svh);pointer-events:none}#vt>*{pointer-events:auto}
 #vt.seul{margin-top:88px}
 /* le train en 3D, à la place de la carte */
+#net{position:fixed;z-index:3;top:74px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);background:var(--ink);color:var(--card);border-radius:16px;padding:7px 14px;font-size:14px;line-height:1.25;text-align:center}
 .b3{min-width:48px;display:flex;justify-content:flex-end}#b3d{height:48px;min-width:62px;padding:0 16px;border-radius:24px;background:var(--ink);color:var(--card);font-weight:500;text-align:center;box-shadow:0 3px 14px #14161c24}
 #s3d{position:fixed;inset:0 0 auto;height:100lvh;overflow:hidden;background:linear-gradient(#9fd0ea,#eef4f2 46%,#c6e2f1)}
 .nuit #s3d{background:radial-gradient(1px 1px at 12% 9%,#fffc,#fff0 2px),radial-gradient(1px 1px at 28% 17%,#fff9,#fff0 2px),radial-gradient(1.500px 1.500px at 43% 6%,#fffc,#fff0 2px),radial-gradient(1px 1px at 61% 14%,#fff9,#fff0 2px),radial-gradient(1.500px 1.500px at 77% 8%,#fffb,#fff0 2px),radial-gradient(1px 1px at 91% 19%,#fffa,#fff0 2px),linear-gradient(#04070d,#141b27 46%,#0c151d)}
@@ -157,7 +158,7 @@ footer{color:var(--gris);font-size:13px;padding:22px 6px 0}footer p+p{margin-top
  #home{grid-template-columns:1.05fr 1fr;gap:20px;align-items:start}
  .nte{min-height:0;margin-top:20px}.tv{margin-top:28px}.tv img{height:92px}#nteL{margin-top:30px}.aut{gap:14px;margin-top:0}.aut button{padding:16px 28px}.aut h3{font-size:21px}#home footer{grid-column:1/3}
  .seg{display:none}
- #cpt{position:fixed;left:24px;bottom:24px;margin:0}#z3d{position:fixed;right:484px;bottom:24px;margin:0}#passe{position:fixed;left:0;right:0;bottom:22px;height:60px}#passe img{height:52px}
+ #cpt{position:fixed;left:24px;bottom:24px;margin:0}#net{left:calc(50% - 230px);max-width:calc(100% - 520px)}#z3d{position:fixed;right:484px;bottom:24px;margin:0}#passe{position:fixed;left:0;right:0;bottom:22px;height:60px}#passe img{height:52px}
  #vt,#vt.seul{width:460px;margin:-48px 0 0 auto;padding:0 24px 24px}#pt .tete{position:fixed;top:0;left:0;padding:24px 24px 0;width:calc(100% - 460px)}#pt #vt{margin-top:0;padding-top:24px}
  .cols{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
  .vD .col.A,.vA .col.D{display:block}.col h2{display:block;padding:8px 6px 16px;font-size:22px;font-weight:450;letter-spacing:-.03em;position:sticky;top:0;background:var(--bg);color:var(--c);z-index:2}
@@ -204,7 +205,7 @@ button{-webkit-tap-highlight-color:transparent}
 </main>
 <main class="w ter" id="pt" hidden>
  <div class="tete"><button class="rond ret0" type="button" aria-label="Retour"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M13.500 4.500L7 11l6.500 6.500"/></svg></button><h1 id="ptN"></h1><span class="b3"><button id="b3d" type="button" aria-pressed="false" hidden>3D</button></span></div>
- <div class="carte" id="carte" hidden></div><div id="s3d" aria-label="Le train sur la carte en relief" role="img" hidden></div><i id="svh"></i>
+ <div class="carte" id="carte" hidden></div><div id="s3d" aria-label="Le train sur la carte en relief" role="img" hidden></div><i id="svh"></i><p id="net" role="status" hidden></p>
  <div id="vt"><div id="passe" aria-hidden="true"></div><div id="cpt" role="img" hidden><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M21.700 78.300A40 40 0 1 1 78.300 78.300" pathLength="100"/><path id="cptA" d="M21.700 78.300A40 40 0 1 1 78.300 78.300" pathLength="100" stroke-dasharray="0 200"/></svg><b id="cptN">0</b><span>km/h</span></div><div id="z3d" hidden><button type="button" data-z="s" aria-pressed="false">Suivi</button><button type="button" data-z="r" aria-label="Recentrer" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button><button type="button" data-z="+" aria-label="Se rapprocher">+</button><button type="button" data-z="-" aria-label="S’éloigner">−</button></div><div class="dr2"><section class="fi" id="fi"></section><section id="rame" aria-label="La rame" hidden></section><ul class="ar" id="ar" hidden></ul><footer><p>Position et vitesse approximatives, calculées d’après les horaires et la carte SNCF Réseau. Rame habituelle, elle peut changer : séries prévues (ART) vues sur <a href="https://meteotrain.fr">MeteoTrain</a>.</p><p class="src"></p></footer></div></div>
 </main>
 <main class="w vD" id="gare" hidden>
@@ -245,7 +246,7 @@ const type=(n,pr)=>marques?.[n]||CAT[pr]||'Train';
 const teinte=t=>/OUIGO/.test(t)?'ouigo':/INOUI/.test(t)?'inoui':t=='TGV'?'tgv':/Intercit/.test(t)?'ic':/Tram/.test(t)?'tram':t=='Transilien'?'trans':'ter';
 const key=t=>t.j+t.s+t.n;
 const reel=t=>{let r=min(t.j+'T'+(t.hr||t.h)),h=min(t.j+'T'+t.h);if(r<h-720)r+=1440;if(r>h+720)r-=1440;return r};
-const json=async u=>{const r=await fetch(u);if(!r.ok)throw r.status;return r.json()};
+const json=async u=>{const r=await fetch(u,{signal:AbortSignal.timeout?.(25000)});if(!r.ok)throw r.status;return r.json()};
 
 /* ---------- direct : API publique Train Nomade ---------- */
 function lireGare(j,uic){ // passages d'une gare
@@ -290,7 +291,15 @@ async function accueil(){
 
 /* ---------- recherche d'un train en direct ---------- */
 let tous=null,tousAt=0,tq=0,charge1=null;
-async function chargeTous(){if(tous&&Date.now()-tousAt<12e4)return;charge1??=json(API+'sncf.json').then(j=>{if(tous?.jour==j.jour)for(const n of[suis?.n,T])if(n&&!j.trains[n]&&tous.trains[n])j.trains[n]=tous.trains[n];tous=j;tousAt=Date.now()}).finally(()=>charge1=null);await charge1}
+// connexion : quand elle est faible on espace les relevés et on allège ; sans réseau, on garde les derniers horaires reçus
+let lentA=0,echec=false,recuA=0;const conn=navigator.connection;
+const lente=()=>!navigator.onLine||!!conn?.saveData||/2g/.test(conn?.effectiveType||'')||Date.now()<lentA;
+const enMemoire=()=>{try{const t={};for(const n of[suis?.n,T])if(n&&tous.trains[n])t[n]=tous.trains[n];if(Object.keys(t).length)localStorage.setItem('voies.dernier',JSON.stringify({at:tousAt,jour:tous.jour,trains:t}))}catch{}};
+async function chargeTous(){const dl=lente()?3e5:12e4;if(tous&&Date.now()-tousAt<dl)return;const t1=Date.now();
+ charge1??=json(API+'sncf.json').then(j=>{if(tous?.jour==j.jour)for(const n of[suis?.n,T])if(n&&!j.trains[n]&&tous.trains[n])j.trains[n]=tous.trains[n];tous=j;recuA=tousAt=Date.now();echec=false;if(tousAt-t1>9000)lentA=tousAt+18e4;enMemoire()}).catch(x=>{echec=true;lentA=Date.now()+6e4;if(tous)throw x;
+  let d=null;try{d=JSON.parse(localStorage.getItem('voies.dernier'))}catch{}if(!d||d.jour!=paris(new Date()).slice(0,10)||!d.trains[T||suis?.n])throw x;tous={jour:d.jour,trains:d.trains};recuA=d.at;tousAt=0}).finally(()=>charge1=null);await charge1}
+function signal(){const el=$('net'),x=!T||!tous?'':echec||!navigator.onLine?`Sans réseau : d’après les horaires de ${hh(paris(new Date(recuA||Date.now())).slice(11))}`:lente()||en3D()&&scene3?.leger()?'Connexion faible : version légère':'';if(el.textContent!=x)el.textContent=x;el.hidden=!x}
+setInterval(signal,2000);addEventListener('online',()=>{lentA=0;tousAt=0;if(suis||T)majSuivi()});
 async function cherche(){
  const q=plat($('train').value.trim()),el=$('trouve');if(q.length<2){el.hidden=true;return}
  el.hidden=false;if(!tous)el.innerHTML='<li><span>Recherche en cours</span></li>';
@@ -457,7 +466,7 @@ function roule(l,fin,R){cancelAnimationFrame(image);const d=[0];for(let i=1;i<l.
   el.style.transform=`translate(${p[0].toFixed(1)}px,${p[1].toFixed(1)}px) rotate(${rot.toFixed(1)}deg)`;if(x<1)image=requestAnimationFrame(pas)};
  pas(t0)}
 /* ---------- vue 3D (dossier 3d/), chargée seulement si on la demande ---------- */
-const V3D='f1'; // à changer à chaque modification de 3d/scene.js : évite de mélanger deux versions en mémoire
+const V3D='g1'; // à changer à chaque modification de 3d/scene.js : évite de mélanger deux versions en mémoire
 const N3={ouigo:'ouigo',duplex:'inoui',reseau:'reseau'};
 let veut3=false,suit3=false,scene3=null,charge3=null,rame3=null;try{const v=localStorage.getItem('voies.3d');veut3=v=='1';suit3=localStorage.getItem('voies.3d.suivi')=='1'}catch{}
 const en3D=()=>veut3&&!!rame3;
@@ -473,15 +482,16 @@ const script=u=>new Promise((ok,ko)=>{const s=document.createElement('script');s
 async function ouvre3(){if(scene3)return scene3;return charge3??=(async()=>{const b=$('s3d');b.innerHTML='<p>Chargement de la vue 3D</p>';
   if(!window.THREE)await script('3d/three.min.js');if(!window.Wagon3D)await script('3d/scene.js?v='+V3D);
   const z=document.createElement('div');z.style.cssText='position:absolute;inset:0;visibility:hidden';b.append(z);
-  scene3=await window.Wagon3D(z,ecart3(),x=>{const r=$('z3d').querySelector('[data-z=r]');if(r.hidden==x)r.hidden=!x});scene3.boite=z;return scene3})().finally(()=>charge3=null)}
+  scene3=await window.Wagon3D(z,ecart3(),x=>{const r=$('z3d').querySelector('[data-z=r]');if(r.hidden==x)r.hidden=!x},lente);scene3.boite=z;return scene3})().finally(()=>charge3=null)}
 async function montre3D(R,e,t,pts,et,zone){rame3=N3[R]||'sans';if((N3[R]||veut3)&&passeT)finPasse();vues();if(!en3D())return;const moi=T;
- try{const s=await ouvre3();if(T!=moi||!en3D())return;s.zone(zone);s.suivre(suit3);$('z3d').firstChild.setAttribute('aria-pressed',suit3);
+ try{const delai=q=>{let h;return Promise.race([q,new Promise((_,ko)=>h=setTimeout(()=>ko('lent'),15e3))]).finally(()=>clearTimeout(h))};const s=await delai(ouvre3());if(T!=moi||!en3D())return;s.zone(zone);s.suivre(suit3);$('z3d').firstChild.setAttribute('aria-pressed',suit3);
   // tracé continu : en gare, on garde la voie et pas le point de la gare, et on retire les petits allers-retours
   let l=[],rangs=[0];et.forEach((x,i)=>{let q=x.l.length>2?x.l.slice(1,-1):x.l;if(l.length){let b=null;for(let a=Math.max(1,l.length-30);a<l.length;a++)for(let c=0;c<Math.min(30,q.length-1);c++)if(l[a][0]==q[c][0]&&l[a][1]==q[c][1]&&(!b||l.length-a+c>b[0]))b=[l.length-a+c,a,c];
     const g=b&&long(l.slice(b[1]))+long(q.slice(0,b[2]+1));if(b&&g<2){l=l.slice(0,b[1]);q=q.slice(b[2])}rangs[i]=l.length}l=l.concat(q)});rangs.push(l.length-1);
-  await s.train(N3[R]||'',T,pts.map(p=>({n:nomGare(e.st[p.q].u,t),a:e.st[p.q].a,d:e.st[p.q].d})),l.map(p=>[p[0]/68.8,-p[1]/100]),rangs);
+  await delai(s.train(N3[R]||'',T,pts.map(p=>({n:nomGare(e.st[p.q].u,t),a:e.st[p.q].a,d:e.st[p.q].d})),l.map(p=>[p[0]/68.8,-p[1]/100]),rangs));
   if(T!=moi)return;s.boite.style.visibility='';$('s3d').querySelector('p')?.remove();vues()}
- catch(x){console.error(x);if(T!=moi)return;veut3=false;rame3=null;$('s3d').innerHTML='';scene3=null;dernier&&carte(...dernier);$('b3d').hidden=true}}
+ catch(x){if(T!=moi)return;if(x=='lent'||x instanceof Event||typeof x=='number'||!navigator.onLine||/Abort|Timeout|Encoding/.test(x?.name)||/fetch|network|load/i.test(x?.message||'')){veut3=false;lentA=Date.now()+6e4;if(dernier)carte(...dernier);signal();return} // pas assez de réseau : carte simple
+  console.error(x);veut3=false;rame3=null;$('s3d').innerHTML='';scene3=null;dernier&&carte(...dernier);$('b3d').hidden=true}}
 $('b3d').onclick=()=>{veut3=!veut3;try{localStorage.setItem('voies.3d',veut3?'1':'0')}catch{}if(dernier)carte(...dernier);scrollTo({top:0})};
 $('z3d').onclick=e=>{const z=e.target.closest('button')?.dataset.z;if(z=='s'){suit3=!suit3;try{localStorage.setItem('voies.3d.suivi',suit3?'1':'0')}catch{}scene3?.suivre(suit3);$('z3d').firstChild.setAttribute('aria-pressed',suit3)}else if(z=='r')scene3?.recentre();else if(z)scene3?.zoom(z=='+'?.6:1.65)};
 document.addEventListener('visibilitychange',()=>vues());
@@ -572,7 +582,7 @@ document.querySelectorAll('.ret0').forEach(b=>b.onclick=()=>{const v=T&&GARES[de
 $('train').onkeydown=e=>{if(e.key!='Enter'||e.isComposing)return;e.preventDefault();const n=($('train').value.match(/\d{2,7}/)||[])[0];$('train').blur();if(!n)return;$('train').value='';$('trouve').hidden=true;va('train-'+n)};
 addEventListener('scroll',()=>{if(!T)return;$('pt').classList.toggle('bas',scrollY>90);if(!calme.matches)$('carte').style.transform=`translateY(${-Math.min(40,scrollY*.07)}px)`},{passive:true}); // la carte glisse à peine
 addEventListener('hashchange',route);addEventListener('popstate',route);
-document.querySelectorAll('.src').forEach(p=>p.innerHTML='<a href="https://ressources.data.sncf.com/explore/dataset/horaires-sncf/">SNCF</a> (ODbL), via <a href="https://trainnomade.fr/">Train Nomade</a>, © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>. Site personnel, sans lien avec la SNCF.');
+document.querySelectorAll('.src').forEach(p=>p.innerHTML='<a href="https://ressources.data.sncf.com/explore/dataset/horaires-sncf/">SNCF</a> (ODbL), via <a href="https://trainnomade.fr/">Train Nomade</a>, © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, bâtiments <a href="https://geoservices.ign.fr/">IGN</a>. Site personnel, sans lien avec la SNCF.');
 function tour(){if(document.hidden)return;G?tourGare():T?0:accueil();if(suis||T)majSuivi()}
 const tic=()=>{$('clock').textContent=paris(new Date()).slice(11)};
 tic();setInterval(tic,1000);route();setInterval(tour,6e4);document.addEventListener('visibilitychange',tour);
