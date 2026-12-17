@@ -466,7 +466,7 @@ function roule(l,fin,R){cancelAnimationFrame(image);const d=[0];for(let i=1;i<l.
   el.style.transform=`translate(${p[0].toFixed(1)}px,${p[1].toFixed(1)}px) rotate(${rot.toFixed(1)}deg)`;if(x<1)image=requestAnimationFrame(pas)};
  pas(t0)}
 /* ---------- vue 3D (dossier 3d/), chargée seulement si on la demande ---------- */
-const V3D='i1'; // à changer à chaque modification de 3d/scene.js : évite de mélanger deux versions en mémoire
+const V3D='j1'; // à changer à chaque modification de 3d/scene.js : évite de mélanger deux versions en mémoire
 const N3={ouigo:'ouigo',duplex:'inoui',reseau:'reseau'};
 let veut3=false,suit3=false,scene3=null,charge3=null,rame3=null;try{const v=localStorage.getItem('voies.3d');veut3=v=='1';suit3=localStorage.getItem('voies.3d.suivi')=='1'}catch{}
 const en3D=()=>veut3&&!!rame3;

@@ -228,13 +228,13 @@ ${RZ?`
  const TU=new Map,SANTE={mal:0,ko:0,lent:0,pause:0,ips:0,t:0,n:0};let villeA=0,villesOn=!navigator.connection?.saveData,centre=false;
  const souffle=()=>new Promise(r=>setTimeout(r,0));
  // recale le trajet sur les vrais rails : à chaque point on choisit le rail proche et parallèle, en évitant de sauter d'une ligne à l'autre
- const recale=(T,t,rails)=>{const{q,s}=T,n=s.length;T.ox??=new Float32Array(n);T.oz??=new Float32Array(n);T.ok??=new Uint8Array(n);T.q0??=Float64Array.from(q);const b=T.q0;
-  for(let i0=0;i0<n;i0++){const dans=i=>i<n&&b[2*i]>t.x0&&b[2*i]<t.x1&&b[2*i+1]>t.z0&&b[2*i+1]<t.z1;if(!dans(i0))continue;let i1=i0;while(dans(i1+1))i1++;
+ const recale=T=>{const TR2=[...TU.values()].filter(t=>t.rails);const{q,s}=T,n=s.length;T.ox??=new Float32Array(n);T.oz??=new Float32Array(n);T.ok??=new Uint8Array(n);T.q0??=Float64Array.from(q);T.ok.fill(0);const b=T.q0,tu=new Array(n);for(let i=0;i<n;i++){const x=b[2*i],z=b[2*i+1];for(const t of TR2)if(x>=t.x0&&x<=t.x1&&z>=t.z0&&z<=t.z1){tu[i]=t;break}}
+  for(let i0=0;i0<n;i0++){const dans=i=>i<n&&!!tu[i];if(!dans(i0))continue;let i1=i0;while(dans(i1+1))i1++;
    const et=[];for(let i=i0;i<=i1;i++){const x=b[2*i],z=b[2*i+1],a=Math.max(0,i-2),c=Math.min(n-1,i+2);let dx=b[2*c]-b[2*a],dz=b[2*c+1]-b[2*a+1];const h=Math.hypot(dx,dz)||1;dx/=h;dz/=h;const C=[];
-     for(const l of rails)for(let k=2;k<l.length;k+=2){const ax=l[k-2],az=l[k-1],ux=l[k]-ax,uz=l[k+1]-az,m=Math.hypot(ux,uz);if(m<1e-6||Math.abs(ux*dx+uz*dz)/m<.88)continue;const f=((x-ax)*ux+(z-az)*uz)/m/m;if(f<-.02||f>1.02)continue;const ox=ax+ux*f-x,oz=az+uz*f-z,d=ox*ox+oz*oz;if(d<.8)C.push([ox,oz,d])}
+     for(const l of tu[i].rails)for(let k=2;k<l.length;k+=2){const ax=l[k-2],az=l[k-1],ux=l[k]-ax,uz=l[k+1]-az,m=Math.hypot(ux,uz);if(m<1e-6||Math.abs(ux*dx+uz*dz)/m<.93)continue;const f=((x-ax)*ux+(z-az)*uz)/m/m;if(f<-.02||f>1.02)continue;const ox=ax+ux*f-x,oz=az+uz*f-z,d=ox*ox+oz*oz;if(d<.8)C.push([ox,oz,d])}
      C.sort((u,v)=>u[2]-v[2]);et.push(C.slice(0,9))}
    // chemin le moins coûteux
-   let av=i0&&T.ok[i0-1]?[[T.ox[i0-1],T.oz[i0-1],0,null]]:null,tr=0;const H=[];
+   let av=null,tr=0;const H=[];
    for(let i=0;i<et.length;i++){let C=et[i];if(!C.length){H.push(null);continue}const N=C.map(([x,z,d])=>{let m=1e9,o=null;if(av){const tt=Math.max(1,i-tr);for(const a of av){const g=a[2]+((a[0]-x)**2+(a[1]-z)**2)*60/tt;if(g<m){m=g;o=a}}}else m=0;return[x,z,m+d*.25,o,i]});H.push(N);av=N;tr=i}
    if(av&&av[0].length>4){let m=av.reduce((a,c)=>c[2]<a[2]?c:a);const P=[];while(m&&m.length>4){P.unshift(m);m=m[3]}
     for(let k=0;k<P.length;k++){const[x,z,,,i]=P[k],j=P[k+1];T.ox[i0+i]=x;T.oz[i0+i]=z;T.ok[i0+i]=1;if(j)for(let u=i+1;u<j[4];u++){const f=(u-i)/(j[4]-i);T.ox[i0+u]=mix(x,j[0],f);T.oz[i0+u]=mix(z,j[1],f);T.ok[i0+u]=1}}}
@@ -242,14 +242,14 @@ ${RZ?`
   // entre les zones connues, le décalage s'estompe ; puis léger lissage
   const X=Float32Array.from(T.ox),Z=Float32Array.from(T.oz);let d=-1;const FO=90;for(let i=0;i<n;i++){if(T.ok[i])d=i;else{X[i]=Z[i]=0;if(d>=0&&i-d<FO){const f=1-ss((i-d)/FO);X[i]=T.ox[d]*f;Z[i]=T.oz[d]*f}}}d=-1;
   for(let i=n-1;i>=0;i--){if(T.ok[i])d=i;else if(d>=0&&d-i<FO){const f=1-ss((d-i)/FO);X[i]+=T.ox[d]*f;Z[i]+=T.oz[d]*f}}
-  T.bx??=new Float32Array(n);T.bz??=new Float32Array(n);for(let i=0;i<n;i++){let a=0,c=0,k=0;for(let j=Math.max(0,i-4);j<=Math.min(n-1,i+4);j++){a+=X[j];c+=Z[j];k++}T.bx[i]=a/k;T.bz[i]=c/k}T.vers=1};
+  T.bx??=new Float32Array(n);T.bz??=new Float32Array(n);let U=X,V=Z;for(let p=0;p<3;p++){const A=new Float32Array(n),B=new Float32Array(n);for(let i=0;i<n;i++){let a=0,c=0,k=0;for(let j=Math.max(0,i-5);j<=Math.min(n-1,i+5);j++){a+=U[j];c+=V[j];k++}A[i]=a/k;B[i]=c/k}U=A;V=B}T.bx.set(U);T.bz.set(V);T.vers=1};
  const glisse=(T,dt)=>{if(!T.vers)return;const f=T.vers>=1.0?1-Math.exp(-dt*2.5):1;let m=0;T.cx??=new Float32Array(T.s.length);T.cz??=new Float32Array(T.s.length);for(let i=0;i<T.s.length;i++){const a=T.bx[i]-T.cx[i],b=T.bz[i]-T.cz[i];T.cx[i]+=a*f;T.cz[i]+=b*f;m=Math.max(m,Math.abs(a),Math.abs(b));T.q[2*i]=T.q0[2*i]+T.cx[i];T.q[2*i+1]=T.q0[2*i+1]+T.cz[i]}
   ORI=null;T.tic=(T.tic||0)+1;if(m<.0006)T.vers=0;if(!T.vers||T.tic%5==0){const L=[];for(let k=0;k+1<T.c.length;k++)L.push(T.q.slice(2*T.c[k],2*T.c[k+1]));T.geo.dispose();T.geo=geoR(L);VOIE.forEach((v,i)=>{if(i<2)v.geometry=T.geo})}};
  const monteTuile=async(t,buf,T)=>{const D=litTuile(buf),[ax,az]=coin(t.x,t.y),[bx,bz]=coin(t.x+1,t.y),[cx,cz]=coin(t.x,t.y+1),[dx,dz]=coin(t.x+1,t.y+1);
   const OX=ax,OZ=az,P=(u,v)=>{u/=4096;v/=4096;const a=1-u,b=1-v;return[(ax*a+bx*u)*b+(cx*a+dx*u)*v-OX,(az*a+bz*u)*b+(cz*a+dz*u)*v-OZ]},mo=r=>{const o=new Float32Array(r.length);for(let i=0;i<r.length;i+=2){const[q,w]=P(r[i],r[i+1]);o[i]=q;o[i+1]=w}return o};
   Object.assign(t,{x0:Math.min(ax,cx),x1:Math.max(bx,dx),z0:Math.min(az,bz),z1:Math.max(cz,dz),g:new THREE.Group,occ:new Uint8Array(128*128),OX,OZ});t.g.position.set(OX,0,OZ);
   const voies=[];for(const n of['ferre','ferre_sup','ferre_sou'])if(D[n])D.formes(D[n],(o,R)=>{if(!/URBAIN|FUNI|TELE/.test(o.symbo||''))for(const r of R)voies.push([o.symbo||'',mo(r)])});
-  const rails=voies.filter(v=>!/SERVICE/.test(v[0])).map(([,l])=>{const o=Array.from(l);for(let i=0;i<o.length;i+=2){o[i]+=OX;o[i+1]+=OZ}return o});if(rails.length)recale(T,t,rails);await souffle();
+  const rails=voies.filter(v=>!/SERVICE/.test(v[0])).map(([,l])=>{const o=Array.from(l);for(let i=0;i<o.length;i+=2){o[i]+=OX;o[i+1]+=OZ}return o});t.rails=rails;recale(T);await souffle();
   const pose1=(g,m,o)=>{const x=new THREE.Mesh(g,m);x.renderOrder=o;x.frustumCulled=false;t.g.add(x)};
   // aplats : bois, parcs, eau
   const plat=(noms,ok,mat,o,marque)=>{const V=[],I=[];for(const n of noms)if(D[n])D.formes(D[n],(p,R)=>{if(!ok(p))return;const G=[];for(const r of R){if(r.length<6)continue;const a=aire(r);if(a>0)G.push([r,[]]);else if(G.length)G[G.length-1][1].push(r)}
