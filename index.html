@@ -125,7 +125,7 @@ h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
 .w3n .w3m{left:-19px;top:-19px;width:38px;height:38px;border-radius:50%;background:var(--l);border:3px solid #fff}.w3m svg{display:block;width:100%;height:100%}
 #cpt{position:absolute;left:12px;bottom:100%;margin-bottom:12px;width:84px;height:84px;border-radius:50%;background:var(--card);display:grid;place-content:center;justify-items:center;line-height:1;box-shadow:0 3px 14px #14161c24}
 #cpt svg{position:absolute;inset:0;width:100%;height:100%}#cpt path{fill:none;stroke:color-mix(in srgb,var(--l) 20%,var(--card));stroke-width:7;stroke-linecap:round}#cpt #cptA{stroke:var(--l);transition:stroke-dasharray .9s linear}#cpt b{font-size:25px;font-weight:500;letter-spacing:-.02em}#cpt span{font-size:12px;color:var(--gris);margin-top:3px}
-#z3d{position:absolute;right:12px;bottom:100%;margin-bottom:12px;display:flex;gap:8px}#z3d button{height:44px;min-width:44px;border-radius:22px;background:var(--card);text-align:center;font-size:22px;line-height:1;box-shadow:0 3px 14px #14161c24}#z3d [data-z=r]{font-size:15px;padding:0 16px}
+#z3d{position:absolute;right:12px;bottom:100%;margin-bottom:12px;display:flex;gap:8px}#z3d button{height:44px;min-width:44px;border-radius:22px;background:var(--card);text-align:center;font-size:22px;line-height:1;box-shadow:0 3px 14px #14161c24}#z3d [data-z=s]{font-size:15px;font-weight:500;padding:0 16px}#z3d [data-z=s][aria-pressed=true]{background:var(--ink);color:var(--card)}#z3d [data-z=r]{display:grid;place-items:center}
 #passe{position:absolute;z-index:-1;left:0;right:0;bottom:100%;height:40px;overflow:hidden;pointer-events:none!important;}#passe img{position:absolute;left:0;bottom:0;height:34px;width:auto;max-width:none}#vt.seul #passe{display:none}
 #pt footer{background:var(--card);border-radius:32px;padding:24px 26px}
 .fi{background:var(--fb,var(--t));color:var(--fg,#fff);border-radius:32px;padding:28px 26px 26px;font-size:15px}
@@ -205,7 +205,7 @@ button{-webkit-tap-highlight-color:transparent}
 <main class="w ter" id="pt" hidden>
  <div class="tete"><button class="rond ret0" type="button" aria-label="Retour"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M13.500 4.500L7 11l6.500 6.500"/></svg></button><h1 id="ptN"></h1><span class="b3"><button id="b3d" type="button" aria-pressed="false" hidden>3D</button></span></div>
  <div class="carte" id="carte" hidden></div><div id="s3d" aria-label="Le train sur la carte en relief" role="img" hidden></div><i id="svh"></i>
- <div id="vt"><div id="passe" aria-hidden="true"></div><div id="cpt" role="img" hidden><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M21.700 78.300A40 40 0 1 1 78.300 78.300" pathLength="100"/><path id="cptA" d="M21.700 78.300A40 40 0 1 1 78.300 78.300" pathLength="100" stroke-dasharray="0 200"/></svg><b id="cptN">0</b><span>km/h</span></div><div id="z3d" hidden><button type="button" data-z="r" hidden>Recentrer</button><button type="button" data-z="+" aria-label="Se rapprocher">+</button><button type="button" data-z="-" aria-label="S’éloigner">−</button></div><div class="dr2"><section class="fi" id="fi"></section><section id="rame" aria-label="La rame" hidden></section><ul class="ar" id="ar" hidden></ul><footer><p>Position et vitesse approximatives, calculées d’après les horaires et la carte SNCF Réseau. Rame habituelle, elle peut changer : séries prévues (ART) vues sur <a href="https://meteotrain.fr">MeteoTrain</a>.</p><p class="src"></p></footer></div></div>
+ <div id="vt"><div id="passe" aria-hidden="true"></div><div id="cpt" role="img" hidden><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M21.700 78.300A40 40 0 1 1 78.300 78.300" pathLength="100"/><path id="cptA" d="M21.700 78.300A40 40 0 1 1 78.300 78.300" pathLength="100" stroke-dasharray="0 200"/></svg><b id="cptN">0</b><span>km/h</span></div><div id="z3d" hidden><button type="button" data-z="s" aria-pressed="false">Suivi</button><button type="button" data-z="r" aria-label="Recentrer" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button><button type="button" data-z="+" aria-label="Se rapprocher">+</button><button type="button" data-z="-" aria-label="S’éloigner">−</button></div><div class="dr2"><section class="fi" id="fi"></section><section id="rame" aria-label="La rame" hidden></section><ul class="ar" id="ar" hidden></ul><footer><p>Position et vitesse approximatives, calculées d’après les horaires et la carte SNCF Réseau. Rame habituelle, elle peut changer : séries prévues (ART) vues sur <a href="https://meteotrain.fr">MeteoTrain</a>.</p><p class="src"></p></footer></div></div>
 </main>
 <main class="w vD" id="gare" hidden>
  <div class="tete"><button class="rond ret0" id="retour" type="button" aria-label="Retour"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M13.500 4.500L7 11l6.500 6.500"/></svg></button><h1 id="nom"></h1><div id="clock"></div></div>
@@ -458,7 +458,7 @@ function roule(l,fin,R){cancelAnimationFrame(image);const d=[0];for(let i=1;i<l.
  pas(t0)}
 /* ---------- vue 3D (dossier 3d/), chargée seulement si on la demande ---------- */
 const N3={ouigo:'ouigo',duplex:'inoui',reseau:'reseau'};
-let veut3=false,scene3=null,charge3=null,rame3=null;try{veut3=localStorage.getItem('voies.3d')=='1'}catch{}
+let veut3=false,suit3=false,scene3=null,charge3=null,rame3=null;try{const v=localStorage.getItem('voies.3d');veut3=v=='1';suit3=localStorage.getItem('voies.3d.suivi')=='1'}catch{}
 const en3D=()=>veut3&&!!rame3;
 const ecart3=()=>{const d=now()-Math.floor(Date.now()/6e4);return()=>Date.now()/6e4+d};
 function vues(){const on=en3D()&&!!T;$('s3d').hidden=!on;if(!$('carte').hidden||on)$('carte').style.visibility=on?'hidden':'';$('z3d').hidden=!on||!scene3;$('cpt').hidden=$('z3d').hidden;compteur();$('b3d').hidden=!T||!rame3;$('b3d').textContent=on?'Carte':'3D';$('b3d').setAttribute('aria-label',on?'Voir tout le trajet sur la carte':'Voir en 3D');scene3?.marche(on&&!document.hidden)}
@@ -472,9 +472,9 @@ const script=u=>new Promise((ok,ko)=>{const s=document.createElement('script');s
 async function ouvre3(){if(scene3)return scene3;return charge3??=(async()=>{const b=$('s3d');b.innerHTML='<p>Chargement de la vue 3D</p>';
   if(!window.THREE)await script('3d/three.min.js');if(!window.Wagon3D)await script('3d/scene.js');
   const z=document.createElement('div');z.style.cssText='position:absolute;inset:0;visibility:hidden';b.append(z);
-  scene3=await window.Wagon3D(z,ecart3(),x=>{const r=$('z3d').firstChild;if(r.hidden==x)r.hidden=!x});scene3.boite=z;return scene3})().finally(()=>charge3=null)}
+  scene3=await window.Wagon3D(z,ecart3(),x=>{const r=$('z3d').querySelector('[data-z=r]');if(r.hidden==x)r.hidden=!x});scene3.boite=z;return scene3})().finally(()=>charge3=null)}
 async function montre3D(R,e,t,pts,et,zone){rame3=N3[R]||'sans';if((N3[R]||veut3)&&passeT)finPasse();vues();if(!en3D())return;const moi=T;
- try{const s=await ouvre3();if(T!=moi||!en3D())return;s.zone(zone);
+ try{const s=await ouvre3();if(T!=moi||!en3D())return;s.zone(zone);s.suivre(suit3);$('z3d').firstChild.setAttribute('aria-pressed',suit3);
   // tracé continu : en gare, on garde la voie et pas le point de la gare, et on retire les petits allers-retours
   let l=[],rangs=[0];et.forEach((x,i)=>{let q=x.l.length>2?x.l.slice(1,-1):x.l;if(l.length){let b=null;for(let a=Math.max(1,l.length-30);a<l.length;a++)for(let c=0;c<Math.min(30,q.length-1);c++)if(l[a][0]==q[c][0]&&l[a][1]==q[c][1]&&(!b||l.length-a+c>b[0]))b=[l.length-a+c,a,c];
     const g=b&&long(l.slice(b[1]))+long(q.slice(0,b[2]+1));if(b&&g<2){l=l.slice(0,b[1]);q=q.slice(b[2])}rangs[i]=l.length}l=l.concat(q)});rangs.push(l.length-1);
@@ -482,7 +482,7 @@ async function montre3D(R,e,t,pts,et,zone){rame3=N3[R]||'sans';if((N3[R]||veut3)
   if(T!=moi)return;s.boite.style.visibility='';$('s3d').querySelector('p')?.remove();vues()}
  catch(x){console.error(x);if(T!=moi)return;veut3=false;rame3=null;$('s3d').innerHTML='';scene3=null;dernier&&carte(...dernier);$('b3d').hidden=true}}
 $('b3d').onclick=()=>{veut3=!veut3;try{localStorage.setItem('voies.3d',veut3?'1':'0')}catch{}if(dernier)carte(...dernier);scrollTo({top:0})};
-$('z3d').onclick=e=>{const z=e.target.closest('button')?.dataset.z;if(z=='r')scene3?.recentre();else if(z)scene3?.zoom(z=='+'?.6:1.65)};
+$('z3d').onclick=e=>{const z=e.target.closest('button')?.dataset.z;if(z=='s'){suit3=!suit3;try{localStorage.setItem('voies.3d.suivi',suit3?'1':'0')}catch{}scene3?.suivre(suit3);$('z3d').firstChild.setAttribute('aria-pressed',suit3)}else if(z=='r')scene3?.recentre();else if(z)scene3?.zoom(z=='+'?.6:1.65)};
 document.addEventListener('visibilitychange',()=>vues());
 function cacheCarte(){rame3=null;vues();$('carte').hidden=true;$('vt').classList.add('seul');dernier=null}
 addEventListener('resize',()=>{if(T&&dernier)carte(...dernier)});
