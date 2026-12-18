@@ -473,7 +473,10 @@ const en3D=()=>veut3&&!!rame3;
 const ecart3=()=>{const d=now()-Math.floor(Date.now()/6e4);return()=>Date.now()/6e4+d};
 function vues(){const on=en3D()&&!!T;$('s3d').hidden=!on;if(!$('carte').hidden||on)$('carte').style.visibility=on?'hidden':'';$('z3d').hidden=!on||!scene3;$('cpt').hidden=$('z3d').hidden;compteur();$('b3d').hidden=!T||!rame3;$('b3d').textContent=on?'Carte':'3D';$('b3d').setAttribute('aria-label',on?'Voir tout le trajet sur la carte':'Voir en 3D');scene3?.marche(on&&!document.hidden)}
 // vitesse calculée : distance par les voies et horaires, avec un démarrage et un freinage, comme la position dans la vue 3D
-518878 if(b.textContent!=x){b.textContent=x;$('cptA').setAttribute('stroke-dasharray',`${Math.min(100,x/(o?.max||320)*100)} 200`);$('cpt').setAttribute('aria-label',`Vitesse calculée : ${x} km/h`)}$('cptA').style.opacity=x?1:0;const tu=scene3?.tunnel?.()?'tunnel':'km/h';if($('cptU').textContent!=tu)$('cptU').textContent=tu}
+let troncon=null;
+function compteur(){if($('cpt').hidden)return;const o=troncon,u=o?(Date.now()/6e4+now()-Math.floor(Date.now()/6e4)-o.d)/Math.max(1,o.a-o.d):-1,z=.09;
+ const v=u<=0||u>=1?0:Math.min(o.max,o.km/Math.max(1,o.a-o.d)*60/(1-z)*Math.min(1,u/z,(1-u)/z)),x=Math.round(v),b=$('cptN');
+ if(b.textContent!=x){b.textContent=x;$('cptA').setAttribute('stroke-dasharray',`${Math.min(100,x/(o?.max||320)*100)} 200`);$('cpt').setAttribute('aria-label',`Vitesse calculée : ${x} km/h`)}$('cptA').style.opacity=x?1:0;const tu=scene3?.tunnel?.()?'tunnel':'km/h';if($('cptU').textContent!=tu)$('cptU').textContent=tu}
 setInterval(compteur,1000);
 const script=u=>new Promise((ok,ko)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=ko;document.head.append(s)});
 async function ouvre3(){if(scene3)return scene3;return charge3??=(async()=>{const b=$('s3d');b.innerHTML='<p>Chargement de la vue 3D</p>';
