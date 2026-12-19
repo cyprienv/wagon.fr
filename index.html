@@ -193,12 +193,12 @@ button{-webkit-tap-highlight-color:transparent}
 /* ===== DA Wagon.fr : Outfit, couleurs par type de train ===== */
 :root{--bg:#fbf3e6;--card:#fff;--bleu:#057cc5;--vert:#557a00;--rt:#e57a00;--gareF:#b8e6fe;--gareT:#0385c9;--bvnF:#fff;--bvnT:#057cc5;--hD:#fff;--hA:#f7ffe5}
 :root.nuit{--bg:#1c1712;--card:#29231c;--bleu:#9cd8fc;--vert:#9ccb3b;--rt:#ffb612;--gareF:#29231c;--gareT:#fff;--bvnF:#182d3d;--bvnT:#9cd8fc;--hD:#fff;--hA:#fff}
-.inoui,.tgv{--t:#9b2743;--cl:#fceeec;--cb:#f7d9da;--cd:#661a2c;--tx:#541214;--pg:#9b2743;--pk:#edabad}
-.ouigo{--t:#028f9b;--cl:#ebfdff;--cb:#cdfafe;--cd:#012e32;--tx:#01464c;--pg:#e3006a;--pk:#ff99c9}
-.ic{--t:#830080;--cl:#ffebff;--cb:#ffd1fe;--cd:#330032;--tx:#660064;--pg:#830080;--pk:#ffccfe}
-.ter{--t:#0077be;--cl:#ebf7ff;--cb:#d1eeff;--cd:#004066;--tx:#004066;--pg:#0077be;--pk:#66c6ff}
-.tram{--cl:#f1f8e4;--cb:#dcefc0;--cd:#26400a;--tx:#2f4d0a;--pg:#456f00;--pk:#b5dc6a}
-.trans{--cl:#f1f1f2;--cb:#dfe0e2;--cd:#2d2f33;--tx:#2d2f33;--pg:#4d4f53;--pk:#b9b9b9}
+:root .inoui,:root .tgv{--t:#9b2743;--cl:#fceeec;--cb:#f7d9da;--cd:#661a2c;--tx:#541214;--pg:#9b2743;--pk:#edabad}
+:root .ouigo{--t:#028f9b;--cl:#ebfdff;--cb:#cdfafe;--cd:#012e32;--tx:#01464c;--pg:#e3006a;--pk:#ff99c9}
+:root .ic{--t:#830080;--cl:#ffebff;--cb:#ffd1fe;--cd:#330032;--tx:#660064;--pg:#830080;--pk:#ffccfe}
+:root .ter{--t:#0077be;--cl:#ebf7ff;--cb:#d1eeff;--cd:#004066;--tx:#004066;--pg:#0077be;--pk:#66c6ff}
+:root .tram{--cl:#f1f8e4;--cb:#dcefc0;--cd:#26400a;--tx:#2f4d0a;--pg:#456f00;--pk:#b5dc6a}
+:root .trans{--cl:#f1f1f2;--cb:#dfe0e2;--cd:#2d2f33;--tx:#2d2f33;--pg:#4d4f53;--pk:#b9b9b9}
 :root:not(.nuit) :is(.fi,#suivi){--fb:var(--cl);--fg:#000;--s:var(--tx);--vo:var(--cb);--pl:var(--pg);--pi:var(--t);--piste:var(--cb);--mi:var(--t)}
 .nuit :is(.fi,#suivi){--fb:var(--cd);--fg:#fff;--s:color-mix(in srgb,var(--cb) 78%,transparent);--vo:var(--cb);--pl:var(--pg);--pi:var(--cd);--piste:#fff;--mi:var(--pk)}
 .fi,#suivi{background:var(--fb);color:var(--fg)}
@@ -227,7 +227,7 @@ s{text-decoration-thickness:1.5px;opacity:.75}.rt{font-style:normal;color:var(--
 .nte .fav{color:#057cc5}
 .nl{display:grid;gap:22px;margin-top:24px}.nl .grp{display:grid;gap:14px}
 .nte .li{grid-template-columns:4.4em 1fr auto;font-size:16px;font-weight:400}.nte .li b{font-weight:400}.nte .li i{font-weight:400}
-.nte .D .li b{color:var(--hD)}.nte .A .li b{color:var(--hA)}.nte .D .li i{color:#057cc5}.nte .A .li i{color:#557a00}
+.nte .D .li b{color:var(--hD)}.nte .A .li b{color:var(--hA)}.nte .D .li i{color:#057cc5}.nte .A .li i{color:#557a00}.nuit .nte .D .li i{color:#9cd8fc}.nuit .nte .A .li i{color:#e6fea5}.nuit .nte .vide{color:#d8d2c8}
 .nte .li u{min-width:36px;height:36px;display:grid;place-items:center;border-radius:18px;padding:0 8px;font-size:16px;color:#fff;background:#057cc5}.nte .A .li u{background:#557a00}
 .nte .vide{color:var(--gareT)}
 .aut button{background:var(--card)}
@@ -315,6 +315,26 @@ function cote(uic,t,voie){const g=GARES[uic],c=g.c[voie];if(!c)return'';if(c=='2
   const bout=g.e.test(v)?1:g.o.test(v)?-1:0;if(!bout)return'';vers=t.s=='D'?bout>0:bout<0}
  return vers?c:c=='G'?'D':'G'}
 // le train vu de dessus, qui avance vers le haut, et le quai de son côté
+// côté du quai pour n'importe quelle gare : la voie et ses quais dans OpenStreetMap, gardés en mémoire
+let COTES={};try{COTES=JSON.parse(localStorage.getItem('voies.cotes'))||{}}catch{}const cotesEnCours=new Set;
+const refsQ=x=>String(x||'').toUpperCase().split(/[;,\/\s]+|-/).filter(Boolean);
+async function litQuai(v,la,lo){const dl=.0022,dL=.0032,j=await json(`https://api.openstreetmap.org/api/0.6/map.json?bbox=${(lo-dL).toFixed(5)},${(la-dl).toFixed(5)},${(lo+dL).toFixed(5)},${(la+dl).toFixed(5)}`);
+ const kx=Math.cos(la*Math.PI/180)*111320,ky=110540,N=new Map,W=[];for(const e of j.elements)if(e.type=='node')N.set(e.id,[(e.lon-lo)*kx,(e.lat-la)*ky]);else if(e.type=='way'&&e.tags)W.push(e);
+ const pts=w=>w.nodes.map(i=>N.get(i)).filter(Boolean),V=v.toUpperCase();
+ const voies=W.filter(w=>/^(rail|light_rail)$/.test(w.tags.railway)&&refsQ(w.tags['railway:track_ref']).includes(V)).map(pts).filter(p=>p.length>1);if(!voies.length)return null;
+ const proche=p=>{let b=[1e18];for(const l of voies)for(let i=1;i<l.length;i++){const[ax,ay]=l[i-1],ux=l[i][0]-ax,uy=l[i][1]-ay,m=ux*ux+uy*uy||1,f=Math.max(0,Math.min(1,((p[0]-ax)*ux+(p[1]-ay)*uy)/m)),dx=p[0]-ax-ux*f,dy=p[1]-ay-uy*f,d=dx*dx+dy*dy;if(d<b[0]){const h=Math.sqrt(m);b=[d,ux/h,uy/h,ux*dy-uy*dx]}}return b};
+ const cotes=(L,max)=>{const S=new Set;let u=null;for(const w of L){let b=null;for(const q of pts(w)){const c=proche(q);if(!b||c[0]<b[0])b=c}if(!b||b[0]>max*max)continue;S.add(b[3]>0?'G':'D');u??=[b[1],b[2]]}return{S,u}};
+ const quais=W.filter(w=>/^platform(_edge)?$/.test(w.tags.railway)||w.tags.public_transport=='platform');
+ let r=cotes(quais.filter(w=>refsQ(w.tags.ref||w.tags['railway:track_ref']||w.tags.local_ref).includes(V)),25);if(!r.S.size)r=cotes(quais,9);if(!r.S.size)return null;
+ return{u:r.u,s:r.S.size>1?'2':[...r.S][0]}}
+// côté pour un train qui va de la gare pu vers la gare nu (ou y arrive)
+function coteOSM(u,v,pu,nu){const k=u+'|'+String(v).toUpperCase(),r=COTES[k],P=noms?.[u];if(!P)return'';
+ if(!r||r.x&&Date.now()-r.x>864e5){if(!cotesEnCours.has(k)&&navigator.onLine&&!lente()){cotesEnCours.add(k);litQuai(String(v),P[1],P[2]).then(o=>{COTES[k]=o||{x:Date.now()};try{localStorage.setItem('voies.cotes',JSON.stringify(COTES))}catch{}if(o){dessine();if(typeof majSuivi=='function')majSuivi()}},()=>{}).finally(()=>cotesEnCours.delete(k))}return''}
+ if(!r.s)return'';if(r.s=='2')return'2';const A=noms[pu]||P,B=noms[nu]||P;if(A==B)return'';const kx=Math.cos(P[1]*Math.PI/180),vx=(B[2]-A[2])*kx,vy=B[1]-A[1];
+ return vx*r.u[0]+vy*r.u[1]>=0?r.s:r.s=='G'?'D':'G'}
+function coteDe(t,st,q){const x=st[q],v=x?.v;if(!v)return'';const g=GARES[x.u],der=st.length-1;let c='';
+ if(g&&!g.dyn)c=q>0?cote(x.u,{s:'A',d:nom(t.on),st:[[nomGare(st[q-1].u,t)]]},v):der?cote(x.u,{s:'D',d:nom(t.dn),st:[[nomGare(st[1].u,t)]]},v):'';
+ return c||coteOSM(x.u,v,st[q-1]?.u,st[q+1]?.u)}
 // pictos du côté du quai (DA) : train vu de dessus, flèche, quai ; carré aux couleurs du train
 const PQ={tr:'M22 15.98C22.47 18.08 22.25 21.14 22.1 22.62C22.05 23.11 21.63 23.48 21.13 23.48H9.87C9.37 23.48 8.95 23.11 8.9 22.62C8.75 21.14 8.53 18.08 9 15.98C10.02 11.44 12 6 15.5 6S20.98 11.44 22 15.98ZM10 25.5H21A1 1 0 0 1 22 26.5V33.5A1 1 0 0 1 21 34.5H10A1 1 0 0 1 9 33.5V26.5A1 1 0 0 1 10 25.5ZM10 36.5H21A1 1 0 0 1 22 37.5V44.5A1 1 0 0 1 21 45.5H10A1 1 0 0 1 9 44.5V37.5A1 1 0 0 1 10 36.5Z',ba:x=>`M${x+2} 10A2 2 0 0 1 ${x+4} 12V40A2 2 0 0 1 ${x} 40V12A2 2 0 0 1 ${x+2} 10Z`,fl:'M31 26.5L29.71 27.79C29.32 28.18 29.32 28.82 29.71 29.21L29.79 29.29C30.18 29.68 30.82 29.68 31.21 29.29L34.29 26.21C34.68 25.82 34.68 25.18 34.29 24.79L31.21 21.71C30.82 21.32 30.18 21.32 29.79 21.71L29.71 21.79C29.32 22.18 29.32 22.82 29.71 23.21L31 24.5H27C26.45 24.5 26 24.95 26 25.5S26.45 26.5 27 26.5Z',fd:'M15 0H37A15 15 0 0 1 52 15V37A15 15 0 0 1 37 52H15A15 15 0 0 1 0 37V15A15 15 0 0 1 15 0Z'};
 const picto=c=>`<svg class="pq" viewBox="0 0 52 52" aria-hidden="true"><path d="${PQ.fd}" fill="var(--t)"/><g fill="#fff"${c=='G'?' transform="matrix(-1 0 0 1 52 0)"':''}>${c=='2'?`<path d="${PQ.ba(9)}"/><path d="${PQ.ba(39)}"/><path transform="translate(10.5 0)" d="${PQ.tr}"/>`:`<path d="${PQ.ba(39)}"/><path d="${PQ.tr}"/><path d="${PQ.fl}"/>`}</g></svg>`;
@@ -336,7 +356,7 @@ function cartes(){$('favs').innerHTML=FAV.map((u,k)=>`<div class="nte" role="lin
 function gareDe(u){if(GARES[u])return true;if(!/^\d{8}$/.test(u)||!noms?.[u])return false;GARES[u]={n:nom(noms[u][0]),c:{},dyn:1};return true}
 const chargeNoms=()=>noms?Promise.resolve(noms):json(BASE+'noms.json').then(x=>noms=x);
 const connu={};let homeAt=0;const debut=Date.now();
-const ligne=t=>`<div class="li ${teinte(t.t)}"><b>${t.hr&&t.hr!=t.h?`<s>${t.h}</s><em class="rt">${t.hr}</em>`:t.h}</b><i>${esc(t.d)}</i>${t.v?`<u>${esc(t.v)}</u>`:'<span></span>'}</div>`;
+const ligne=t=>`<div class="li ${teinte(t.t)}"><b>${t.hr&&t.hr!=t.h?`<em class="rt">${t.hr}</em>`:t.h}</b><i>${esc(t.d)}</i>${t.v?`<u>${esc(t.v)}</u>`:'<span></span>'}</div>`;
 // relevés de la gare : ils complètent le direct, qui oublie parfois des trains
 const releves={};
 async function releve(g){const c=releves[g];if(c&&Date.now()-c.at<3e5)return c.d;let d=c?.d||null;try{d=await json(BASE+g+'/panneau.json?'+Math.floor(Date.now()/6e4))}catch{}releves[g]={at:Date.now(),d};return d}
@@ -363,7 +383,7 @@ const enMemoire=()=>{try{const t={};for(const n of[suis?.n,T])if(n&&tous.trains[
 async function chargeTous(){const dl=lente()?3e5:12e4;if(tous&&Date.now()-tousAt<dl)return;const t1=Date.now();
  charge1??=json(API+'sncf.json').then(j=>{if(tous?.jour==j.jour)for(const n of[suis?.n,T])if(n&&!j.trains[n]&&tous.trains[n])j.trains[n]=tous.trains[n];tous=j;recuA=tousAt=Date.now();echec=false;if(tousAt-t1>9000)lentA=tousAt+18e4;enMemoire()}).catch(x=>{echec=true;lentA=Date.now()+6e4;if(tous)throw x;
   let d=null;try{d=JSON.parse(localStorage.getItem('voies.dernier'))}catch{}if(!d||d.jour!=paris(new Date()).slice(0,10)||!d.trains[T||suis?.n])throw x;tous={jour:d.jour,trains:d.trains};recuA=d.at;tousAt=0}).finally(()=>charge1=null);await charge1}
-function signal(){const el=$('net'),x=!T||!tous?'':echec||!navigator.onLine?`Sans réseau : d’après les horaires de ${hh(paris(new Date(recuA||Date.now())).slice(11))}`:lente()?'Connexion faible : version légère':'';if(el.textContent!=x)el.textContent=x;el.hidden=!x}
+function signal(){const el=$('net'),x=!T||!tous?'':faible&&veut3?faible:echec||!navigator.onLine?`Sans réseau : d’après les horaires de ${hh(paris(new Date(recuA||Date.now())).slice(11))}`:lente()?'Connexion faible : version légère':'';if(el.textContent!=x)el.textContent=x;el.hidden=!x}
 setInterval(signal,2000);addEventListener('online',()=>{lentA=0;tousAt=0;if(suis||T)majSuivi()});
 async function cherche(){
  const q=plat($('train').value.trim()),el=$('trouve');if(q.length<2){el.hidden=true;return}
@@ -422,7 +442,7 @@ function dessine(){
  el.className='fi '+teinte(type(suis.n,t.p));const e=t.an?null:etat(t),titre=`${esc(nom(t.on))} – ${esc(nom(t.dn))}`,genre=type(suis.n,t.p),libel=`${esc(genre)} ${esc(suis.n)}`;
  if(!e){el.innerHTML=`<h2>${titre}</h2><p class="g">${libel}, supprimé</p>${fin}`;return}
  const{st,i,f,parti,reste}=e,x=st[i],ret=Math.round((t.r||0)/60);
- const g=x&&GARES[x.u],voie=x?.v,c=g&&voie&&i>0?cote(x.u,{s:'A',d:nom(t.on),st:[[nomGare(st[i-1].u,t)]]},voie):'';
+ const voie=x?.v,c=x&&voie&&i>0?coteDe(t,st,i):'';
  const H=m=>iso(m).slice(11);
  const num=suis.n;fiche(t,e,num,true).then(({h})=>{if(suis?.n!=num)return;el.innerHTML=h+`<div class="ac"><button type="button" data-a="voir">Voir sur la carte</button><button type="button" data-a="notif" aria-pressed="${!!suis.notif}">${suis.notif?'Alerte activée':'Me prévenir'}</button><button type="button" data-a="stop">Ne plus suivre</button></div>${suis.msg?`<p class="no">${esc(suis.msg)}</p>`:suis.notif?`<p class="no">Alerte ${AVANT} min avant chaque gare. Garde le site ouvert : téléphone verrouillé, elle peut ne pas arriver.</p>`:''}`});
  if(x&&parti&&reste<=AVANT&&suis.notif&&!suis.dit.includes(x.u)){suis.dit.push(x.u);garde();previens(t,e,reste,nomGare(x.u,t),voie,c,H(x.a))}}
@@ -453,7 +473,7 @@ const pos=u=>noms?.[u]?.length==3?noms[u].slice(1):POS[u];
 const nomCourt=x=>x.length<29?`<i>${esc(x)}</i>`:esc(x);
 async function fiche(t,e,num,accueil){const trajet=`${nomCourt(nom(t.on)+'\u00a0–')} ${nomCourt(nom(t.dn))}`;
  const{st,i,parti,quai,n,D,F,av,reste}=e,k=quai>=0?quai:i,x=st[k],H=m=>iso(m).slice(11),ret=Math.round((t.r||0)/60),der=st.length-1;
- const C=(q,v)=>!GARES[st[q].u]||!v?'':q>0?cote(st[q].u,{s:'A',d:nom(t.on),st:[[nomGare(st[q-1].u,t)]]},v):der?cote(st[q].u,{s:'D',d:nom(t.dn),st:[[nomGare(st[1].u,t)]]},v):'';
+ const C=(q,v)=>v?coteDe(t,st,q):'';
  let voie=x?.v,est=false;
  const arret=x&&k>0&&k<der?x.d-x.a:0,c=x&&!est?C(k,voie):'';
  const pres=c&&(!accueil||(quai>=0?0:reste)<=AVANT),R=accueil&&rameDe(t,num),h=`<div class="l1"><b>${trajet}${accueil?`<small>${esc(type(num,t.p))} ${esc(num)}</small>`:''}</b><span class="${ret>0?'ret':''}">${ret>0?`+${ret} min`:'À l’heure'}</span></div>
@@ -535,7 +555,8 @@ function roule(l,fin,R){cancelAnimationFrame(image);const d=[0];for(let i=1;i<l.
 const V3D='q1'; // à changer à chaque modification de 3d/scene.js : évite de mélanger deux versions en mémoire
 const N3={ouigo:'ouigo',duplex:'inoui',reseau:'reseau'};
 let veut3=false,suit3=false,scene3=null,charge3=null,rame3=null;try{const v=localStorage.getItem('voies.3d');veut3=v=='1';suit3=localStorage.getItem('voies.3d.suivi')=='1'}catch{}
-const en3D=()=>veut3&&!!rame3;
+let faible='';const en3D=()=>veut3&&!!rame3&&!faible;
+function affaibli(r){if(faible||!veut3)return;faible=r;if(dernier)carte(...dernier);signal()}
 const ecart3=()=>{const d=now()-Math.floor(Date.now()/6e4);return()=>Date.now()/6e4+d};
 function vues(){const on=en3D()&&!!T;$('s3d').hidden=!on;if(!$('carte').hidden||on)$('carte').style.visibility=on?'hidden':'';$('z3d').hidden=!on||!scene3;$('cpt').hidden=$('z3d').hidden;compteur();$('b3d').hidden=!T||!rame3;$('b3d').textContent=on?'Carte':'3D';$('b3d').setAttribute('aria-label',on?'Voir tout le trajet sur la carte':'Voir en 3D');scene3?.marche(on&&!document.hidden)}
 // vitesse calculée : distance par les voies et horaires, avec un démarrage et un freinage, comme la position dans la vue 3D
@@ -548,17 +569,17 @@ const script=u=>new Promise((ok,ko)=>{const s=document.createElement('script');s
 async function ouvre3(){if(scene3)return scene3;return charge3??=(async()=>{const b=$('s3d');b.innerHTML='<p>Chargement de la vue 3D</p>';
   if(!window.THREE)await script('3d/three.min.js');if(!window.Wagon3D)await script('3d/scene.js?v='+V3D);
   const z=document.createElement('div');z.style.cssText='position:absolute;inset:0;visibility:hidden';b.append(z);
-  scene3=await window.Wagon3D(z,ecart3(),x=>{const r=$('z3d').querySelector('[data-z=r]');if(r.hidden==x)r.hidden=!x},lente);scene3.boite=z;window.wagonScene=scene3;return scene3})().finally(()=>charge3=null)}
-async function montre3D(R,e,t,pts,et,zone){rame3=N3[R]||'sans';if((N3[R]||veut3)&&passeT)finPasse();vues();if(!en3D())return;const moi=T;
+  scene3=await window.Wagon3D(z,ecart3(),x=>{const r=$('z3d').querySelector('[data-z=r]');if(r.hidden==x)r.hidden=!x},lente);scene3.boite=z;window.wagonScene=scene3;z.addEventListener('wagon-faible',()=>affaibli('Téléphone ralenti : carte simple'));z.addEventListener('wagon-libre',()=>{suit3=false;try{localStorage.setItem('voies.3d.suivi','0')}catch{}$('z3d').firstChild.setAttribute('aria-pressed',false)});return scene3})().finally(()=>charge3=null)}
+async function montre3D(R,e,t,pts,et,zone){rame3=N3[R]||'sans';if(veut3&&!faible&&lente())faible=navigator.onLine?'Connexion faible : carte simple':'Sans réseau : carte simple';if((N3[R]||veut3)&&passeT)finPasse();vues();if(!en3D())return;const moi=T;
  try{const delai=q=>{let h;return Promise.race([q,new Promise((_,ko)=>h=setTimeout(()=>ko('lent'),15e3))]).finally(()=>clearTimeout(h))};const s=await delai(ouvre3());if(T!=moi||!en3D())return;s.zone(zone);s.suivre(suit3);$('z3d').firstChild.setAttribute('aria-pressed',suit3);
   // tracé continu : en gare, on garde la voie et pas le point de la gare, et on retire les petits allers-retours
   let l=[],rangs=[0];et.forEach((x,i)=>{let q=x.l.length>2?x.l.slice(1,-1):x.l;if(l.length){let b=null;for(let a=Math.max(1,l.length-30);a<l.length;a++)for(let c=0;c<Math.min(30,q.length-1);c++)if(l[a][0]==q[c][0]&&l[a][1]==q[c][1]&&(!b||l.length-a+c>b[0]))b=[l.length-a+c,a,c];
     const g=b&&long(l.slice(b[1]))+long(q.slice(0,b[2]+1));if(b&&g<2){l=l.slice(0,b[1]);q=q.slice(b[2])}rangs[i]=l.length}l=l.concat(q)});rangs.push(l.length-1);
-  await delai(s.train(N3[R]||'',T,pts.map(p=>({u:e.st[p.q].u,v:e.st[p.q].v,n:nomGare(e.st[p.q].u,t),a:e.st[p.q].a,d:e.st[p.q].d})),l.map(p=>[p[0]/68.8,-p[1]/100]),rangs,pts.map(p=>[p.c[0]/68.8,-p.c[1]/100]),t.p=='highSpeedRail'));
+  await delai(s.train(N3[R]||'',T,pts.map(p=>({u:e.st[p.q].u,v:e.st[p.q].v,c:coteDe(t,e.st,p.q),n:nomGare(e.st[p.q].u,t),a:e.st[p.q].a,d:e.st[p.q].d})),l.map(p=>[p[0]/68.8,-p[1]/100]),rangs,pts.map(p=>[p.c[0]/68.8,-p.c[1]/100]),t.p=='highSpeedRail'));
   if(T!=moi)return;s.boite.style.visibility='';$('s3d').querySelector('p')?.remove();vues()}
- catch(x){if(T!=moi)return;if(x=='lent'||x instanceof Event||typeof x=='number'||!navigator.onLine||/Abort|Timeout|Encoding/.test(x?.name)||/fetch|network|load/i.test(x?.message||'')){veut3=false;lentA=Date.now()+6e4;if(dernier)carte(...dernier);signal();return} // pas assez de réseau : carte simple
+ catch(x){if(T!=moi)return;if(x=='lent'||x instanceof Event||typeof x=='number'||!navigator.onLine||/Abort|Timeout|Encoding/.test(x?.name)||/fetch|network|load/i.test(x?.message||'')){lentA=Date.now()+6e4;affaibli('Connexion faible : carte simple');return} // pas assez de réseau : carte simple
   console.error(x);veut3=false;rame3=null;$('s3d').innerHTML='';scene3=null;dernier&&carte(...dernier);$('b3d').hidden=true}}
-$('b3d').onclick=()=>{veut3=!veut3;try{localStorage.setItem('voies.3d',veut3?'1':'0')}catch{}if(dernier)carte(...dernier);scrollTo({top:0})};
+$('b3d').onclick=()=>{if(faible&&veut3){faible='';lentA=0}else veut3=!veut3;try{localStorage.setItem('voies.3d',veut3?'1':'0')}catch{}if(dernier)carte(...dernier);scrollTo({top:0})};
 $('z3d').onclick=e=>{const z=e.target.closest('button')?.dataset.z;if(z=='s'){suit3=!suit3;try{localStorage.setItem('voies.3d.suivi',suit3?'1':'0')}catch{}scene3?.suivre(suit3);$('z3d').firstChild.setAttribute('aria-pressed',suit3)}else if(z=='r')scene3?.recentre();else if(z)scene3?.zoom(z=='+'?.6:1.65)};
 document.addEventListener('visibilitychange',()=>vues());
 function cacheCarte(){rame3=null;vues();$('carte').hidden=true;$('vt').classList.add('seul');dernier=null}
