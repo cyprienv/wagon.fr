@@ -230,7 +230,7 @@ s{text-decoration-thickness:1.5px;opacity:.75}.rt{font-style:normal;color:var(--
 .nte .D .li b{color:var(--hD)}.nte .A .li b{color:var(--hA)}.nte .D .li i{color:#057cc5}.nte .A .li i{color:#557a00}.nuit .nte .D .li i{color:#9cd8fc}.nuit .nte .A .li i{color:#e6fea5}.nuit .nte .vide{color:#d8d2c8}
 .nte .li u{min-width:36px;height:36px;display:grid;place-items:center;border-radius:18px;padding:0 8px;font-size:16px;color:#fff;background:#057cc5}.nte .A .li u{background:#557a00}
 .nte .vide{color:var(--gareT)}
-.aut button{background:var(--card)}
+.aut button{background:var(--card)}.sansfav{background:var(--card);border-radius:32px;padding:24px 26px;color:var(--gris)}
 .barre{position:fixed;z-index:5;left:0;right:0;bottom:0;background:#1c2d3e;border-radius:32px 32px 0 0;padding:16px 16px calc(24px + env(safe-area-inset-bottom))}
 .barre .rech{display:flex;gap:18px;margin:0;max-width:1088px;margin-inline:auto}
 .barre .rech input{flex:1;height:48px;border-radius:20px;background:#fefdf8;color:#2c2824;padding:0 18px;font-size:18px;font-weight:400}.barre .rech input::placeholder{color:#d2d2d2}
@@ -347,8 +347,8 @@ let FAV=[PRINCIPALE];try{const f=JSON.parse(localStorage.getItem('voies.favoris'
 const gardeFav=()=>{try{localStorage.setItem('voies.favoris',JSON.stringify(FAV))}catch{}};
 const ETOILE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.75 5.6 6.15.9-4.45 4.35 1.05 6.12L12 16.9l-5.5 2.87 1.05-6.12L3.1 9.3l6.15-.9z"/></svg>';
 const nomG=u=>GARES[u]?.n||nom(noms?.[u]?.[0])||'Gare';
-function cartes(){$('favs').innerHTML=FAV.map((u,k)=>`<div class="nte" role="link" tabindex="0" data-g="${u}" style="--k:${k}"><div class="nh"><h2>${u==PRINCIPALE?'Gare de ':''}${esc(nomG(u))}</h2><button class="fav" type="button" data-f="${u}" aria-pressed="true" aria-label="Retirer ${esc(nomG(u))} des favoris">${ETOILE}</button></div><div class="nl" id="l${u}"><p class="vide">Chargement</p></div></div>`).join('');
- $('aut').innerHTML=autres.filter(u=>!FAV.includes(u)).map((u,k)=>`<button type="button" style="--k:${k}" data-g="${u}"><h3>${esc(GARES[u].b||GARES[u].n)}</h3><div class="ls" id="l${u}"><p class="vide">Chargement</p></div></button>`).join('')}
+function cartes(){$('favs').innerHTML=FAV.map((u,k)=>`<div class="nte" role="link" tabindex="0" data-g="${u}" style="--k:${k}"><div class="nh"><h2>${u==PRINCIPALE?'Gare de ':''}${esc(nomG(u))}</h2><button class="fav" type="button" data-f="${u}" aria-pressed="true" aria-label="Retirer ${esc(nomG(u))} des favoris">${ETOILE}</button></div><div class="nl" id="l${u}"><p class="vide">Chargement</p></div></div>`).join('')||'<p class="vide sansfav">Cherche une gare en bas, puis touche l’étoile pour la retrouver ici.</p>';
+ $('aut').innerHTML=[].map((u,k)=>`<button type="button" style="--k:${k}" data-g="${u}"><h3>${esc(GARES[u].b||GARES[u].n)}</h3><div class="ls" id="l${u}"><p class="vide">Chargement</p></div></button>`).join('')}
 // une gare hors des huit : son nom vient de noms.json, ses horaires du direct seulement
 function gareDe(u){if(GARES[u])return true;if(!/^\d{8}$/.test(u)||!noms?.[u])return false;GARES[u]={n:nom(noms[u][0]),c:{},dyn:1};return true}
 const chargeNoms=()=>noms?Promise.resolve(noms):json(BASE+'noms.json').then(x=>noms=x);
@@ -362,13 +362,13 @@ async function accueil(){
  if(Date.now()-homeAt<11e4)return;homeAt=Date.now();
  const h=+paris(new Date()).slice(11,13);$('salut').textContent=h>=18||h<5?'Bonsoir':'Bonjour';
  if(FAV.some(u=>!GARES[u])){await chargeNoms().catch(()=>{});FAV.forEach(gareDe);cartes()}
- const u=[...new Set([...FAV,...autres])].filter(g=>GARES[g]),lots=[];for(let k=0;k<u.length;k+=4)lots.push(u.slice(k,k+4)); // l'API accepte 4 gares par appel
+ const u=FAV.filter(g=>GARES[g]),lots=[];for(let k=0;k<u.length;k+=4)lots.push(u.slice(k,k+4)); // l'API accepte 4 gares par appel
  await Promise.all(lots.map(async l=>{let j=null;const R=Object.fromEntries(await Promise.all([...l.map(async g=>[g,GARES[g].dyn?null:await releve(g)]),json(API+'gare/'+l.join(',')+'.json').then(x=>{j=x},()=>{homeAt=0}).then(()=>['',0])]));
   if(j)for(const g of l)connu[g]={...connu[g],direct:lireGare(j,g),liveAt:Date.parse(j.donnee_du)};
   for(const g of l){const el=$('l'+g);if(!el)continue;
    if(!j&&!R[g]){el.innerHTML='<p class="vide">Horaires indisponibles pour le moment</p>';continue}
    const p=complete(j?lireGare(j,g):[],R[g]).filter(t=>!t.sup&&reel(t)>=now()).sort((a,b)=>reel(a)-reel(b)),D=p.filter(t=>t.s=='D'),A=p.filter(t=>t.s=='A');
-   el.innerHTML=FAV.includes(g)?(D.length?`<div class="grp D">${D.slice(0,4).map(ligne).join('')}</div>`:'<p class="vide">Pas de départ dans les 3 heures</p>')+(A.length?`<div class="grp A">${A.slice(0,4).map(ligne).join('')}</div>`:''):D.slice(0,2).map(ligne).join('')||'<p class="vide">Pas de départ dans les 3 heures</p>'}
+   el.innerHTML=FAV.includes(g)?(D.length?`<div class="grp D">${D.slice(0,4).map(ligne).join('')}</div>`:'<p class="vide">Pas de départ dans les 3 heures</p>')+(A.length?`<div class="grp A">${A.slice(0,4).map(t=>ligne({...t,d:'de '+t.d})).join('')}</div>`:''):D.slice(0,2).map(ligne).join('')||'<p class="vide">Pas de départ dans les 3 heures</p>'}
   if(j)$('maj').textContent=`Prochains départs en direct, relevés à ${hh(paris(new Date(j.donnee_du)).slice(11))}.`}))}
 
 /* ---------- recherche d'un train en direct ---------- */
