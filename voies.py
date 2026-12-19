@@ -177,8 +177,8 @@ def lire_horaires(z, debut, nb=3):
         if r["stop_id"][-8:].isdigit() and len(noms.get(r["stop_id"][-8:], [])) < 3:  # nom et position de chaque gare, pour la carte du train
             noms[r["stop_id"][-8:]] = [nom(r["stop_name"])] + [round(float(r[k]), 4) for k in ("stop_lat", "stop_lon") if r.get(k)]
     suites = defaultdict(list)
-    for r in table("stop_times.txt"):
-        if r["trip_id"] in ici:
+    for r in table("stop_times.txt"):  # toutes les courses : leur trajet complet sert à la page d'un train pas encore en circulation
+        if r["trip_id"] in courses:
             suites[r["trip_id"]].append((int(r["stop_sequence"]), r["stop_id"], r["arrival_time"], r["departure_time"]))
 
     def quand(d, h):
@@ -208,7 +208,23 @@ def lire_horaires(z, debut, nb=3):
                     bout, via = (reste[-1], reste[:-1]) if s == "D" else (reste[0], reste[1:])
                     out.append({"g": g, "j": t.date().isoformat(), "n": num, "s": s, "h": t.strftime("%H:%M"), "d": nom(arrets.get(bout[1], "")),
                                 "t": marque(st[i][1]), "st": [[nom(arrets.get(x[1], "")), quand(d, x[2] or x[3]).strftime("%H:%M")] for x in via]})
-    return out, noms, marques
+    # trajet complet de chaque train d'aujourd'hui et de demain : [gare, arrivée, départ] en minutes depuis minuit
+    trajets = {}
+    mn = lambda h: int(h.split(":")[0]) * 60 + int(h.split(":")[1]) if h else None
+    for tid, st in suites.items():
+        service, tete = courses[tid]
+        num = numero(tete, tid)
+        if not num:
+            continue
+        arr = [[x[1][-8:], mn(x[2]), mn(x[3])] for x in st if x[1][-8:].isdigit() and not re.search(r"(OCE|\b)(auto)?car\b|\bbus\b", x[1], re.I)]
+        if len(arr) < 2:
+            continue
+        for d in actifs[service]:
+            if debut <= d < debut + timedelta(days=2):
+                jour = trajets.setdefault(d.isoformat(), {})
+                if len(arr) > len(jour.get(num, [])):
+                    jour[num] = arr
+    return out, noms, marques, trajets
 
 
 # ---------- estimation ----------
@@ -344,15 +360,23 @@ def main(dossier):
     # les horaires sont refaits deux fois par jour, le matin et l'après-midi
     demi = f"{auj.isoformat()} {'matin' if now.hour < 12 else 'après-midi'}"
     plan = lire(dossier / "horaires.json", {"fait": "", "trains": []})
-    if plan["fait"] != demi or not (dossier / "marques.json").exists():
+    if plan["fait"] != demi or not (dossier / "marques.json").exists() or not (dossier / "trajets").exists():
         try:
-            trains, noms, marques = lire_horaires(telecharge(HORAIRES), auj)
+            trains, noms, marques, trajets = lire_horaires(telecharge(HORAIRES), auj)
             if not trains:
                 raise ValueError("aucun train trouvé")
             plan = {"fait": demi, "trains": trains}
             ecrire(dossier / "horaires.json", plan)
             ecrire(dossier / "noms.json", noms)
             ecrire(dossier / "marques.json", marques)
+            # trajets rangés par les deux derniers chiffres du numéro : un petit fichier à lire par train
+            (dossier / "trajets").mkdir(exist_ok=True)
+            paquets = defaultdict(dict)
+            for jour, tr in trajets.items():
+                for n, arr in tr.items():
+                    paquets[int(n) % 100].setdefault(jour, {})[n] = arr
+            for k in range(100):
+                ecrire(dossier / "trajets" / f"{k:02d}.json", paquets.get(k, {}))
             print(len(trains), "passages aux horaires")
         except Exception as e:  # les horaires ne doivent jamais bloquer le relevé des voies
             print("Horaires non mis à jour :", repr(e))

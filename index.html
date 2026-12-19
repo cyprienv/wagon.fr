@@ -281,6 +281,7 @@ body:has(#suivi:not([hidden])) .bvn .tv{left:264px;top:58px;bottom:auto}body:has
  .pages button:not(.on){color:#fff}.pages [data-p="0"]:not(.on){color:#1a1713}
  body.avecBarre:has(.barre[data-m=pages]) .ret0{visibility:hidden}
 }
+.prevu{background:var(--cb);color:var(--tx);border-radius:16px;padding:10px 14px;font-size:14px;margin:-6px 0 18px}
 </style>
 </head>
 <body>
@@ -523,7 +524,7 @@ async function fiche(t,e,num,accueil){const trajet=`${nomCourt(nom(t.on)+'\u00a0
  const C=(q,v)=>v?coteDe(t,st,q):'';
  let voie=x?.v,est=false;
  const arret=x&&k>0&&k<der?x.d-x.a:0,c=x&&!est?C(k,voie):'';
- const pres=c&&(!accueil||(quai>=0?0:reste)<=AVANT),R=false,h=`<div class="l1"><b>${accueil?`<span class="nu">${esc(num)}</span>`:''}${trajet}</b><span class="${ret>0?'ret':''}">${ret>0?`+${ret} min`:'À l’heure'}</span></div>
+ const pres=c&&(!accueil||(quai>=0?0:reste)<=AVANT),R=false,h=`<div class="l1"><b>${accueil?`<span class="nu">${esc(num)}</span>`:''}${trajet}</b><span class="${ret>0?'ret':''}">${t.prevu?'Prévu':ret>0?`+${ret} min`:'À l’heure'}</span></div>
  <div class="hd"><h2>${esc(nomGare((x||st[der]).u,t))}</h2>${!x?'':`<div><b>${dans(quai>=0?Math.ceil(x.d-n):reste)}</b></div>`}</div>
  <div class="hs"><span>${!x?'Le train est arrivé':voie&&!pres?`Voie ${esc(voie)}`:''}</span><span>${!x?'':quai>=0||!parti?'avant le départ':'avant l’arrivée'}</span></div>
  ${pres?blocQuai(c,voie,teinte(type(num,t.p))):''}
@@ -534,12 +535,12 @@ async function fiche(t,e,num,accueil){const trajet=`${nomCourt(nom(t.on)+'\u00a0
 async function pageTrain(){
  if(!T)return;const fi=$('fi'),ar=$('ar');
  if(!tous){fi.innerHTML=`<h2>${Date.now()-debut<8e3?'Recherche du train':'Le direct ne répond pas'}</h2><p class="so">${Date.now()-debut<8e3?'Un instant':'La page réessaie toute seule.'}</p>`;ar.hidden=true;cacheCarte();return}
- const t=tous.trains[T];if(!t){rame();fi.innerHTML='<h2>Train introuvable</h2><p class="so">Un train apparaît environ une heure avant son départ et disparaît après son arrivée.</p>';ar.hidden=true;cacheCarte();return}
+ const t=tous.trains[T];if(!t&&!(pageTrain.essai??={})[T]){pageTrain.essai[T]=1;prevoit(T).then(ok=>{if(ok)pageTrain()},()=>{})}if(!t){rame();fi.innerHTML='<h2>Train introuvable</h2><p class="so">Un train apparaît environ une heure avant son départ et disparaît après son arrivée.</p>';ar.hidden=true;cacheCarte();return}
  const moi=suis?.n==T&&suis.j==tous.jour,genre=type(T,t.p);$('ptN').textContent=genre+' '+T;$('pt').className='w '+teinte(genre);rame(t);attend(t);
  const e=t.an?null:etat(t),trajet=`${nomCourt(nom(t.on)+'\u00a0–')} ${nomCourt(nom(t.dn))}`;
  if(!e){fi.innerHTML=`<div class="l1"><b>${trajet}</b><span class="ret">Supprimé</span></div>`;ar.hidden=true;cacheCarte();return}
  const{st,i,quai}=e,H=m=>iso(m).slice(11),der=st.length-1,voulu=T,{h,x,k}=await fiche(t,e,T);if(T!=voulu)return;
- fi.innerHTML=h+`${x?`<div class="ac"><button type="button" data-a="suivre" aria-pressed="${moi}">${moi?'Ne plus suivre':'Suivre'}</button><button type="button" data-a="notif" aria-label="Me prévenir ${AVANT} min avant chaque gare" aria-pressed="${moi&&!!suis.notif}">${moi&&suis.notif?'Alerte activée':'Me prévenir'}</button></div>`:''}${moi&&suis.msg?`<p class="no">${esc(suis.msg)}</p>`:moi&&suis.notif?`<p class="no">Alerte ${AVANT} min avant chaque gare. Garde le site ouvert : téléphone verrouillé, elle peut ne pas arriver.</p>`:''}`;
+ fi.innerHTML=(t.prevu?'<p class="prevu">Horaires prévus : le train n’est pas encore en circulation. Le direct commence environ 1 h avant son départ.</p>':'')+h+`${x?`<div class="ac"><button type="button" data-a="suivre" aria-pressed="${moi}">${moi?'Ne plus suivre':'Suivre'}</button><button type="button" data-a="notif" aria-label="Me prévenir ${AVANT} min avant chaque gare" aria-pressed="${moi&&!!suis.notif}">${moi&&suis.notif?'Alerte activée':'Me prévenir'}</button></div>`:''}${moi&&suis.msg?`<p class="no">${esc(suis.msg)}</p>`:moi&&suis.notif?`<p class="no">Alerte ${AVANT} min avant chaque gare. Garde le site ouvert : téléphone verrouillé, elle peut ne pas arriver.</p>`:''}`;
  const M=min(tous.jour+'T00:00');let q=-1;
  ar.hidden=false;const HP=(z,v)=>{const p=H(v),r=H(z);return p==r?r:`<s>${p}</s> <em class="rt">${r}</em>`};ar.innerHTML=t.ar.map(s=>{const b=s.x;if(!b)q++;const z=b?null:st[q],pa=!b&&(q<i&&q!=quai),A=z&&q>0?HP(z.a,M+Math.floor((s.a??s.d)/60)):'',d=z&&q<der?HP(z.d,M+Math.floor((s.d??s.a)/60)):'';
   return`<li class="${b?'ba':pa?'pa':q==k?'ici':''}"><div><b>${esc(nomGare(s.s,t))}</b>${b?'<br><span>Arrêt supprimé</span>':z&&A&&d&&z.d>z.a?`<br><span>${z.d-z.a} min d’arrêt</span>`:''}</div><div class="hr">${b?H(M+Math.floor((s.a??s.d)/60)):A&&d&&A!=d?`${A}<br>${d}`:A||d}</div>${z?.v?`<u>${esc(z.v)}</u>`:'<span></span>'}</li>`}).join('');
@@ -674,10 +675,28 @@ function liste(sens){
  let j=paris(new Date()).slice(0,10),o='',rang=0;
  for(const t of l){if(t.j!=j){j=t.j;o+=`<li class="j">${new Date(j+'T12:00Z').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'}).replace(/^./,c=>c.toUpperCase())}</li>`}
   const k=key(t),late=reel(t)-min(t.j+'T'+t.h),gros=late>=RETARD,p=gros?t.pr||t.p:t.p,is=open==k,voie=t.sup?null:t.v;
-  const jour=t.j==paris(new Date()).slice(0,10)&&!t.sup,quai=voie?`<b class="q o" aria-label="Voie ${esc(voie)}">${esc(voie)}</b>`:t.sup?'':'<b class="q n" aria-label="Voie pas encore connue">–</b>';
+  const jour=!t.sup,quai=voie?`<b class="q o" aria-label="Voie ${esc(voie)}">${esc(voie)}</b>`:t.sup?'':'<b class="q n" aria-label="Voie pas encore connue">–</b>';
   o+=`<li style="--k:${rang++}" class="${teinte(t.t)} ${t.sup?'sup':late>0?'late':''}"><div class="r">${jour?`<button class="go" type="button" data-n="${esc(t.n)}" aria-label="Suivre en direct le ${esc(t.t)} ${esc(t.n)} ${t.s=='D'?'vers':'depuis'} ${esc(t.d)}"></button>`:''}<span class="l1">${late>0&&!t.sup?`<s>${t.h}</s>`:''}<span class="h">${t.sup?t.h:t.hr||t.h}</span><span class="d">${esc(t.d)}</span></span><span class="l2"><em class="ty">${esc(t.t)} ${esc(t.n)}</em>${t.sup?'<b class="an">Supprimé</b>':t.v?coteTxt(cote(G,t,t.v),teinte(t.t)):''}${quai}</span></div></li>`}
  $('l'+sens).innerHTML=o||`<li class="v">${!liveAt&&!panne?'Chargement des trains':panne&&!data?'Aucun train reçu pour le moment.':'Aucun train à venir pour le moment.'}</li>`}
-document.querySelector('.cols').onclick=e=>{const go=e.target.closest('.go');if(go)va('train-'+go.dataset.n)};
+// un train pas encore dans le direct : on bâtit son trajet prévu avec les horaires de la gare (arrêts avant et après)
+// trajet complet prévu (horaires SNCF publiés par le relevé, rangés par les deux derniers chiffres du numéro)
+const paquets={};const trajetPrevu=n=>paquets[String(+n%100).padStart(2,'0')]??=json(BASE+'trajets/'+String(+n%100).padStart(2,'0')+'.json').catch(()=>null);
+async function prevoit(n,jv){if(tous?.trains?.[n]&&!tous.trains[n].prevu)return true;const base=tous?.jour||paris(new Date()).slice(0,10);
+ const P=await trajetPrevu(n);let ar=null,jour=null;if(P)for(const j of jv?[jv]:Object.keys(P).sort()){const a=P[j]?.[n];if(!a)continue;const f=a.at(-1);if(!jv&&min(j+'T00:00')+(f[1]??f[2])<now())continue;ar=a;jour=j;break}
+ if(ar){await chargeNoms().catch(()=>{});const dec=Math.round((Date.parse(jour)-Date.parse(base))/1000),ici=G?[...trains.values()].find(t=>t.n==n&&t.j==jour&&t.v):null;
+  const st=ar.map(([u,a,d])=>({s:u,...(a!=null?{a:a*60+dec}:{}),...(d!=null?{d:d*60+dec}:{}),...(ici&&u==G?{v:ici.v}:{})}));delete st[0].a;delete st.at(-1).d;const nm=u=>nom(noms?.[u]?.[0]||'');
+  tous??={jour:base,trains:{}};tous.trains[n]={prevu:1,o:st[0].s,de:st.at(-1).s,on:nm(st[0].s),dn:nm(st.at(-1).s),p:String(n).length>=6?'regionalRail':'highSpeedRail',r:0,ar:st};return true}
+ if(!G)return false;const L=[...trains.values()].filter(t=>t.n==n&&!t.sup);if(!L.length)return false;
+ await chargeNoms().catch(()=>{});const idx=new Map(Object.entries(noms||{}).map(([u,v])=>[plat(v[0]),u])),uic=nm=>idx.get(plat(nm));
+ const D=L.find(t=>t.s=='D'),A=L.find(t=>t.s=='A'&&(!D||t.j==D.j)),x=D||A,dec=Math.round((Date.parse(x.j)-Date.parse(base))/1000);
+ const sec=h=>{const[a,b]=h.split(':').map(Number);return a*3600+b*60+dec},st=[];
+ for(const[nm,h]of A?.st||[]){const u=uic(nm);if(u&&u!=G)st.push({s:u,a:sec(h),d:sec(h)})}
+ st.push({s:G,...(A?{a:sec(A.h)}:{}),...(D?{d:sec(D.h)}:{}),...(x.v?{v:x.v}:{})});
+ for(const[nm,h]of D?.st||[]){const u=uic(nm);if(u&&u!=G)st.push({s:u,a:sec(h),d:sec(h)})}
+ for(let i=1;i<st.length;i++)if((st[i].a??st[i].d)<(st[i-1].d??st[i-1].a))for(let k=i;k<st.length;k++){if(st[k].a!=null)st[k].a+=86400;if(st[k].d!=null)st[k].d+=86400} // passage de minuit
+ delete st[0].a;if(st.length>1)delete st.at(-1).d;
+ tous??={jour:base,trains:{}};tous.trains[n]={prevu:1,o:st[0].s,de:st.at(-1).s,on:A?A.d:GARES[G].n,dn:D?D.d:GARES[G].n,p:/Intercit/.test(x.t)?'longDistance':/TER/.test(x.t)?'regionalRail':'highSpeedRail',r:0,ar:st};return true}
+document.querySelector('.cols').onclick=async e=>{const go=e.target.closest('.go');if(!go)return;const n=go.dataset.n,j=[...trains.values()].find(t=>t.n==n)?.j;await prevoit(n,j).catch(()=>{});va('train-'+n)};
 const calme=matchMedia('(prefers-reduced-motion:reduce)');
 function anime(el){el.classList.remove('entre');void el.offsetWidth;el.classList.add('entre');clearTimeout(anime[el.id]);anime[el.id]=setTimeout(()=>el.classList.remove('entre'),1300)}
 function dir(s){open=null;$('gare').className='w v'+s;anime($('gare'));$('bD').setAttribute('aria-pressed',s=='D');$('bA').setAttribute('aria-pressed',s=='A');rendu();if(typeof majBarre=='function')majBarre()}
