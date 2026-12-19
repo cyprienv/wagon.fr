@@ -552,10 +552,11 @@ function roule(l,fin,R){cancelAnimationFrame(image);const d=[0];for(let i=1;i<l.
 const V3D='q1'; // à changer à chaque modification de 3d/scene.js : évite de mélanger deux versions en mémoire
 const N3={ouigo:'ouigo',duplex:'inoui',reseau:'reseau'};
 let veut3=false,suit3=false,scene3=null,charge3=null,rame3=null;try{const v=localStorage.getItem('voies.3d');veut3=v=='1';suit3=localStorage.getItem('voies.3d.suivi')=='1'}catch{}
-let faible='';const en3D=()=>veut3&&!!rame3&&!faible;
+let faible='';const AVEC3D=false; // vue 3D retirée pour le moment : carte 2D seulement
+const en3D=()=>AVEC3D&&veut3&&!!rame3&&!faible;
 function affaibli(r){if(faible||!veut3)return;faible=r;if(dernier)carte(...dernier);signal()}
 const ecart3=()=>{const d=now()-Math.floor(Date.now()/6e4);return()=>Date.now()/6e4+d};
-function vues(){const on=en3D()&&!!T;$('s3d').hidden=!on;if(!$('carte').hidden||on)$('carte').style.visibility=on?'hidden':'';$('z3d').hidden=!on||!scene3;$('cpt').hidden=$('z3d').hidden;compteur();$('b3d').hidden=!T||!rame3;$('b3d').textContent=on?'Carte':'3D';$('b3d').setAttribute('aria-label',on?'Voir tout le trajet sur la carte':'Voir en 3D');scene3?.marche(on&&!document.hidden)}
+function vues(){const on=en3D()&&!!T;$('s3d').hidden=!on;if(!$('carte').hidden||on)$('carte').style.visibility=on?'hidden':'';$('z3d').hidden=!on||!scene3;$('cpt').hidden=$('z3d').hidden;compteur();$('b3d').hidden=!AVEC3D||!T||!rame3;$('b3d').textContent=on?'Carte':'3D';$('b3d').setAttribute('aria-label',on?'Voir tout le trajet sur la carte':'Voir en 3D');scene3?.marche(on&&!document.hidden)}
 // vitesse calculée : distance par les voies et horaires, avec un démarrage et un freinage, comme la position dans la vue 3D
 let troncon=null;
 function compteur(){if($('cpt').hidden)return;const o=troncon,u=o?(Date.now()/6e4+now()-Math.floor(Date.now()/6e4)-o.d)/Math.max(1,o.a-o.d):-1,z=.09;
@@ -567,7 +568,7 @@ async function ouvre3(){if(scene3)return scene3;return charge3??=(async()=>{cons
   if(!window.THREE)await script('3d/three.min.js');if(!window.Wagon3D)await script('3d/scene.js?v='+V3D);
   const z=document.createElement('div');z.style.cssText='position:absolute;inset:0;visibility:hidden';b.append(z);
   scene3=await window.Wagon3D(z,ecart3(),x=>{const r=$('z3d').querySelector('[data-z=r]');if(r.hidden==x)r.hidden=!x},lente);scene3.boite=z;window.wagonScene=scene3;z.addEventListener('wagon-faible',()=>affaibli('Téléphone ralenti : carte simple'));z.addEventListener('wagon-libre',()=>{suit3=false;try{localStorage.setItem('voies.3d.suivi','0')}catch{}$('z3d').firstChild.setAttribute('aria-pressed',false)});return scene3})().finally(()=>charge3=null)}
-async function montre3D(R,e,t,pts,et,zone){rame3=N3[R]||'sans';if(veut3&&!faible&&lente())faible=navigator.onLine?'Connexion faible : carte simple':'Sans réseau : carte simple';if((N3[R]||veut3)&&passeT)finPasse();vues();if(!en3D())return;const moi=T;
+async function montre3D(R,e,t,pts,et,zone){rame3=N3[R]||'sans';if(!AVEC3D){vues();return}if(veut3&&!faible&&lente())faible=navigator.onLine?'Connexion faible : carte simple':'Sans réseau : carte simple';if((N3[R]||veut3)&&passeT)finPasse();vues();if(!en3D())return;const moi=T;
  try{const delai=q=>{let h;return Promise.race([q,new Promise((_,ko)=>h=setTimeout(()=>ko('lent'),15e3))]).finally(()=>clearTimeout(h))};const s=await delai(ouvre3());if(T!=moi||!en3D())return;s.zone(zone);s.suivre(suit3);$('z3d').firstChild.setAttribute('aria-pressed',suit3);
   // tracé continu : en gare, on garde la voie et pas le point de la gare, et on retire les petits allers-retours
   let l=[],rangs=[0];et.forEach((x,i)=>{let q=x.l.length>2?x.l.slice(1,-1):x.l;if(l.length){let b=null;for(let a=Math.max(1,l.length-30);a<l.length;a++)for(let c=0;c<Math.min(30,q.length-1);c++)if(l[a][0]==q[c][0]&&l[a][1]==q[c][1]&&(!b||l.length-a+c>b[0]))b=[l.length-a+c,a,c];
