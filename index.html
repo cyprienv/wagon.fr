@@ -256,6 +256,23 @@ body:has(#suivi:not([hidden])) .bvn .tv{left:264px;top:58px;bottom:auto}body:has
  #favs .nl,#favsA .nl{margin-top:18px}
  #home footer{grid-column:1/-1}.aut:empty{display:none}
 }
+
+/* pages de l'accueil (téléphone) et sélecteur dans la barre du bas */
+#favsD,#pasS{display:none}
+.barre .pages{display:none}
+@media(max-width:1099px){
+ #home[data-p="1"]>*:not(#favsD):not(.barre),#home[data-p="2"]>*:not(#favsA):not(.barre),#home[data-p="3"]>*:not(:first-child):not(#pasS):not(.barre){display:none}
+ #home[data-p="1"] #favsD,#home[data-p="2"] #favsA{display:grid;gap:18px}#home[data-p="3"] .bvn{display:none}#home[data-p="3"] #suivi{margin:0}
+ body:has(#suivi[hidden]) #home[data-p="3"] #pasS{display:block}
+ #home:not([data-p="0"]) .nte .sens{display:block;margin-top:6px;font-size:16px;font-weight:500;color:var(--gareT);opacity:.8}#home:not([data-p="0"]) .nl{margin-top:18px}
+ #home.vG>*:not(.barre){animation:pgG .38s cubic-bezier(.2,.8,.3,1)}#home.vD>*:not(.barre){animation:pgD .38s cubic-bezier(.2,.8,.3,1)}
+ .barre{display:grid}.barre>.rech,.barre>.pages{grid-area:2/1;transition:opacity .25s,transform .35s cubic-bezier(.2,.8,.3,1)}.barre>#trouve{grid-area:1/1}
+ .barre .pages{display:flex;gap:16px;max-width:1088px;width:100%;margin-inline:auto;opacity:0;transform:scale(.96);pointer-events:none}
+ .barre[data-m=pages] .pages{opacity:1;transform:none;pointer-events:auto}.barre[data-m=pages] .rech{opacity:0;transform:scale(.96);pointer-events:none}
+ .pages button{flex:0 0 48px;height:48px;border-radius:24px;overflow:hidden;white-space:nowrap;text-align:center;font-size:18px;font-weight:500;color:transparent;transition:flex-grow .38s cubic-bezier(.2,.8,.3,1),flex-basis .38s cubic-bezier(.2,.8,.3,1),color .2s}
+ .pages button.on{flex:1 1 0;color:#fff}.pages [data-p="0"]{background:#fefdf8}.pages [data-p="0"].on{color:#1a1713}.pages [data-p="1"]{background:#3479c4}.pages [data-p="2"]{background:#9ccb3b}.pages [data-p="3"]{background:#8f2f45}
+}
+@keyframes pgG{from{transform:translateX(48px);opacity:0}}@keyframes pgD{from{transform:translateX(-48px);opacity:0}}
 </style>
 </head>
 <body>
@@ -264,10 +281,10 @@ body:has(#suivi:not([hidden])) .bvn .tv{left:264px;top:58px;bottom:auto}body:has
   <section class="bvn"><p><span id="salut">Bonjour</span>, bienvenue sur</p><h1>Wagon.fr</h1><span class="tv"><img src="rames/accueil.png" width="1900" height="150" alt=""></span></section>
   <section id="suivi" class="ter" aria-label="Trajet en cours" hidden></section>
 </div>
- <div id="favs"></div><div id="favsA"></div>
+ <div id="favs"></div><div id="favsD"></div><div id="favsA"></div><p id="pasS" class="vide sansfav">Aucun train suivi. Cherche un train en bas, puis touche « Suivre ».</p>
  <div class="aut" id="aut"></div>
  <footer><p id="maj"></p><p class="src"></p></footer>
- <div class="barre"><ul id="trouve" aria-live="polite" hidden></ul><div class="rech"><input id="train" type="search" inputmode="search" autocomplete="off" placeholder="Un train ? Une gare ?" aria-label="Numéro de train, ville ou gare"><button type="button" id="cherche">Votre train</button></div></div>
+ <div class="barre"><ul id="trouve" aria-live="polite" hidden></ul><div class="rech"><input id="train" type="search" inputmode="search" autocomplete="off" placeholder="Un train ? Une gare ?" aria-label="Numéro de train, ville ou gare"><button type="button" id="cherche">Votre train</button></div><nav class="pages" aria-label="Pages de l’accueil"><button type="button" data-p="0" class="on">Accueil</button><button type="button" data-p="1">Départs</button><button type="button" data-p="2">Arrivées</button><button type="button" data-p="3">Suivi du train</button></nav></div>
 </main>
 <main class="w ter" id="pt" hidden>
  <div class="tete"><button class="rond ret0" type="button" aria-label="Retour"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M13.500 4.500L7 11l6.500 6.500"/></svg></button><h1 id="ptN"></h1><span class="b3"><button id="b3d" type="button" aria-pressed="false" hidden>3D</button></span></div>
@@ -369,6 +386,7 @@ const gardeFav=()=>{try{localStorage.setItem('voies.favoris',JSON.stringify(FAV)
 const ETOILE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.75 5.6 6.15.9-4.45 4.35 1.05 6.12L12 16.9l-5.5 2.87 1.05-6.12L3.1 9.3l6.15-.9z"/></svg>';
 const nomG=u=>GARES[u]?.n||nom(noms?.[u]?.[0])||'Gare';
 function cartes(){$('favs').innerHTML=FAV.map((u,k)=>`<div class="nte" role="link" tabindex="0" data-g="${u}" style="--k:${k}"><div class="nh"><h2>${u==PRINCIPALE?'Gare de ':''}${esc(nomG(u))}</h2><button class="fav" type="button" data-f="${u}" aria-pressed="true" aria-label="Retirer ${esc(nomG(u))} des favoris">${ETOILE}</button></div><p class="sens">Départs</p><div class="nl" id="l${u}"><p class="vide">Chargement</p></div></div>`).join('')||'<p class="vide sansfav">Cherche une gare en bas, puis touche l’étoile pour la retrouver ici.</p>';
+ $('favsD').innerHTML=FAV.map(u=>`<div class="nte" role="link" tabindex="0" data-g="${u}"><div class="nh"><h2>${u==PRINCIPALE?'Gare de ':''}${esc(nomG(u))}</h2></div><p class="sens">Départs</p><div class="nl" id="d${u}"><p class="vide">Chargement</p></div></div>`).join('');
  $('favsA').innerHTML=FAV.map(u=>`<div class="nte" role="link" tabindex="0" data-g="${u}"><div class="nh"><h2>${u==PRINCIPALE?'Gare de ':''}${esc(nomG(u))}</h2></div><p class="sens">Arrivées</p><div class="nl" id="a${u}"><p class="vide">Chargement</p></div></div>`).join('');
  $('aut').innerHTML=[].map((u,k)=>`<button type="button" style="--k:${k}" data-g="${u}"><h3>${esc(GARES[u].b||GARES[u].n)}</h3><div class="ls" id="l${u}"><p class="vide">Chargement</p></div></button>`).join('')}
 // une gare hors des huit : son nom vient de noms.json, ses horaires du direct seulement
@@ -390,6 +408,7 @@ async function accueil(){
   for(const g of l){const el=$('l'+g);if(!el)continue;
    if(!j&&!R[g]){el.innerHTML='<p class="vide">Horaires indisponibles pour le moment</p>';continue}
    const p=complete(j?lireGare(j,g):[],R[g]).filter(t=>!t.sup&&reel(t)>=now()).sort((a,b)=>reel(a)-reel(b)),D=p.filter(t=>t.s=='D'),A=p.filter(t=>t.s=='A');
+   const ed=$('d'+g);if(ed)ed.innerHTML=D.length?`<div class="grp D">${D.slice(0,10).map(ligne).join('')}</div>`:'<p class="vide">Pas de départ dans les 3 heures</p>';
    const ea=$('a'+g);if(ea)ea.innerHTML=A.length?`<div class="grp A">${A.slice(0,8).map(t=>ligne({...t,d:(/^Le /.test(t.d)?'du '+t.d.slice(3):/^Les /.test(t.d)?'des '+t.d.slice(4):/^[AEIOUYÉÈH]/i.test(t.d)?'d’'+t.d:'de '+t.d)})).join('')}</div>`:'<p class="vide">Pas d’arrivée dans les 3 heures</p>';
    el.innerHTML=FAV.includes(g)?(D.length?`<div class="grp D">${D.slice(0,4).map(ligne).join('')}</div>`:'<p class="vide">Pas de départ dans les 3 heures</p>')+(A.length?`<div class="grp A">${A.slice(0,4).map(t=>ligne({...t,d:(/^Le /.test(t.d)?'du '+t.d.slice(3):/^Les /.test(t.d)?'des '+t.d.slice(4):/^[AEIOUYÉÈH]/i.test(t.d)?'d’'+t.d:'de '+t.d)})).join('')}</div>`:''):D.slice(0,2).map(ligne).join('')||'<p class="vide">Pas de départ dans les 3 heures</p>'}
   if(j)$('maj').textContent=`Prochains départs en direct, relevés à ${hh(paris(new Date(j.donnee_du)).slice(11))}.`}))}
@@ -423,7 +442,7 @@ async function cherche(){
   return`<li><button type="button" data-n="${esc(n)}"><b>${esc(nom(t.on))} à ${esc(nom(t.dn))}</b><span class="e ${x||r>0?'ko':'ok'}">${x?'Supprimé':r>0?`+${r} min`:'À l’heure'}</span><span class="${teinte(type(n,t.p))}"><em></em>${esc(type(n,t.p))} ${esc(n)}</span><span class="e">${H(dep)} – ${H(arr)}</span></button></li>`}).join('')+(R.length?'':`<li><span>Aucun train trouvé. Un train apparaît environ une heure avant son départ.</span></li>`)}
 $('train').oninput=()=>{clearTimeout(tq);tq=setTimeout(cherche,250)};
 $('trouve').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('train').value='';$('trouve').hidden=true;$('train').blur();va(b.dataset.g||'train-'+b.dataset.n)};
-$('cherche').onclick=()=>{const b=$('trouve').querySelector('button');if(b&&!$('trouve').hidden&&$('train').value.trim())b.click();else if(suis)va('train-'+suis.n);else $('train').focus()};
+$('cherche').onclick=()=>{const b=$('trouve').querySelector('button');if(b&&!$('trouve').hidden&&$('train').value.trim())b.click();else if(innerWidth<1100)vaPage(3);else if(suis)va('train-'+suis.n);else $('train').focus()};
 $('train').onfocus=()=>chargeTous().catch(()=>{});
 
 /* ---------- trajet en cours ---------- */
@@ -681,9 +700,18 @@ function aller(){const h=location.hash.slice(1);if(/^\d{8}$/.test(h)&&!GARES[h]&
  if(tr){if(T!=tr){T=tr;scrollTo(0,0)}document.title='Train '+tr;$('ptN').textContent='Train '+tr;pageTrain()}else{T=null;finPasse();vues()}
  tour()}
 const va=g=>{location.hash=g};
-const ouvreCarte=e=>{const c=e.target.closest('.nte');if(c&&(e.type=='click'||e.key=='Enter'))va(c.dataset.g)};$('favs').onclick=$('favs').onkeydown=$('favsA').onclick=$('favsA').onkeydown=ouvreCarte;
+const ouvreCarte=e=>{const c=e.target.closest('.nte');if(c&&(e.type=='click'||e.key=='Enter'))va(c.dataset.g)};$('favs').onclick=$('favs').onkeydown=$('favsA').onclick=$('favsA').onkeydown=$('favsD').onclick=$('favsD').onkeydown=ouvreCarte;
 function majFav(){const b=$('favG'),on=FAV.includes(G);b.innerHTML=ETOILE;b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'Retirer des favoris':'Ajouter aux favoris')}
 document.addEventListener('click',e=>{const f=e.target.closest('.fav');if(!f)return;e.stopPropagation();e.preventDefault();const u=f.dataset.f||G;if(!u)return;const k=FAV.indexOf(u);k<0?FAV.push(u):FAV.splice(k,1);gardeFav();cartes();homeAt=0;if(G)majFav();else accueil()},true);
+// accueil au téléphone : quatre pages qu'on fait glisser (accueil, départs, arrivées, suivi du train)
+let page=0;
+function vaPage(p,anim=true){p=Math.max(0,Math.min(3,p));const h=$('home'),B=document.querySelector('.barre');if(p==page&&h.dataset.p==p)return;const sens=p>page?'G':'D';page=p;h.dataset.p=p;
+ for(const b of B.querySelectorAll('.pages button'))b.classList.toggle('on',+b.dataset.p==p);clearTimeout(vaPage.t);
+ if(p){B.dataset.m='pages';$('trouve').hidden=true}else vaPage.t=setTimeout(()=>{if(!page)B.dataset.m=''},420);
+ if(anim&&!matchMedia('(prefers-reduced-motion:reduce)').matches){h.classList.remove('vG','vD');void h.offsetWidth;h.classList.add('v'+sens)}scrollTo(0,0)}
+$('home').dataset.p=0;document.querySelector('.pages').onclick=e=>{const b=e.target.closest('button');if(b)vaPage(+b.dataset.p)};
+{let x0=null,y0=0;const h=$('home');h.addEventListener('touchstart',e=>{if(e.touches.length!=1||innerWidth>=1100||e.target.closest('.barre,input')){x0=null;return}x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
+ h.addEventListener('touchend',e=>{if(x0==null)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;if(Math.abs(dx)<60||Math.abs(dx)<2*Math.abs(dy))return;vaPage(page+(dx<0?1:-1))},{passive:true})}
 cartes();$('aut').onclick=e=>{const b=e.target.closest('button');if(b)va(b.dataset.g)};
 document.querySelectorAll('.ret0').forEach(b=>b.onclick=()=>{const v=T&&GARES[depuis.slice(1)]?depuis:'';history.pushState(null,'',location.pathname+location.search+v);route()});
 // Entrée : un numéro ouvre directement le train
