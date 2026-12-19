@@ -219,7 +219,7 @@ s{text-decoration-thickness:1.5px;opacity:.75}.rt{font-style:normal;color:var(--
 .bvn p{font-size:20px;line-height:1.2;font-weight:400;color:var(--ink)}.nuit .bvn p{color:#fff}
 .bvn h1{font-size:50px;line-height:1.05;font-weight:600;letter-spacing:-.03em;color:var(--bvnT);margin-top:4px}
 .bvn .tv{position:absolute;left:44px;right:0;bottom:21px;margin:0;border:0}.bvn .tv img{height:54px}
-#suivi{margin:18px 0 0}#favs{display:grid;gap:18px;margin-top:18px}
+#suivi{margin:18px 0 0}#favs{display:grid;gap:18px;margin-top:0}
 .nte{background:var(--gareF);color:var(--ink);cursor:pointer;padding:26px 26px 28px}
 .nh{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .nte h2{font-size:clamp(28px,8vw,34px);font-weight:600;color:var(--gareT);letter-spacing:-.02em}
@@ -245,6 +245,17 @@ body:has(#suivi:not([hidden])) .bvn .tv{left:264px;top:58px;bottom:auto}body:has
 #suivi{padding:22px 24px}#suivi .l1 .nu{display:block;background:none;padding:0;border-radius:0;color:inherit;font-size:15px;font-weight:400;white-space:normal}#suivi .l1 b{font-weight:400;padding-top:0}
 #suivi h2{margin:20px 0 2px}#suivi .qv{margin-top:18px}#suivi .av{margin:22px 0 16px}#suivi .av .gr b{font-size:20px;font-weight:450}#suivi .av .so{font-size:13px}
 #suivi .ac{grid-template-columns:1fr 1fr;margin-top:22px}#suivi .ac [data-a=voir],#suivi .ac [data-a=stop]:first-child{grid-column:auto}
+
+/* grand écran : trois colonnes, bienvenue et suivi | départs des favoris | arrivées des favoris */
+#favsA,.nte .sens{display:none}
+@media(min-width:1100px){
+ .w#home{max-width:1500px;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:start}
+ #home>div:first-child{display:grid;gap:18px}#home>div:first-child #suivi{margin:0}
+ #favs{margin-top:0}#favsA{display:grid;gap:18px}#favs .nte,#favsA .nte{margin-top:0}#favs .grp.A{display:none}
+ .nte .sens{display:block;margin-top:6px;font-size:16px;font-weight:500;color:var(--gareT);opacity:.8}
+ #favs .nl,#favsA .nl{margin-top:18px}
+ #home footer{grid-column:1/-1}.aut:empty{display:none}
+}
 </style>
 </head>
 <body>
@@ -252,8 +263,8 @@ body:has(#suivi:not([hidden])) .bvn .tv{left:264px;top:58px;bottom:auto}body:has
  <div>
   <section class="bvn"><p><span id="salut">Bonjour</span>, bienvenue sur</p><h1>Wagon.fr</h1><span class="tv"><img src="rames/accueil.png" width="1900" height="150" alt=""></span></section>
   <section id="suivi" class="ter" aria-label="Trajet en cours" hidden></section>
-  <div id="favs"></div>
- </div>
+</div>
+ <div id="favs"></div><div id="favsA"></div>
  <div class="aut" id="aut"></div>
  <footer><p id="maj"></p><p class="src"></p></footer>
  <div class="barre"><ul id="trouve" aria-live="polite" hidden></ul><div class="rech"><input id="train" type="search" inputmode="search" autocomplete="off" placeholder="Un train ? Une gare ?" aria-label="Numéro de train, ville ou gare"><button type="button" id="cherche">Votre train</button></div></div>
@@ -357,7 +368,8 @@ let FAV=[PRINCIPALE];try{const f=JSON.parse(localStorage.getItem('voies.favoris'
 const gardeFav=()=>{try{localStorage.setItem('voies.favoris',JSON.stringify(FAV))}catch{}};
 const ETOILE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.75 5.6 6.15.9-4.45 4.35 1.05 6.12L12 16.9l-5.5 2.87 1.05-6.12L3.1 9.3l6.15-.9z"/></svg>';
 const nomG=u=>GARES[u]?.n||nom(noms?.[u]?.[0])||'Gare';
-function cartes(){$('favs').innerHTML=FAV.map((u,k)=>`<div class="nte" role="link" tabindex="0" data-g="${u}" style="--k:${k}"><div class="nh"><h2>${u==PRINCIPALE?'Gare de ':''}${esc(nomG(u))}</h2><button class="fav" type="button" data-f="${u}" aria-pressed="true" aria-label="Retirer ${esc(nomG(u))} des favoris">${ETOILE}</button></div><div class="nl" id="l${u}"><p class="vide">Chargement</p></div></div>`).join('')||'<p class="vide sansfav">Cherche une gare en bas, puis touche l’étoile pour la retrouver ici.</p>';
+function cartes(){$('favs').innerHTML=FAV.map((u,k)=>`<div class="nte" role="link" tabindex="0" data-g="${u}" style="--k:${k}"><div class="nh"><h2>${u==PRINCIPALE?'Gare de ':''}${esc(nomG(u))}</h2><button class="fav" type="button" data-f="${u}" aria-pressed="true" aria-label="Retirer ${esc(nomG(u))} des favoris">${ETOILE}</button></div><p class="sens">Départs</p><div class="nl" id="l${u}"><p class="vide">Chargement</p></div></div>`).join('')||'<p class="vide sansfav">Cherche une gare en bas, puis touche l’étoile pour la retrouver ici.</p>';
+ $('favsA').innerHTML=FAV.map(u=>`<div class="nte" role="link" tabindex="0" data-g="${u}"><div class="nh"><h2>${u==PRINCIPALE?'Gare de ':''}${esc(nomG(u))}</h2></div><p class="sens">Arrivées</p><div class="nl" id="a${u}"><p class="vide">Chargement</p></div></div>`).join('');
  $('aut').innerHTML=[].map((u,k)=>`<button type="button" style="--k:${k}" data-g="${u}"><h3>${esc(GARES[u].b||GARES[u].n)}</h3><div class="ls" id="l${u}"><p class="vide">Chargement</p></div></button>`).join('')}
 // une gare hors des huit : son nom vient de noms.json, ses horaires du direct seulement
 function gareDe(u){if(GARES[u])return true;if(!/^\d{8}$/.test(u)||!noms?.[u])return false;GARES[u]={n:nom(noms[u][0]),c:{},dyn:1};return true}
@@ -378,6 +390,7 @@ async function accueil(){
   for(const g of l){const el=$('l'+g);if(!el)continue;
    if(!j&&!R[g]){el.innerHTML='<p class="vide">Horaires indisponibles pour le moment</p>';continue}
    const p=complete(j?lireGare(j,g):[],R[g]).filter(t=>!t.sup&&reel(t)>=now()).sort((a,b)=>reel(a)-reel(b)),D=p.filter(t=>t.s=='D'),A=p.filter(t=>t.s=='A');
+   const ea=$('a'+g);if(ea)ea.innerHTML=A.length?`<div class="grp A">${A.slice(0,8).map(t=>ligne({...t,d:(/^Le /.test(t.d)?'du '+t.d.slice(3):/^Les /.test(t.d)?'des '+t.d.slice(4):/^[AEIOUYÉÈH]/i.test(t.d)?'d’'+t.d:'de '+t.d)})).join('')}</div>`:'<p class="vide">Pas d’arrivée dans les 3 heures</p>';
    el.innerHTML=FAV.includes(g)?(D.length?`<div class="grp D">${D.slice(0,4).map(ligne).join('')}</div>`:'<p class="vide">Pas de départ dans les 3 heures</p>')+(A.length?`<div class="grp A">${A.slice(0,4).map(t=>ligne({...t,d:(/^Le /.test(t.d)?'du '+t.d.slice(3):/^Les /.test(t.d)?'des '+t.d.slice(4):/^[AEIOUYÉÈH]/i.test(t.d)?'d’'+t.d:'de '+t.d)})).join('')}</div>`:''):D.slice(0,2).map(ligne).join('')||'<p class="vide">Pas de départ dans les 3 heures</p>'}
   if(j)$('maj').textContent=`Prochains départs en direct, relevés à ${hh(paris(new Date(j.donnee_du)).slice(11))}.`}))}
 
@@ -668,7 +681,7 @@ function aller(){const h=location.hash.slice(1);if(/^\d{8}$/.test(h)&&!GARES[h]&
  if(tr){if(T!=tr){T=tr;scrollTo(0,0)}document.title='Train '+tr;$('ptN').textContent='Train '+tr;pageTrain()}else{T=null;finPasse();vues()}
  tour()}
 const va=g=>{location.hash=g};
-const ouvreCarte=e=>{const c=e.target.closest('.nte');if(c&&(e.type=='click'||e.key=='Enter'))va(c.dataset.g)};$('favs').onclick=$('favs').onkeydown=ouvreCarte;
+const ouvreCarte=e=>{const c=e.target.closest('.nte');if(c&&(e.type=='click'||e.key=='Enter'))va(c.dataset.g)};$('favs').onclick=$('favs').onkeydown=$('favsA').onclick=$('favsA').onkeydown=ouvreCarte;
 function majFav(){const b=$('favG'),on=FAV.includes(G);b.innerHTML=ETOILE;b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'Retirer des favoris':'Ajouter aux favoris')}
 document.addEventListener('click',e=>{const f=e.target.closest('.fav');if(!f)return;e.stopPropagation();e.preventDefault();const u=f.dataset.f||G;if(!u)return;const k=FAV.indexOf(u);k<0?FAV.push(u):FAV.splice(k,1);gardeFav();cartes();homeAt=0;if(G)majFav();else accueil()},true);
 cartes();$('aut').onclick=e=>{const b=e.target.closest('button');if(b)va(b.dataset.g)};
