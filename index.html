@@ -267,6 +267,20 @@ body:has(#suivi:not([hidden])) .bvn .tv{left:264px;top:58px;bottom:auto}body:has
  .pages button.on{flex:1 1 0;color:#fff}.pages [data-p="0"]{background:#fefdf8}.pages [data-p="0"].on{color:#1a1713}.pages [data-p="1"]{background:#3479c4}.pages [data-p="2"]{background:#9ccb3b}.pages [data-p="3"]{background:#8f2f45}
 }
 @keyframes pgG{from{transform:translateX(48px);opacity:0}}@keyframes pgD{from{transform:translateX(-48px);opacity:0}}
+
+/* barre du bas : loupe, sans contour jaune, et morphing doux entre recherche et pages */
+.barre :focus,.barre :focus-visible{outline:none}
+.barre #cherche{width:48px;padding:0;display:grid;place-items:center}.barre #cherche svg{position:static;width:24px;height:24px;padding:0;background:none;border-radius:0}
+@media(max-width:1099px){
+ .barre>.rech,.barre>.pages{transition:opacity .32s ease,transform .5s cubic-bezier(.34,1.4,.64,1),filter .32s ease}
+ .barre .pages{transform:scale(.9) translateY(6px);filter:blur(4px)}.barre[data-m=pages] .rech{transform:scale(.9) translateY(6px);filter:blur(4px)}.barre[data-m=pages] .pages{filter:none}
+ .barre .rech input{transition:border-radius .4s,transform .5s cubic-bezier(.34,1.4,.64,1)}.barre[data-m=pages] .rech input{transform:scaleX(.2);transform-origin:left;border-radius:24px}
+ .pages button{transition:flex-grow .55s cubic-bezier(.34,1.45,.64,1),flex-basis .55s cubic-bezier(.34,1.45,.64,1),transform .35s cubic-bezier(.34,1.6,.64,1),background-color .3s}
+ .pages button span{display:inline-block;opacity:0;transform:translateY(8px) scale(.85);transition:opacity .2s,transform .45s cubic-bezier(.34,1.5,.64,1)}
+ .pages button.on span{opacity:1;transform:none;transition-delay:.12s}.pages button:active{transform:scale(.9)}
+ .pages button:not(.on){color:#fff}.pages [data-p="0"]:not(.on){color:#1a1713}
+ body.avecBarre:has(.barre[data-m=pages]) .ret0{visibility:hidden}
+}
 </style>
 </head>
 <body>
@@ -280,7 +294,7 @@ body:has(#suivi:not([hidden])) .bvn .tv{left:264px;top:58px;bottom:auto}body:has
  <footer><p id="maj"></p><p class="src"></p></footer>
 
 </main>
-<div class="barre"><ul id="trouve" aria-live="polite" hidden></ul><div class="rech"><input id="train" type="search" inputmode="search" autocomplete="off" placeholder="Un train ? Une gare ?" aria-label="Numéro de train, ville ou gare"><button type="button" id="cherche">Votre train</button></div><nav class="pages" aria-label="Pages de l’accueil"><button type="button" data-p="0" class="on">Accueil</button><button type="button" data-p="1">Départs</button><button type="button" data-p="2">Arrivées</button><button type="button" data-p="3">Suivi du train</button></nav></div>
+<div class="barre"><ul id="trouve" aria-live="polite" hidden></ul><div class="rech"><input id="train" type="search" inputmode="search" autocomplete="off" placeholder="Un train ? Une gare ?" aria-label="Numéro de train, ville ou gare"><button type="button" id="cherche" aria-label="Chercher"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button></div><nav class="pages" aria-label="Pages de l’accueil"><button type="button" data-p="0" class="on"><span>Accueil</span></button><button type="button" data-p="1"><span>Départs</span></button><button type="button" data-p="2"><span>Arrivées</span></button><button type="button" data-p="3"><span>Suivi du train</span></button></nav></div>
 <main class="w ter" id="pt" hidden>
  <div class="tete"><button class="rond ret0" type="button" aria-label="Retour"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M13.500 4.500L7 11l6.500 6.500"/></svg></button><h1 id="ptN"></h1><span class="b3"><button id="b3d" type="button" aria-pressed="false" hidden>3D</button></span></div>
  <div class="carte" id="carte" hidden></div><div id="s3d" aria-label="Le train sur la carte en relief" role="img" hidden></div><i id="svh"></i><p id="net" role="status" hidden></p>
@@ -436,7 +450,7 @@ async function cherche(){
   return`<li><button type="button" data-n="${esc(n)}"><b>${esc(nom(t.on))} à ${esc(nom(t.dn))}</b><span class="e ${x||r>0?'ko':'ok'}">${x?'Supprimé':r>0?`+${r} min`:'À l’heure'}</span><span class="${teinte(type(n,t.p))}"><em></em>${esc(type(n,t.p))} ${esc(n)}</span><span class="e">${H(dep)} – ${H(arr)}</span></button></li>`}).join('')+(R.length?'':`<li><span>Aucun train trouvé. Un train apparaît environ une heure avant son départ.</span></li>`)}
 $('train').oninput=()=>{clearTimeout(tq);tq=setTimeout(cherche,250)};
 $('trouve').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('train').value='';$('trouve').hidden=true;$('train').blur();va(b.dataset.g||'train-'+b.dataset.n)};
-$('cherche').onclick=()=>{const b=$('trouve').querySelector('button');if(b&&!$('trouve').hidden&&$('train').value.trim())b.click();else if(suis)vaPage(3);else $('train').focus()};
+$('cherche').onclick=()=>{const b=$('trouve').querySelector('button');if(b&&!$('trouve').hidden&&$('train').value.trim())b.click();else $('train').focus()};
 $('train').onfocus=()=>chargeTous().catch(()=>{});
 
 /* ---------- trajet en cours ---------- */
