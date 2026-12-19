@@ -642,6 +642,9 @@ const calme=matchMedia('(prefers-reduced-motion:reduce)');
 function anime(el){el.classList.remove('entre');void el.offsetWidth;el.classList.add('entre');clearTimeout(anime[el.id]);anime[el.id]=setTimeout(()=>el.classList.remove('entre'),1300)}
 function dir(s){open=null;$('gare').className='w v'+s;anime($('gare'));$('bD').setAttribute('aria-pressed',s=='D');$('bA').setAttribute('aria-pressed',s=='A');rendu()}
 $('bD').onclick=()=>dir('D');$('bA').onclick=()=>dir('A');
+// glisser le doigt : vers la gauche les arrivées, vers la droite les départs (téléphone)
+{let x0=null,y0=0;const g=$('gare');g.addEventListener('touchstart',e=>{if(e.touches.length!=1||innerWidth>=900){x0=null;return}x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
+ g.addEventListener('touchend',e=>{if(x0==null)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;if(Math.abs(dx)<60||Math.abs(dx)<2*Math.abs(dy))return;const s=dx<0?'A':'D';if(!g.classList.contains('v'+s))dir(s)},{passive:true})}
 
 /* ---------- nuit : appareil en sombre, ou entre le coucher et le lever du soleil (calculés pour Nantes) ---------- */
 const sombre=matchMedia('(prefers-color-scheme:dark)');
