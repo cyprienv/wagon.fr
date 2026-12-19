@@ -463,10 +463,10 @@ async function majSuivi(){
  try{await chargeTous()}catch{}dessine()}
 function dessine(){
  if(suis&&tous&&!suis.j){suis.j=tous.jour;garde()}
- // arrivé au terminus : le suivi s'arrête tout seul, même si le site était fermé à ce moment-là
+ // arrivé au terminus : le suivi s'arrête tout seul 5 min après, même si le site était fermé à ce moment-là
  if(suis&&tous){const t=tous.jour==suis.j?tous.trains[suis.n]:null,e=t&&!t.an?etat(t):null;
   if(e&&suis.f!=e.F){suis.f=e.F;garde()}
-  if(e?e.i>=e.st.length:now()>=(suis.f||0)){suis=null;garde()}}
+  if(e?e.i>=e.st.length&&now()>=e.F+5:now()>=(suis.f||0)+5){suis=null;garde()}} // la page reste accessible 5 min après l'arrivée
  pageTrain();
  const el=$('suivi');if(!suis||!tous){el.hidden=!suis;if(suis&&!tous)el.innerHTML='<h2>Trajet en cours</h2><p class="g">Le direct ne répond pas pour le moment.</p>';return}
  const t=tous.trains[suis.n];el.hidden=false;
