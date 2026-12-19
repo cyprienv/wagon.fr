@@ -368,7 +368,7 @@ async function accueil(){
   for(const g of l){const el=$('l'+g);if(!el)continue;
    if(!j&&!R[g]){el.innerHTML='<p class="vide">Horaires indisponibles pour le moment</p>';continue}
    const p=complete(j?lireGare(j,g):[],R[g]).filter(t=>!t.sup&&reel(t)>=now()).sort((a,b)=>reel(a)-reel(b)),D=p.filter(t=>t.s=='D'),A=p.filter(t=>t.s=='A');
-   el.innerHTML=FAV.includes(g)?(D.length?`<div class="grp D">${D.slice(0,4).map(ligne).join('')}</div>`:'<p class="vide">Pas de départ dans les 3 heures</p>')+(A.length?`<div class="grp A">${A.slice(0,4).map(t=>ligne({...t,d:'de '+t.d})).join('')}</div>`:''):D.slice(0,2).map(ligne).join('')||'<p class="vide">Pas de départ dans les 3 heures</p>'}
+   el.innerHTML=FAV.includes(g)?(D.length?`<div class="grp D">${D.slice(0,4).map(ligne).join('')}</div>`:'<p class="vide">Pas de départ dans les 3 heures</p>')+(A.length?`<div class="grp A">${A.slice(0,4).map(t=>ligne({...t,d:(/^Le /.test(t.d)?'du '+t.d.slice(3):/^Les /.test(t.d)?'des '+t.d.slice(4):/^[AEIOUYÉÈH]/i.test(t.d)?'d’'+t.d:'de '+t.d)})).join('')}</div>`:''):D.slice(0,2).map(ligne).join('')||'<p class="vide">Pas de départ dans les 3 heures</p>'}
   if(j)$('maj').textContent=`Prochains départs en direct, relevés à ${hh(paris(new Date(j.donnee_du)).slice(11))}.`}))}
 
 /* ---------- recherche d'un train en direct ---------- */
