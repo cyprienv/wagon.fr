@@ -357,8 +357,8 @@ def main(dossier):
         ancien.replace(dossier / "87481002" / "historique.json")
         (dossier / "panneau.json").unlink(missing_ok=True)
 
-    # les horaires sont refaits deux fois par jour, le matin et l'après-midi
-    demi = f"{auj.isoformat()} {'matin' if now.hour < 12 else 'après-midi'}"
+    # les horaires théoriques sont refaits une fois par jour
+    demi = auj.isoformat()  # horaires théoriques : une fois par jour suffit
     plan = lire(dossier / "horaires.json", {"fait": "", "trains": []})
     if plan["fait"] != demi or not (dossier / "marques.json").exists() or not (dossier / "trajets").exists():
         try:

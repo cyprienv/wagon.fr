@@ -282,6 +282,10 @@ body:has(#suivi:not([hidden])) .bvn .tv{left:264px;top:58px;bottom:auto}body:has
  body.avecBarre:has(.barre[data-m=pages]) .ret0{visibility:hidden}
 }
 .prevu{background:var(--cb);color:var(--tx);border-radius:16px;padding:10px 14px;font-size:14px;margin:-6px 0 18px}
+
+/* page d'une gare au téléphone : titre centré, heure et étoile sur la même ligne */
+@media(max-width:899px){#gare .tete{grid-template-columns:minmax(48px,1fr) auto minmax(48px,1fr);gap:8px}#gare .tete h1{text-align:center;font-size:clamp(20px,5.6vw,26px)}#gare .tete .trc{justify-self:end;display:flex;align-items:center;flex-wrap:nowrap;gap:2px}#gare #clock{font-size:18px;white-space:nowrap}#gare .tete .fav{width:36px;height:36px}#gare .tete .fav svg{width:22px;height:22px}}
+.tete .trc{display:flex;align-items:center;gap:6px}
 </style>
 </head>
 <body>
@@ -680,7 +684,9 @@ function liste(sens){
  $('l'+sens).innerHTML=o||`<li class="v">${!liveAt&&!panne?'Chargement des trains':panne&&!data?'Aucun train reçu pour le moment.':'Aucun train à venir pour le moment.'}</li>`}
 // un train pas encore dans le direct : on bâtit son trajet prévu avec les horaires de la gare (arrêts avant et après)
 // trajet complet prévu (horaires SNCF publiés par le relevé, rangés par les deux derniers chiffres du numéro)
-const paquets={};const trajetPrevu=n=>paquets[String(+n%100).padStart(2,'0')]??=json(BASE+'trajets/'+String(+n%100).padStart(2,'0')+'.json').catch(()=>null);
+const paquets={};const trajetPrevu=n=>{const k=String(+n%100).padStart(2,'0'),j=paris(new Date()).slice(0,10);return paquets[k]??=(async()=>{ // horaires théoriques : un téléchargement par jour, gardé dans le téléphone
+ try{const c=JSON.parse(localStorage.getItem('voies.trajets.'+k));if(c?.j==j)return c.d}catch{}const d=await json(BASE+'trajets/'+k+'.json?'+j).catch(()=>null);
+ if(d){try{for(const x of Object.keys(localStorage))if(x.startsWith('voies.trajets.')&&JSON.parse(localStorage.getItem(x)||'{}').j!=j)localStorage.removeItem(x);localStorage.setItem('voies.trajets.'+k,JSON.stringify({j,d}))}catch{}}return d})()};
 async function prevoit(n,jv){if(tous?.trains?.[n]&&!tous.trains[n].prevu)return true;const base=tous?.jour||paris(new Date()).slice(0,10);
  const P=await trajetPrevu(n);let ar=null,jour=null;if(P)for(const j of jv?[jv]:Object.keys(P).sort()){const a=P[j]?.[n];if(!a)continue;const f=a.at(-1);if(!jv&&min(j+'T00:00')+(f[1]??f[2])<now())continue;ar=a;jour=j;break}
  if(ar){await chargeNoms().catch(()=>{});const dec=Math.round((Date.parse(jour)-Date.parse(base))/1000),ici=G?[...trains.values()].find(t=>t.n==n&&t.j==jour&&t.v):null;
