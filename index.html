@@ -231,14 +231,11 @@ s{text-decoration-thickness:1.5px;opacity:.75}.rt{font-style:normal;color:var(--
 .nte .li u{min-width:36px;height:36px;display:grid;place-items:center;border-radius:18px;padding:0 8px;font-size:16px;color:#fff;background:#057cc5}.nte .A .li u{background:#557a00}
 .nte .vide{color:var(--gareT)}
 .aut button{background:var(--card)}
-.barre{position:fixed;z-index:5;left:0;right:0;bottom:0;background:#182d3d;border-radius:32px 32px 0 0;padding:22px 16px calc(22px + env(safe-area-inset-bottom))}
-.barre .rech{display:flex;gap:12px;margin:0;max-width:1088px;margin-inline:auto}
-.barre .rech input{flex:1;height:72px;border-radius:24px;background:#fefdf8;color:#2c2824;padding:0 22px;font-size:20px;font-weight:400}.barre .rech input::placeholder{color:#d2d2d2}
-.barre #cherche{flex:none;width:72px;height:72px;border-radius:24px;background:#b8e6fe;color:#182d3d;display:grid;place-items:center}.barre #cherche svg{position:static;width:28px;height:28px;padding:0;background:none;border-radius:0}
+.barre{position:fixed;z-index:5;left:0;right:0;bottom:0;background:#1c2d3e;border-radius:32px 32px 0 0;padding:16px 16px calc(24px + env(safe-area-inset-bottom))}
+.barre .rech{display:flex;gap:18px;margin:0;max-width:1088px;margin-inline:auto}
+.barre .rech input{flex:1;height:48px;border-radius:20px;background:#fefdf8;color:#2c2824;padding:0 18px;font-size:18px;font-weight:400}.barre .rech input::placeholder{color:#d2d2d2}
+.barre #cherche{flex:none;height:48px;padding:0 24px;border-radius:20px;background:#b8e6fe;color:#182d3d;font-size:18px;font-weight:500;white-space:nowrap}
 .barre #trouve{max-width:1088px;margin:0 auto 12px;max-height:55vh;overflow:auto;background:#fefdf8;color:#2c2824;--gris:#6b645b;--bg:#f1ece2}
-.tete .trc{display:flex;align-items:center;gap:6px}
-#cptN{font-family:VT323,Outfit,monospace;font-size:34px;font-weight:400;letter-spacing:0}
-@media(max-width:899px){.barre .rech input,.barre #cherche{height:60px}.barre #cherche{width:60px}.barre .rech input{font-size:18px}}
 @media(min-width:900px){#home{grid-template-columns:1.05fr 1fr}}
 </style>
 </head>
@@ -251,7 +248,7 @@ s{text-decoration-thickness:1.5px;opacity:.75}.rt{font-style:normal;color:var(--
  </div>
  <div class="aut" id="aut"></div>
  <footer><p id="maj"></p><p class="src"></p></footer>
- <div class="barre"><ul id="trouve" aria-live="polite" hidden></ul><div class="rech"><input id="train" type="search" inputmode="search" autocomplete="off" placeholder="Un train ? Une gare ?" aria-label="Numéro de train, ville ou gare"><button type="button" id="cherche" aria-label="Chercher"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L21 21"/></svg></button></div></div>
+ <div class="barre"><ul id="trouve" aria-live="polite" hidden></ul><div class="rech"><input id="train" type="search" inputmode="search" autocomplete="off" placeholder="Un train ? Une gare ?" aria-label="Numéro de train, ville ou gare"><button type="button" id="cherche">Votre train</button></div></div>
 </main>
 <main class="w ter" id="pt" hidden>
  <div class="tete"><button class="rond ret0" type="button" aria-label="Retour"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M13.500 4.500L7 11l6.500 6.500"/></svg></button><h1 id="ptN"></h1><span class="b3"><button id="b3d" type="button" aria-pressed="false" hidden>3D</button></span></div>
@@ -403,7 +400,7 @@ async function cherche(){
   return`<li><button type="button" data-n="${esc(n)}"><b>${esc(nom(t.on))} à ${esc(nom(t.dn))}</b><span class="e ${x||r>0?'ko':'ok'}">${x?'Supprimé':r>0?`+${r} min`:'À l’heure'}</span><span class="${teinte(type(n,t.p))}"><em></em>${esc(type(n,t.p))} ${esc(n)}</span><span class="e">${H(dep)} – ${H(arr)}</span></button></li>`}).join('')+(R.length?'':`<li><span>Aucun train trouvé. Un train apparaît environ une heure avant son départ.</span></li>`)}
 $('train').oninput=()=>{clearTimeout(tq);tq=setTimeout(cherche,250)};
 $('trouve').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('train').value='';$('trouve').hidden=true;$('train').blur();va(b.dataset.g||'train-'+b.dataset.n)};
-$('cherche').onclick=()=>{const b=$('trouve').querySelector('button');if(b&&!$('trouve').hidden)b.click();else $('train').focus()};
+$('cherche').onclick=()=>{const b=$('trouve').querySelector('button');if(b&&!$('trouve').hidden&&$('train').value.trim())b.click();else if(suis)va('train-'+suis.n);else $('train').focus()};
 $('train').onfocus=()=>chargeTous().catch(()=>{});
 
 /* ---------- trajet en cours ---------- */
