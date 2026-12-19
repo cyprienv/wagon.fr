@@ -237,6 +237,14 @@ s{text-decoration-thickness:1.5px;opacity:.75}.rt{font-style:normal;color:var(--
 .barre #cherche{flex:none;height:48px;padding:0 24px;border-radius:20px;background:#b8e6fe;color:#182d3d;font-size:18px;font-weight:500;white-space:nowrap}
 .barre #trouve{max-width:1088px;margin:0 auto 12px;max-height:55vh;overflow:auto;background:#fefdf8;color:#2c2824;--gris:#6b645b;--bg:#f1ece2}
 @media(min-width:900px){#home{grid-template-columns:1.05fr 1fr}}
+
+/* accueil avec un train suivi : tout tient sans faire défiler (maquette « home avec suivi ») */
+.w#home{padding-top:12px}
+body:has(#suivi:not([hidden])) .bvn{min-height:142px;padding-top:22px}
+body:has(#suivi:not([hidden])) .bvn .tv{left:264px;top:58px;bottom:auto}body:has(#suivi:not([hidden])) .bvn .tv img{height:40px}
+#suivi{padding:22px 24px}#suivi .l1 .nu{display:block;background:none;padding:0;border-radius:0;color:inherit;font-size:15px;font-weight:400;white-space:normal}#suivi .l1 b{font-weight:400;padding-top:0}
+#suivi h2{margin:20px 0 2px}#suivi .qv{margin-top:18px}#suivi .av{margin:22px 0 16px}#suivi .av .gr b{font-size:20px;font-weight:450}#suivi .av .so{font-size:13px}
+#suivi .ac{grid-template-columns:1fr 1fr;margin-top:22px}#suivi .ac [data-a=voir],#suivi .ac [data-a=stop]:first-child{grid-column:auto}
 </style>
 </head>
 <body>
@@ -443,7 +451,7 @@ function dessine(){
  const{st,i,f,parti,reste}=e,x=st[i],ret=Math.round((t.r||0)/60);
  const voie=x?.v,c=x&&voie&&i>0?coteDe(t,st,i):'';
  const H=m=>iso(m).slice(11);
- const num=suis.n;fiche(t,e,num,true).then(({h})=>{if(suis?.n!=num)return;el.innerHTML=h+`<div class="ac"><button type="button" data-a="voir">Voir sur la carte</button><button type="button" data-a="notif" aria-pressed="${!!suis.notif}">${suis.notif?'Alerte activée':'Me prévenir'}</button><button type="button" data-a="stop">Ne plus suivre</button></div>${suis.msg?`<p class="no">${esc(suis.msg)}</p>`:suis.notif?`<p class="no">Alerte ${AVANT} min avant chaque gare. Garde le site ouvert : téléphone verrouillé, elle peut ne pas arriver.</p>`:''}`});
+ const num=suis.n;fiche(t,e,num,true).then(({h})=>{if(suis?.n!=num)return;el.innerHTML=h+`<div class="ac"><button type="button" data-a="stop">Ne plus suivre</button><button type="button" data-a="voir">Voir carte</button></div><div hidden><button type="button" data-a="notif" aria-pressed="${!!suis.notif}">${suis.notif?'Alerte activée':'Me prévenir'}</button><button type="button" data-a="stop">Ne plus suivre</button></div>${suis.msg?`<p class="no">${esc(suis.msg)}</p>`:suis.notif?`<p class="no">Alerte ${AVANT} min avant chaque gare. Garde le site ouvert : téléphone verrouillé, elle peut ne pas arriver.</p>`:''}`});
  if(x&&parti&&reste<=AVANT&&suis.notif&&!suis.dit.includes(x.u)){suis.dit.push(x.u);garde();previens(t,e,reste,nomGare(x.u,t),voie,c,H(x.a))}}
 function barre(e){ // image de la barre, pour la notification
  const fond=getComputedStyle($('suivi')).getPropertyValue('--t').trim()||'#00699f',k=document.createElement('canvas');k.width=1024;k.height=256;const c=k.getContext('2d'),L=70,W=884,y=110;
@@ -475,7 +483,7 @@ async function fiche(t,e,num,accueil){const trajet=`${nomCourt(nom(t.on)+'\u00a0
  const C=(q,v)=>v?coteDe(t,st,q):'';
  let voie=x?.v,est=false;
  const arret=x&&k>0&&k<der?x.d-x.a:0,c=x&&!est?C(k,voie):'';
- const pres=c&&(!accueil||(quai>=0?0:reste)<=AVANT),R=accueil&&rameDe(t,num),h=`<div class="l1"><b>${trajet}${accueil?`<small>${esc(type(num,t.p))} ${esc(num)}</small>`:''}</b><span class="${ret>0?'ret':''}">${ret>0?`+${ret} min`:'À l’heure'}</span></div>
+ const pres=c&&(!accueil||(quai>=0?0:reste)<=AVANT),R=false,h=`<div class="l1"><b>${accueil?`<span class="nu">${esc(num)}</span>`:''}${trajet}</b><span class="${ret>0?'ret':''}">${ret>0?`+${ret} min`:'À l’heure'}</span></div>
  <div class="hd"><h2>${esc(nomGare((x||st[der]).u,t))}</h2>${!x?'':`<div><b>${dans(quai>=0?Math.ceil(x.d-n):reste)}</b></div>`}</div>
  <div class="hs"><span>${!x?'Le train est arrivé':voie&&!pres?`Voie ${esc(voie)}`:''}</span><span>${!x?'':quai>=0||!parti?'avant le départ':'avant l’arrivée'}</span></div>
  ${pres?blocQuai(c,voie,teinte(type(num,t.p))):''}
