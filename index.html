@@ -549,10 +549,13 @@ const reel=t=>{let r=min(t.j+'T'+(t.hr||t.h)),h=min(t.j+'T'+t.h);if(r<h-720)r+=1
 const json=async u=>{const r=await fetch(u,{signal:AbortSignal.timeout?.(25000)});if(!r.ok)throw r.status;return r.json()};
 
 /* ---------- direct : API publique Train Nomade ---------- */
-function lireGare(j,uic){ // passages d'une gare
- const out=[],jour=min(j.jour+'T00:00'),N=j.noms||{};
- for(const p of j.passages||[]){if(String(p.s)!=uic)continue;
-  for(const[s,k,b]of[['D','d','de'],['A','a','o']]){if(p[k]==null||String(p[b])==uic)continue;
+// une même gare peut avoir plusieurs codes (Châteaubriant et Châteaubriant Tram Train…) : mêmes nom de base, à moins de 800 m
+function soeurs(u){const P=noms?.[u];if(!P||!GARES[u]?.dyn)return[u];const b=plat(P[0]).replace(/\s+(tram[- ]?train|gare routiere|car)$/,'');
+ return[u,...Object.entries(noms).filter(([k,v])=>k!=u&&/^87/.test(k)&&Math.hypot((v[1]-P[1])*111,(v[2]-P[2])*111*Math.cos(P[1]*Math.PI/180))<.8&&plat(v[0]).replace(/\s+(tram[- ]?train|gare routiere|car)$/,'')==b).map(([k])=>k)].slice(0,4)}
+function lireGare(j,uic){ // passages d'une gare (et de ses codes sœurs)
+ const out=[],jour=min(j.jour+'T00:00'),N=j.noms||{},S=new Set(soeurs(uic));
+ for(const p of j.passages||[]){if(!S.has(String(p.s)))continue;
+  for(const[s,k,b]of[['D','d','de'],['A','a','o']]){if(p[k]==null||S.has(String(p[b])))continue;
    const t=iso(jour+Math.floor(p[k]/60)),v=String(p.v||'').trim();
    out.push({j:t.slice(0,10),n:String(p.n),s,h:t.slice(11),hr:iso(jour+Math.floor((p[k]+(p['r'+k]||0))/60)).slice(11),v:/^hall/i.test(v)?null:v||null,d:nom(N[p[b]])||'Destination inconnue',t:type(p.n,p.pr),sup:!!p.x,live:1})}}
  return out}
@@ -622,8 +625,8 @@ async function accueil(){
  if(Date.now()-homeAt<11e4)return;homeAt=Date.now();
  const h=+paris(new Date()).slice(11,13);$('salut').textContent=h>=18||h<5?'Bonsoir':'Bonjour';
  if(FAV.some(u=>!GARES[u])){await chargeNoms().catch(()=>{});FAV.forEach(gareDe);cartes()}
- const u=FAV.filter(g=>GARES[g]),lots=[];for(let k=0;k<u.length;k+=4)lots.push(u.slice(k,k+4)); // l'API accepte 4 gares par appel
- await Promise.all(lots.map(async l=>{let j=null;const R=Object.fromEntries(await Promise.all([...l.map(async g=>[g,GARES[g].dyn?null:await releve(g)]),json(API+'gare/'+l.join(',')+'.json').then(x=>{j=x},()=>{homeAt=0}).then(()=>['',0])]));
+ const u=FAV.filter(g=>GARES[g]),lots=[];{let l=[],n=0;for(const g of u){const c=soeurs(g).length;if(n+c>4&&l.length){lots.push(l);l=[];n=0}l.push(g);n+=c}if(l.length)lots.push(l)} // l'API accepte 4 codes par appel
+ await Promise.all(lots.map(async l=>{let j=null;const R=Object.fromEntries(await Promise.all([...l.map(async g=>[g,GARES[g].dyn?null:await releve(g)]),json(API+'gare/'+l.flatMap(soeurs).join(',')+'.json').then(x=>{j=x},()=>{homeAt=0}).then(()=>['',0])]));
   if(j)for(const g of l)connu[g]={...connu[g],direct:lireGare(j,g),liveAt:Date.parse(j.donnee_du)};
   for(const g of l){const el=$('l'+g);if(!el)continue;
    if(!j&&!R[g]){el.innerHTML='<p class="vide">Horaires indisponibles pour le moment</p>';continue}
@@ -696,7 +699,7 @@ function lance(el,pret,go,V0){
  pose();requestAnimationFrame(pas)}
 // ce qu'il faut charger avant d'ouvrir un train ou une gare
 const pretTrain=(n,j)=>{chargeTous().catch(()=>{});return Promise.resolve(tous?null:chargeTous()).catch(()=>{}).then(()=>prevoit(n,j)).catch(()=>{})};
-const pretGare=g=>Promise.all([GARES[g]&&!GARES[g].dyn?releve(g):0,json(API+'gare/'+g+'.json').then(j=>{connu[g]={...connu[g],direct:lireGare(j,g),liveAt:Date.parse(j.donnee_du)}}).catch(()=>{})]);
+const pretGare=g=>Promise.all([GARES[g]&&!GARES[g].dyn?releve(g):0,json(API+'gare/'+soeurs(g).join(',')+'.json').then(j=>{connu[g]={...connu[g],direct:lireGare(j,g),liveAt:Date.parse(j.donnee_du)}}).catch(()=>{})]);
 // arrivée de la page de suivi : les blocs montent un par un depuis le bas
 function entree(){if(!T||entree.T==T)return;entree.T=T;clearTimeout(entree.f);const P=$('pt'),B=[...P.querySelectorAll('.tete,#carte:not([hidden]),#net:not([hidden]),.dr2>*:not([hidden])')];
  B.forEach((b,k)=>b.style.setProperty('--e',k));const ar=$('ar'),ka=B.indexOf(ar);[...ar.children].forEach((li,k)=>li.style.setProperty('--i',Math.min(k,14)));ar.style.setProperty('--e',Math.max(0,ka));
@@ -927,7 +930,7 @@ let G=null,open=null,data=null,trains=new Map(),liveAt=0,panne=false,prevuAt=0;
 async function prevu(g){try{const d=await json(BASE+g+'/panneau.json?'+Math.floor(Date.now()/6e4));if(G!=g)return;prevuAt=Date.now();data=d;
   const vieux=trains;trains=new Map(d.trains.map(t=>[key(t),t]));for(const t of vieux.values())if(t.live)pose(t)}catch{if(G==g)prevuAt=Date.now()}}
 function pose(x){const k=key(x),o=trains.get(k);trains.set(k,o?{...o,...x,d:o.d||x.d,t:/^(TGV|Train)$/.test(o.t||'')||!o.t?x.t:o.t,st:o.st,v:x.v||o.v,av:x.v&&o.v&&x.v!=o.v?o.v:o.av}:x)}
-async function direct(g){try{const j=await json(API+'gare/'+g+'.json');if(G!=g)return;lireGare(j,g).forEach(pose);liveAt=Date.parse(j.donnee_du);panne=Date.now()>Date.parse(j.perime_apres)}catch{if(G==g)panne=true}}
+async function direct(g){try{const j=await json(API+'gare/'+soeurs(g).join(',')+'.json');if(G!=g)return;lireGare(j,g).forEach(pose);liveAt=Date.parse(j.donnee_du);panne=Date.now()>Date.parse(j.perime_apres)}catch{if(G==g)panne=true}}
 async function tourGare(){const g=G;if(!g)return;await Promise.all([direct(g),Date.now()-prevuAt>3e5&&!GARES[g].dyn?prevu(g):0]);if(G==g)rendu()}
 
 function rendu(){for(const s of'DA')liste(s);
