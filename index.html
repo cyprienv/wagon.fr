@@ -438,6 +438,17 @@ body:has(#suivi:not([hidden])) .bvn .tv{left:264px;top:58px;bottom:auto}body:has
 .pave .aff .dest{min-width:0;text-align:right;font-size:18px;font-weight:500;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:destIn .45s .12s cubic-bezier(.2,.9,.3,1) both}
 .pave .aff .inv .dest{animation:none}
 @keyframes destIn{from{opacity:0;transform:translateX(18px)}}
+
+html,body{overflow-x:clip}
+/* barre de navigation : 2/3 de la taille */
+@media(max-width:1099px){
+ .barre,.barre[data-m=pages]{padding:7px 10px calc(7px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0}
+ .barre .pages button{height:40px;border-radius:15px;overflow:hidden}
+ .barre .pages button svg{width:20px;height:20px}
+ .barre .pages .loupe,.barre .pages .loupe.on{flex:0 0 72px;height:43px;border-radius:22px;margin:0 4px;box-shadow:0 5px 14px rgba(5,124,197,.3)}
+ .barre .pages .loupe svg{width:21px;height:21px}
+ #home{padding-bottom:90px}body.avecBarre #gare,body.avecBarre #vt{padding-bottom:90px}#num:not([hidden]){padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+}
 </style>
 </head>
 <body>
@@ -938,7 +949,7 @@ json(BASE+'marques.json').then(m=>{marques=m;homeAt=0;tour();dessine()}).catch((
 /* ---------- navigation : #87481002 ouvre une gare ---------- */
 let T=null;
 let vu=null,depuis='';
-function route(){const cle=location.hash,debut0=vu===null,change=!debut0&&vu!=cle,avant=vu,y=scrollY,faire=()=>{const g0=G;if(change&&/^#train-/.test(cle)&&!/^#train-/.test(avant||''))depuis=avant||'';aller();if(g0&&connu[g0])connu[g0].y=y;if(change&&G&&/^#train-/.test(avant||'')&&connu[G]?.y)scrollTo(0,connu[G].y);if(change||debut0)anime($(G?'gare':T?'pt':location.hash=='#suivi'?'num':'home'))};vu=cle;
+function route(){const cle=location.hash,debut0=vu===null,change=!debut0&&vu!=cle,avant=vu,y=scrollY,faire=()=>{const g0=G;if(change&&/^#train-/.test(cle)&&!/^#train-/.test(avant||''))depuis=avant||'';aller();if(g0&&connu[g0])connu[g0].y=y;if(change&&G&&/^#train-/.test(avant||'')&&connu[G]?.y)scrollTo(0,connu[G].y);if(change||debut0)anime($(G?'gare':T?'pt':location.hash=='#suivi'?'num':'home'));if(glisseK){glisse($(G?'gare':T?'pt':location.hash=='#suivi'?'num':'home'),glisseK);glisseK=0}};vu=cle;
  if(change&&document.startViewTransition&&!calme.matches&&!document.hidden&&!/^#(train-|\d{8}$)/.test(cle))document.startViewTransition(faire);else faire()}
 function aller(){const h=location.hash.slice(1);if(/^\d{8}$/.test(h)&&!GARES[h]&&!noms){chargeNoms().then(()=>aller(),()=>{});return}gareDe(h);const g=GARES[h]?h:null,tr=(location.hash.match(/^#train-(\d{1,7})$/)||[])[1];
  const pv=h=='suivi';if(pv&&suis){location.replace('#train-'+suis.n);return}$('num').hidden=!pv;if(pv){document.title='Votre train – Wagon';numMaj()}
@@ -959,19 +970,24 @@ const pageIci=()=>{const h=location.hash.slice(1);if(!h)return 0;if(h==FAV[0])re
 let rechOuverte=false;const tel=()=>innerWidth<1100;
 function majBarre(){const p=pageIci(),B=document.querySelector('.barre');page=Math.max(0,p);
  const n=p==3&&T?T:suis?.n,tr=n&&tous?.trains?.[n],teinteSuivi=tr?teinte(type(n,tr.p)):'inoui';
+ const avant=B.querySelector('.pages button.on')?.dataset.p,sensT=glisseK||majBarre.k||1;majBarre.k=0;
  for(const b of B.querySelectorAll('.pages button')){const d=b.dataset.p;b.classList.toggle('on',p>=0&&(+d==p||d=='1'&&p==2));b.classList.toggle('A',d=='1'&&p==2);if(d=='3')b.className=b.className.replace(/\b(inoui|tgv|ouigo|ic|ter|tram|trans)\b/g,'').trim()+' '+teinteSuivi;if(d=='1')b.hidden=!FAV.length}
+ {const n=B.querySelector('.pages button.on');if(n&&n.dataset.p!=avant&&avant!=null&&!calme.matches){const ic=n.querySelector('svg');ic.getAnimations().forEach(a=>a.cancel());ic.animate([{transform:'translateX(0)',opacity:1},{transform:`translateX(${-sensT*170}%)`,opacity:1,offset:.42,easing:'steps(1,end)'},{transform:`translateX(${sensT*170}%)`,opacity:1,offset:.43},{transform:'translateX(0)',opacity:1}],{duration:560,easing:'cubic-bezier(.5,0,.2,1)'})}}
  if(tel()){B.hidden=false;B.dataset.m=rechOuverte?'':'pages'}else{B.hidden=p<0;B.dataset.m=''}
  document.body.classList.toggle('avecBarre',tel()||p>=0);document.body.classList.toggle('navIci',p>=0)}
 function ouvreRech(){rechOuverte=true;majBarre();$('train').focus()}
 function fermeRech(){rechOuverte=false;$('train').value='';$('trouve').hidden=true;$('train').blur();majBarre()}
 $('ferme').onclick=fermeRech;addEventListener('resize',()=>majBarre());
-function vaPage(p){p=Math.max(0,Math.min(3,p));if((p==1||p==2)&&!FAV.length)return;const cible=p==0?'':p==3?(suis?'train-'+suis.n:'suivi'):FAV[0];
- if(p==1||p==2){if(location.hash.slice(1)==cible){dir(p==1?'D':'A');majBarre();return}dirVoulu=p==1?'D':'A'}
+// ordre des pages quand on glisse : doigt vers la droite → Suivi, doigt vers la gauche → Gare (départs puis arrivées)
+const AXE=[3,0,1,2];let glisseK=0;
+function glisse(el,k){if(!el||!k||calme.matches)return;el.animate([{transform:`translateX(${k*72}px)`,opacity:0},{transform:'none',opacity:1}],{duration:420,easing:'cubic-bezier(.2,.9,.3,1)'})}
+function vaPage(p){p=Math.max(0,Math.min(3,p));{const a=AXE.indexOf(pageIci()),b=AXE.indexOf(p);glisseK=a<0||a==b?0:Math.sign(b-a)}if((p==1||p==2)&&!FAV.length)return;const cible=p==0?'':p==3?(suis?'train-'+suis.n:'suivi'):FAV[0];
+ if(p==1||p==2){if(location.hash.slice(1)==cible){dir(p==1?'D':'A');glisse($('gare'),glisseK);glisseK=0;majBarre();return}dirVoulu=p==1?'D':'A'}
  if(location.hash.slice(1)!=cible){if(cible)location.hash=cible;else{history.pushState(null,'',location.pathname+location.search);route()}}majBarre()}
 document.querySelector('.pages').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset.p;if(d=='r'){ouvreRech();return}if(d=='1'&&(page==1||page==2)&&pageIci()>0)return;vaPage(+d)};
 {let x0=null,y0=0;document.addEventListener('touchstart',e=>{if(e.touches.length!=1||innerWidth>=1100||e.target.closest('.barre,input,#carte,#s3d,.voie')){x0=null;return}x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
  document.addEventListener('touchend',e=>{if(x0==null)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;if(Math.abs(dx)<60||Math.abs(dx)<2*Math.abs(dy))return;const p=pageIci(),k=dx<0?1:-1;
-  if(p>=0)vaPage(p+k);else if(G){const s2=k>0?'A':'D';if(!$('gare').classList.contains('v'+s2))dir(s2)}},{passive:true})}
+  if(p>=0){const q=AXE[AXE.indexOf(p)+k];if(q!=null)vaPage(q)}else if(G){const s2=k>0?'A':'D';if(!$('gare').classList.contains('v'+s2))dir(s2)}},{passive:true})}
 addEventListener('hashchange',()=>setTimeout(majBarre,0));
 setTimeout(majBarre,0);cartes();$('aut').onclick=e=>{const b=e.target.closest('button');if(b)va(b.dataset.g)};
 document.querySelectorAll('.ret0').forEach(b=>b.onclick=()=>{const v=T&&GARES[depuis.slice(1)]?depuis:'';history.pushState(null,'',location.pathname+location.search+v);route()});
