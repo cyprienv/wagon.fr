@@ -978,8 +978,8 @@ function majBarre(){const p=pageIci(),B=document.querySelector('.barre');page=Ma
 function ouvreRech(){rechOuverte=true;majBarre();$('train').focus()}
 function fermeRech(){rechOuverte=false;$('train').value='';$('trouve').hidden=true;$('train').blur();majBarre()}
 $('ferme').onclick=fermeRech;addEventListener('resize',()=>majBarre());
-// ordre des pages quand on glisse : doigt vers la droite → Suivi, doigt vers la gauche → Gare (départs puis arrivées)
-const AXE=[3,0,1,2];let glisseK=0;
+// ordre des pages quand on glisse : doigt vers la gauche → Suivi (page à droite), doigt vers la droite → Gare, départs puis arrivées (pages à gauche)
+const AXE=[2,1,0,3];let glisseK=0;
 function glisse(el,k){if(!el||!k||calme.matches)return;el.animate([{transform:`translateX(${k*72}px)`,opacity:0},{transform:'none',opacity:1}],{duration:420,easing:'cubic-bezier(.2,.9,.3,1)'})}
 function vaPage(p){p=Math.max(0,Math.min(3,p));{const a=AXE.indexOf(pageIci()),b=AXE.indexOf(p);glisseK=a<0||a==b?0:Math.sign(b-a)}if((p==1||p==2)&&!FAV.length)return;const cible=p==0?'':p==3?(suis?'train-'+suis.n:'suivi'):FAV[0];
  if(p==1||p==2){if(location.hash.slice(1)==cible){dir(p==1?'D':'A');glisse($('gare'),glisseK);glisseK=0;majBarre();return}dirVoulu=p==1?'D':'A'}
