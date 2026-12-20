@@ -386,6 +386,15 @@ body:has(#suivi:not([hidden])) .bvn .tv{left:264px;top:58px;bottom:auto}body:has
 .ar{background:none;padding:0;border-radius:0;display:grid;gap:10px}
 .ar li,.ar li:first-child{background:var(--card);border:0;border-radius:24px;padding:18px 22px}
 @supports(corner-shape:squircle){.ar li{corner-shape:superellipse(1.4)}}
+
+/* accueil, toutes tailles : vraies cartes de train, centrées dans le bloc de la gare */
+.nte .grp,#favs .nte .grp,#favsA .nte .grp{display:none}
+.nte .vraie{display:grid;gap:10px}.nte .vraie .list>li{background:var(--card)}
+.nte .nl,#favs .nl,#favsA .nl{margin:22px 0 0;gap:26px}
+.nte .vraie .lab{padding-left:23px}
+.nte .vraie~.vide{display:none}
+@media(max-width:1099px){.nte .vraie .list>li:nth-child(n+5){display:none}}
+@media(min-width:1100px){#favs .nte .vraie.tel{display:none}}
 </style>
 </head>
 <body>
@@ -533,7 +542,7 @@ async function accueil(){
    const p=complete(j?lireGare(j,g):[],R[g]).filter(t=>!t.sup&&reel(t)>=now()).sort((a,b)=>reel(a)-reel(b)),D=p.filter(t=>t.s=='D'),A=p.filter(t=>t.s=='A');
    const vr=(L,c,lab)=>L.length?`<div class="vraie ${c}"><p class="lab">${lab}</p><ul class="list">${L.slice(0,6).map((t,k)=>carteTrain(t,g,k)).join('')}</ul></div>`:'';
    const ea=$('a'+g);if(ea)ea.innerHTML=vr(A,'A','Arrivées')+(A.length?`<div class="grp A"><p class="lab">Arrivées</p>${A.slice(0,8).map(ligne).join('')}</div>`:'<p class="vide">Pas d’arrivée dans les 3 heures</p>');
-   el.innerHTML=vr(D,'D','Départs')+(FAV.includes(g)?(D.length?`<div class="grp D"><p class="lab">Départs</p>${D.slice(0,4).map(ligne).join('')}</div>`:'<p class="vide">Pas de départ dans les 3 heures</p>')+(A.length?`<div class="grp A"><p class="lab">Arrivées</p>${A.slice(0,4).map(ligne).join('')}</div>`:''):D.slice(0,2).map(ligne).join('')||'<p class="vide">Pas de départ dans les 3 heures</p>')}
+   el.innerHTML=vr(D,'D','Départs')+vr(A,'A tel','Arrivées')+(FAV.includes(g)?(D.length?`<div class="grp D"><p class="lab">Départs</p>${D.slice(0,4).map(ligne).join('')}</div>`:'<p class="vide">Pas de départ dans les 3 heures</p>')+(A.length?`<div class="grp A"><p class="lab">Arrivées</p>${A.slice(0,4).map(ligne).join('')}</div>`:''):D.slice(0,2).map(ligne).join('')||'<p class="vide">Pas de départ dans les 3 heures</p>')}
   if(j)$('maj').textContent=`Prochains départs en direct, relevés à ${hh(paris(new Date(j.donnee_du)).slice(11))}.`}))}
 
 /* ---------- recherche d'un train en direct ---------- */
