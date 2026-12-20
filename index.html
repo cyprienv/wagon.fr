@@ -355,6 +355,9 @@ body:has(#suivi:not([hidden])) .bvn .tv{left:264px;top:58px;bottom:auto}body:has
 
 /* aperçu des gares favorites : même hauteur de ligne, avec ou sans voie */
 .nte .grp .li{min-height:36px}.nte .grp .li>span:last-child:not(:first-child){width:36px;height:36px}
+
+/* titre des gares favorites : toujours sur une ligne, la taille s'adapte (voir ajusteTitres) */
+.nte .nh h2{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
 </head>
 <body>
@@ -474,10 +477,13 @@ let FAV=[PRINCIPALE];try{const f=JSON.parse(localStorage.getItem('voies.favoris'
 const gardeFav=()=>{try{localStorage.setItem('voies.favoris',JSON.stringify(FAV))}catch{}};
 const ETOILE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.75 5.6 6.15.9-4.45 4.35 1.05 6.12L12 16.9l-5.5 2.87 1.05-6.12L3.1 9.3l6.15-.9z"/></svg>';
 const nomG=u=>GARES[u]?.n||nom(noms?.[u]?.[0])||'Gare';
+// rétrécit le nom de la gare (32 px au plus, 18 px au moins) pour qu'il tienne sur une ligne
+function ajusteTitres(){for(const h of document.querySelectorAll('.nte .nh h2')){let f=32;h.style.fontSize=f+'px';while(h.scrollWidth>h.clientWidth+1&&f>18)h.style.fontSize=--f+'px'}}
+addEventListener('resize',()=>{cancelAnimationFrame(ajusteTitres.r);ajusteTitres.r=requestAnimationFrame(ajusteTitres)});document.fonts?.ready.then(ajusteTitres);
 function cartes(){$('favs').innerHTML=FAV.map((u,k)=>`<div class="nte" role="link" tabindex="0" data-g="${u}" style="--k:${k}"><div class="nh"><h2>${u==PRINCIPALE?'Gare de ':''}${esc(nomG(u))}</h2><button class="fav" type="button" data-f="${u}" aria-pressed="true" aria-label="Retirer ${esc(nomG(u))} des favoris">${ETOILE}</button></div><p class="sens">Départs</p><div class="nl" id="l${u}"><p class="vide">Chargement</p></div></div>`).join('')||'<p class="vide sansfav">Cherche une gare en bas, puis touche l’étoile pour la retrouver ici.</p>';
 /*d*/ void FAV.map(u=>`<div class="nte" role="link" tabindex="0" data-g="${u}"><div class="nh"><h2>${u==PRINCIPALE?'Gare de ':''}${esc(nomG(u))}</h2></div><p class="sens">Départs</p><div class="nl" id="d${u}"><p class="vide">Chargement</p></div></div>`).join('');
  $('favsA').innerHTML=FAV.map(u=>`<div class="nte" role="link" tabindex="0" data-g="${u}"><div class="nh"><h2>${u==PRINCIPALE?'Gare de ':''}${esc(nomG(u))}</h2></div><p class="sens">Arrivées</p><div class="nl" id="a${u}"><p class="vide">Chargement</p></div></div>`).join('');
- $('aut').innerHTML=[].map((u,k)=>`<button type="button" style="--k:${k}" data-g="${u}"><h3>${esc(GARES[u].b||GARES[u].n)}</h3><div class="ls" id="l${u}"><p class="vide">Chargement</p></div></button>`).join('')}
+ $('aut').innerHTML=[].map((u,k)=>`<button type="button" style="--k:${k}" data-g="${u}"><h3>${esc(GARES[u].b||GARES[u].n)}</h3><div class="ls" id="l${u}"><p class="vide">Chargement</p></div></button>`).join('');ajusteTitres()}
 // une gare hors des huit : son nom vient de noms.json, ses horaires du direct seulement
 function gareDe(u){if(GARES[u])return true;if(!/^\d{8}$/.test(u)||!noms?.[u])return false;GARES[u]={n:nom(noms[u][0]),c:{},dyn:1};return true}
 const chargeNoms=()=>noms?Promise.resolve(noms):json(BASE+'noms.json').then(x=>noms=x);
