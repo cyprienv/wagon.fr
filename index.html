@@ -286,6 +286,39 @@ body:has(#suivi:not([hidden])) .bvn .tv{left:264px;top:58px;bottom:auto}body:has
 /* page d'une gare au téléphone : titre centré, heure et étoile sur la même ligne */
 @media(max-width:899px){#gare .tete{grid-template-columns:minmax(48px,1fr) auto minmax(48px,1fr);gap:8px}#gare .tete h1{text-align:center;font-size:clamp(20px,5.6vw,26px)}#gare .tete .trc{justify-self:end;display:flex;align-items:center;flex-wrap:nowrap;gap:2px}#gare #clock{font-size:18px;white-space:nowrap}#gare .tete .fav{width:36px;height:36px}#gare .tete .fav svg{width:22px;height:22px}}
 .tete .trc{display:flex;align-items:center;gap:6px}
+
+/* maquette « 01 Home clair » (déc. 2026) : gare favorite et boutons de la barre */
+:root{--favF:#e6f6ff;--favH:#b8e6fe;--favT:#0385c9;--favD:#057cc5;--favA:#557a00;--labD:#014264;--labA:#243300;--favI:#000}
+:root.nuit{--favF:#182d3d;--favH:#23425a;--favT:#9cd8fc;--favD:#9cd8fc;--favA:#b5dc6a;--labD:#b8e6fe;--labA:#dcefc0;--favI:#fff}
+.bvn,.nte,.sansfav{border-radius:40px}.bvn{padding-left:30px}
+.nte{background:var(--favF);padding:10px 13px 26px}
+.nte .nh{background:var(--favH);border-radius:30px;min-height:66px;padding:6px 11px 6px 23px}
+.nte h2{font-size:32px;font-weight:600;line-height:1.1;color:var(--favT)}
+.nte .fav{color:var(--favD)}.nte .fav svg{width:24px;height:24px}
+.nte .sens{display:none!important}
+.nte .nl,#favs .nl,#favsA .nl{gap:38px;margin:22px 8px 0 23px}.nte .nl .grp{gap:6px}
+.nte .lab{font-size:13px;font-weight:500;line-height:18px;color:var(--labD)}.nte .A .lab{color:var(--labA)}
+.nte .li{grid-template-columns:72px 1fr auto;gap:0;font-size:16px}
+.nte .grp .li b{font-weight:400;color:var(--favD)}.nte .A .li b{color:var(--favA)}
+.nte .grp .li i{font-weight:500;color:var(--favI);padding-right:10px}
+.nte .li u{min-width:36px;height:36px;border-radius:15px;padding:0 6px;font-size:16px;font-weight:600;text-decoration:none;background:#057cc5;color:#e6f6ff}.nte .A .li u{background:#557a00;color:#f7ffe5}
+.nte .vide{color:var(--favT);padding:0 0 0 2px}
+.nte .li b .rt{color:var(--rt)}
+/* barre du bas : capsule flottante, translucide */
+.barre{left:0;right:0;margin-inline:auto;bottom:calc(11px + env(safe-area-inset-bottom));width:min(380px,calc(100% - 32px));padding:6px;border-radius:26px;background:rgba(24,45,61,.7);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);transition:width .55s cubic-bezier(.34,1.3,.64,1)}
+@media(min-width:1100px){.barre{width:min(560px,calc(100% - 32px))}}
+.barre .rech{gap:8px}
+.barre .rech input{height:39px;border-radius:20px;padding:0 16px;font-size:16px}
+.barre #cherche{width:39px;height:39px;border-radius:20px}.barre #cherche svg{width:20px;height:20px}
+.barre #trouve{margin:0 0 6px;border-radius:20px}
+@media(max-width:1099px){
+ .barre[data-m=pages]{width:calc(153px + (var(--n,4) - 1)*47px)}
+ .barre .pages{gap:8px}
+ .pages button{flex:0 0 39px;height:39px;border-radius:20px;font-size:16px;font-weight:500}
+ .pages button.on{flex:1 1 0}
+ .pages [data-p="0"]{background:#fefdf8}.pages [data-p="1"]{background:#057cc5}.pages [data-p="2"]{background:#8fcd00}.pages [data-p="3"]{background:#9b2743}
+ .pages [data-p="0"].on,.pages [data-p="0"]:not(.on){color:#000}.pages [data-p="2"].on,.pages [data-p="2"]:not(.on){color:#243300}
+}
 </style>
 </head>
 <body>
@@ -422,8 +455,8 @@ async function accueil(){
   for(const g of l){const el=$('l'+g);if(!el)continue;
    if(!j&&!R[g]){el.innerHTML='<p class="vide">Horaires indisponibles pour le moment</p>';continue}
    const p=complete(j?lireGare(j,g):[],R[g]).filter(t=>!t.sup&&reel(t)>=now()).sort((a,b)=>reel(a)-reel(b)),D=p.filter(t=>t.s=='D'),A=p.filter(t=>t.s=='A');
-   const ea=$('a'+g);if(ea)ea.innerHTML=A.length?`<div class="grp A">${A.slice(0,8).map(t=>ligne({...t,d:(/^Le /.test(t.d)?'du '+t.d.slice(3):/^Les /.test(t.d)?'des '+t.d.slice(4):/^[AEIOUYÉÈH]/i.test(t.d)?'d’'+t.d:'de '+t.d)})).join('')}</div>`:'<p class="vide">Pas d’arrivée dans les 3 heures</p>';
-   el.innerHTML=FAV.includes(g)?(D.length?`<div class="grp D">${D.slice(0,4).map(ligne).join('')}</div>`:'<p class="vide">Pas de départ dans les 3 heures</p>')+(A.length?`<div class="grp A">${A.slice(0,4).map(t=>ligne({...t,d:(/^Le /.test(t.d)?'du '+t.d.slice(3):/^Les /.test(t.d)?'des '+t.d.slice(4):/^[AEIOUYÉÈH]/i.test(t.d)?'d’'+t.d:'de '+t.d)})).join('')}</div>`:''):D.slice(0,2).map(ligne).join('')||'<p class="vide">Pas de départ dans les 3 heures</p>'}
+   const ea=$('a'+g);if(ea)ea.innerHTML=A.length?`<div class="grp A"><p class="lab">Arrivées</p>${A.slice(0,8).map(ligne).join('')}</div>`:'<p class="vide">Pas d’arrivée dans les 3 heures</p>';
+   el.innerHTML=FAV.includes(g)?(D.length?`<div class="grp D"><p class="lab">Départs</p>${D.slice(0,4).map(ligne).join('')}</div>`:'<p class="vide">Pas de départ dans les 3 heures</p>')+(A.length?`<div class="grp A"><p class="lab">Arrivées</p>${A.slice(0,4).map(ligne).join('')}</div>`:''):D.slice(0,2).map(ligne).join('')||'<p class="vide">Pas de départ dans les 3 heures</p>'}
   if(j)$('maj').textContent=`Prochains départs en direct, relevés à ${hh(paris(new Date(j.donnee_du)).slice(11))}.`}))}
 
 /* ---------- recherche d'un train en direct ---------- */
@@ -736,7 +769,7 @@ document.addEventListener('click',e=>{const f=e.target.closest('.fav');if(!f)ret
 // au téléphone, quatre pages qu'on fait glisser : accueil, départs et arrivées de la 1re gare favorite, train suivi
 let page=0,dirVoulu=null;
 const pageIci=()=>{const h=location.hash.slice(1);if(!h)return 0;if(h==FAV[0])return $('gare').classList.contains('vA')?2:1;if(suis&&h=='train-'+suis.n)return 3;return -1};
-function majBarre(){const p=pageIci(),B=document.querySelector('.barre');B.hidden=p<0;page=Math.max(0,p);for(const b of B.querySelectorAll('.pages button')){b.classList.toggle('on',+b.dataset.p==page);b.hidden=+b.dataset.p==3&&!suis||(+b.dataset.p==1||+b.dataset.p==2)&&!FAV.length}
+function majBarre(){const p=pageIci(),B=document.querySelector('.barre');B.hidden=p<0;page=Math.max(0,p);for(const b of B.querySelectorAll('.pages button')){b.classList.toggle('on',+b.dataset.p==page);b.hidden=+b.dataset.p==3&&!suis||(+b.dataset.p==1||+b.dataset.p==2)&&!FAV.length}B.style.setProperty('--n',[...B.querySelectorAll('.pages button')].filter(b=>!b.hidden).length);
  clearTimeout(majBarre.t);if(page)B.dataset.m='pages';else if(B.dataset.m)majBarre.t=setTimeout(()=>{if(!pageIci())B.dataset.m=''},420);document.body.classList.toggle('avecBarre',p>=0)}
 function vaPage(p){p=Math.max(0,Math.min(3,p));if(p==3&&!suis||(p==1||p==2)&&!FAV.length)return;const cible=p==0?'':p==3?'train-'+suis.n:FAV[0];
  if(p==1||p==2){if(location.hash.slice(1)==cible){dir(p==1?'D':'A');majBarre();return}dirVoulu=p==1?'D':'A'}
