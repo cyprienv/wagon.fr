@@ -668,7 +668,7 @@ function trainsPour(q){
   R.push({n,t,dep:a[0].d??a[0].a,arr:f.a??f.d,ex:n==q})}
  R.sort((a,b)=>b.ex-a.ex||a.dep-b.dep);
  const H=x=>iso(Math.floor(x/60)).slice(11);
- return R.slice(0,8).map(({n,t,dep,arr})=>{const r=Math.round((t.r||0)/60),x=t.an||t.ar.every(z=>z.x);
+ return R.slice(0,8).map(({n,t,dep,arr})=>{const pr=t.ar.find(z=>!z.x&&(z.a??z.d)+(z.ra??z.rd??0)>=s),rz=pr&&(pr.ra!=null||pr.rd!=null)?Math.max(pr.ra??-1e9,pr.rd??-1e9):t.r,r=Math.max(0,Math.round((rz||0)/60)),x=t.an||t.ar.every(z=>z.x);
   return`<li><button type="button" data-n="${esc(n)}"><b>${esc(nom(t.on))} à ${esc(nom(t.dn))}</b><span class="e ${x||r>0?'ko':'ok'}">${x?'Supprimé':r>0?`+${r} min`:'À l’heure'}</span><span class="${teinte(type(n,t.p))}"><em></em>${esc(type(n,t.p))} ${esc(n)}</span><span class="e">${H(dep)} – ${H(arr)}</span></button></li>`}).join('')+(R.length?'':`<li><span>Aucun train trouvé. Un train apparaît environ une heure avant son départ.</span></li>`)}
 $('train').oninput=()=>{clearTimeout(tq);tq=setTimeout(cherche,250)};
 // recherche de l'accueil : mêmes résultats, juste sous le champ
@@ -736,7 +736,7 @@ const dans=m=>m<1?'Maintenant':m<60?`${m} min`:`${Math.floor(m/60)} h ${String(m
 const TRAIN='<svg viewBox="0 0 44 34" aria-hidden="true"><path d="M6 5h18c9 0 14 10 14 16 0 4-2 6-6 6H6z" fill="#fff" style="stroke:var(--t)" stroke-width="4" stroke-linejoin="round" paint-order="stroke"/><path d="M10 10h6v6h-6zM19 10h5c4 0 6 3 7.500 6H19z" style="fill:var(--t)"/><path d="M6 21h31" style="stroke:var(--t)" stroke-width="2"/></svg>';
 function etat(t){ // où en est le train
  const M=min(tous.jour+'T00:00'),n=Date.now()/6e4-(Date.now()/6e4-now())+(Date.now()/1000%60)/60;
- const st=t.ar.filter(x=>!x.x).map(x=>({u:x.s,v:x.v,p:x.p,a:M+Math.floor(((x.a??x.d)+(x.ra??(x.a==null?x.rd:0)??0))/60),d:M+Math.floor(((x.d??x.a)+(x.rd??x.ra??0))/60)}));
+ const st=t.ar.filter(x=>!x.x).map(x=>({u:x.s,v:x.v,p:x.p,a:M+Math.floor(((x.a??x.d)+(x.ra??(x.a==null?x.rd:0)??0))/60),d:M+Math.floor(((x.d??x.a)+(x.rd??x.ra??0))/60),r:x.ra!=null||x.rd!=null?Math.round(Math.max(x.ra??-1e9,x.rd??-1e9)/60):null})); // r : retard prévu à cette gare (min)
  if(st.length<2)return null;
  let i=st.findIndex(x=>x.a>n&&!x.p);if(i<0)i=st.length; // prochain arrêt
  const parti=i>0,pas=1/(st.length-1);
@@ -792,7 +792,7 @@ const POS={87481002:[47.2175,-1.5419],87484006:[47.4645,-.5567],87396002:[47.995
 const pos=u=>noms?.[u]?.length==3?noms[u].slice(1):POS[u];
 const nomCourt=x=>x.length<29?`<i>${esc(x)}</i>`:esc(x);
 async function fiche(t,e,num,accueil){const trajet=`${nomCourt(nom(t.on)+'\u00a0–')} ${nomCourt(nom(t.dn))}`;
- const{st,i,parti,quai,n,D,F,av,reste}=e,k=quai>=0?quai:i,x=st[k],H=m=>iso(m).slice(11),ret=Math.round((t.r||0)/60),der=st.length-1;
+ const{st,i,parti,quai,n,D,F,av,reste}=e,k=quai>=0?quai:i,x=st[k],H=m=>iso(m).slice(11),der=st.length-1,ret=Math.max(0,(x||st[der])?.r??Math.round((t.r||0)/60)); // retard à la gare affichée, le même que les horaires
  const C=(q,v)=>v?coteDe(t,st,q):'';
  let voie=x?.v,est=false;
  const arret=x&&k>0&&k<der?x.d-x.a:0,c=x&&!est?C(k,voie):'';
