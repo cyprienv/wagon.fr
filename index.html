@@ -482,6 +482,10 @@ html,body{overflow-x:clip}
 /* gares favorites : titre réduit de 40 %, bandeau plus fin */
 .nte h2{font-size:19px}.nte .nh{min-height:46px;border-radius:23px;padding:4px 8px 4px 20px}.nte .fav{width:36px;height:36px}.nte .fav svg{width:20px;height:20px}
 .nte .vraie .lab{padding-left:20px}
+
+/* page d'une gare : plus de montée depuis le bas, juste un fondu rapide */
+#gare.entre :is(.tete,.outils,.cols h2),#gare.entre .list>li{animation:fondu .22s ease both;animation-delay:0s}
+@keyframes fondu{from{opacity:0}}
 </style>
 </head>
 <body>
@@ -1019,7 +1023,8 @@ function fermeRech(){rechOuverte=false;$('train').value='';$('trouve').hidden=tr
 $('ferme').onclick=fermeRech;addEventListener('resize',()=>majBarre());
 // ordre des pages quand on glisse, le même que la barre : Accueil, Départs, Arrivées, Suivi (doigt vers la gauche → page suivante)
 const AXE=[0,1,2,3];let glisseK=0;
-function glisse(el,k){if(!el||!k||calme.matches)return;el.animate([{transform:`translateX(${k*72}px)`,opacity:0},{transform:'none',opacity:1}],{duration:420,easing:'cubic-bezier(.2,.9,.3,1)'})}
+function glisse(el,k){return; // glissement des pages retiré
+ if(!el||!k||calme.matches)return;el.animate([{transform:`translateX(${k*72}px)`,opacity:0},{transform:'none',opacity:1}],{duration:420,easing:'cubic-bezier(.2,.9,.3,1)'})}
 function vaPage(p){p=Math.max(0,Math.min(3,p));{const a=AXE.indexOf(pageIci()),b=AXE.indexOf(p);glisseK=a<0||a==b?0:Math.sign(b-a)}if((p==1||p==2)&&!FAV.length)return;const cible=p==0?'':p==3?(suis?'train-'+suis.n:'suivi'):FAV[0];
  if(p==1||p==2){if(location.hash.slice(1)==cible){dir(p==1?'D':'A');glisseK=0;majBarre();return}dirVoulu=p==1?'D':'A'}
  if(location.hash.slice(1)!=cible){if(cible)location.hash=cible;else{history.pushState(null,'',location.pathname+location.search);route()}}majBarre()}
