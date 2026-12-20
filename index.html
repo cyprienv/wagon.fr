@@ -449,6 +449,9 @@ html,body{overflow-x:clip}
  .barre .pages .loupe svg{width:21px;height:21px}
  #home{padding-bottom:90px}body.avecBarre #gare,body.avecBarre #vt{padding-bottom:90px}#num:not([hidden]){padding-bottom:calc(70px + env(safe-area-inset-bottom))}
 }
+
+#gare.bascule .list>li{animation:bascule .26s cubic-bezier(.2,.8,.3,1) both;animation-delay:calc(min(var(--k,0),8)*16ms)}
+@keyframes bascule{from{opacity:0;transform:translateX(var(--dx,14px))}}
 </style>
 </head>
 <body>
@@ -935,7 +938,8 @@ async function prevoit(n,jv){if(tous?.trains?.[n]&&!tous.trains[n].prevu)return 
 document.querySelector('.cols').onclick=e=>{const go=e.target.closest('.go');if(!go)return;const n=go.dataset.n,j=[...trains.values()].find(t=>t.n==n)?.j;lance(go.parentElement,pretTrain(n,j),()=>va('train-'+n))};
 const calme=matchMedia('(prefers-reduced-motion:reduce)');
 function anime(el){el.classList.remove('entre');void el.offsetWidth;el.classList.add('entre');clearTimeout(anime[el.id]);anime[el.id]=setTimeout(()=>el.classList.remove('entre'),1900)}
-function dir(s){open=null;$('gare').className='w v'+s;anime($('gare'));$('bD').setAttribute('aria-pressed',s=='D');$('bA').setAttribute('aria-pressed',s=='A');rendu();if(typeof majBarre=='function')majBarre()}
+// Départs ↔ Arrivées : petit glissement discret des cartes seulement (les arrivées viennent de la gauche)
+function dir(s){open=null;const g=$('gare'),avant=g.classList.contains('vA')?'A':'D';g.className='w v'+s;if(avant!=s&&!calme.matches){g.style.setProperty('--dx',s=='A'?'-14px':'14px');g.classList.remove('bascule');void g.offsetWidth;g.classList.add('bascule');clearTimeout(dir.t);dir.t=setTimeout(()=>g.classList.remove('bascule'),700)}$('bD').setAttribute('aria-pressed',s=='D');$('bA').setAttribute('aria-pressed',s=='A');rendu();if(typeof majBarre=='function')majBarre()}
 $('bD').onclick=()=>dir('D');$('bA').onclick=()=>dir('A');
 
 /* ---------- nuit : appareil en sombre, ou entre le coucher et le lever du soleil (calculés pour Nantes) ---------- */
@@ -982,7 +986,7 @@ $('ferme').onclick=fermeRech;addEventListener('resize',()=>majBarre());
 const AXE=[2,1,0,3];let glisseK=0;
 function glisse(el,k){if(!el||!k||calme.matches)return;el.animate([{transform:`translateX(${k*72}px)`,opacity:0},{transform:'none',opacity:1}],{duration:420,easing:'cubic-bezier(.2,.9,.3,1)'})}
 function vaPage(p){p=Math.max(0,Math.min(3,p));{const a=AXE.indexOf(pageIci()),b=AXE.indexOf(p);glisseK=a<0||a==b?0:Math.sign(b-a)}if((p==1||p==2)&&!FAV.length)return;const cible=p==0?'':p==3?(suis?'train-'+suis.n:'suivi'):FAV[0];
- if(p==1||p==2){if(location.hash.slice(1)==cible){dir(p==1?'D':'A');glisse($('gare'),glisseK);glisseK=0;majBarre();return}dirVoulu=p==1?'D':'A'}
+ if(p==1||p==2){if(location.hash.slice(1)==cible){dir(p==1?'D':'A');glisseK=0;majBarre();return}dirVoulu=p==1?'D':'A'}
  if(location.hash.slice(1)!=cible){if(cible)location.hash=cible;else{history.pushState(null,'',location.pathname+location.search);route()}}majBarre()}
 document.querySelector('.pages').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset.p;if(d=='r'){ouvreRech();return}if(d=='1'&&(page==1||page==2)&&pageIci()>0)return;vaPage(+d)};
 {let x0=null,y0=0;document.addEventListener('touchstart',e=>{if(e.touches.length!=1||innerWidth>=1100||e.target.closest('.barre,input,#carte,#s3d,.voie')){x0=null;return}x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
