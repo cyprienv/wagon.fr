@@ -478,6 +478,10 @@ html,body{overflow-x:clip}
 /* suivi : arrivée des blocs plus rapide */
 #pt.monte :is(.tete,#carte,#net,.dr2>*){animation-duration:.42s;animation-delay:calc(var(--e,0)*40ms)}
 #pt.monte #ar>li{animation-duration:.36s;animation-delay:calc(var(--e,0)*40ms + 60ms + var(--i,0)*18ms)}
+
+/* gares favorites : titre réduit de 40 %, bandeau plus fin */
+.nte h2{font-size:19px}.nte .nh{min-height:46px;border-radius:23px;padding:4px 8px 4px 20px}.nte .fav{width:36px;height:36px}.nte .fav svg{width:20px;height:20px}
+.nte .vraie .lab{padding-left:20px}
 </style>
 </head>
 <body>
@@ -598,8 +602,8 @@ let FAV=[PRINCIPALE];try{const f=JSON.parse(localStorage.getItem('voies.favoris'
 const gardeFav=()=>{try{localStorage.setItem('voies.favoris',JSON.stringify(FAV))}catch{}};
 const ETOILE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.75 5.6 6.15.9-4.45 4.35 1.05 6.12L12 16.9l-5.5 2.87 1.05-6.12L3.1 9.3l6.15-.9z"/></svg>';
 const nomG=u=>GARES[u]?.n||nom(noms?.[u]?.[0])||'Gare';
-// rétrécit le nom de la gare (32 px au plus, 18 px au moins) pour qu'il tienne sur une ligne
-function ajusteTitres(){for(const h of document.querySelectorAll('.nte .nh h2')){let f=32;h.style.fontSize=f+'px';while(h.scrollWidth>h.clientWidth+1&&f>18)h.style.fontSize=--f+'px'}}
+// rétrécit le nom de la gare (19 px au plus, 13 px au moins) pour qu'il tienne sur une ligne
+function ajusteTitres(){for(const h of document.querySelectorAll('.nte .nh h2')){let f=19;h.style.fontSize=f+'px';while(h.scrollWidth>h.clientWidth+1&&f>13)h.style.fontSize=--f+'px'}}
 addEventListener('resize',()=>{cancelAnimationFrame(ajusteTitres.r);ajusteTitres.r=requestAnimationFrame(ajusteTitres)});document.fonts?.ready.then(ajusteTitres);
 function cartes(){$('favs').innerHTML=FAV.map((u,k)=>`<div class="nte" role="link" tabindex="0" data-g="${u}" style="--k:${k}"><div class="nh"><h2>${u==PRINCIPALE?'Gare de ':''}${esc(nomG(u))}</h2><button class="fav" type="button" data-f="${u}" aria-pressed="true" aria-label="Retirer ${esc(nomG(u))} des favoris">${ETOILE}</button></div><p class="sens">Départs</p><div class="nl" id="l${u}"><p class="vide">Chargement</p></div></div>`).join('')||'<p class="vide sansfav">Cherche une gare en bas, puis touche l’étoile pour la retrouver ici.</p>';
 /*d*/ void FAV.map(u=>`<div class="nte" role="link" tabindex="0" data-g="${u}"><div class="nh"><h2>${u==PRINCIPALE?'Gare de ':''}${esc(nomG(u))}</h2></div><p class="sens">Départs</p><div class="nl" id="d${u}"><p class="vide">Chargement</p></div></div>`).join('');
