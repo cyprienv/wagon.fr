@@ -464,7 +464,9 @@ html,body{overflow-x:clip}
 }
 @media(max-width:1099px) and (prefers-reduced-motion:reduce){.pastille{transition:none}}
 /* trajet suivi sur l'accueil : les deux boutons toujours sur la même ligne */
-#home #suivi .ac{display:flex;gap:12px}#home #suivi .ac>button{flex:1 1 0;min-width:0;grid-column:auto;white-space:normal;line-height:1.15;padding:8px 10px}
+#home #suivi .ac{display:flex;flex-wrap:wrap;gap:12px}#home #suivi .ac>button{flex:1 1 calc(50% - 6px);min-width:0;grid-column:auto;white-space:normal;line-height:1.15;padding:8px 10px}
+/* ce que l'appli ajoute dans la rangée (texte d'alerte…) passe sur sa propre ligne */
+#home #suivi .ac>:not(button){flex:1 1 100%;min-width:0}
 
 /* barre : Accueil (tête du TGV), Gare, Suivi, petite loupe */
 @media(max-width:1099px){
