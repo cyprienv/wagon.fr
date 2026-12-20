@@ -369,7 +369,7 @@ body:has(#suivi:not([hidden])) .bvn .tv{left:264px;top:58px;bottom:auto}body:has
 /* bouton qui se remplit pendant le chargement */
 .charge{overflow:hidden;isolation:isolate}
 .charge>.inv{position:absolute;inset:0;z-index:3;box-sizing:border-box;border-radius:inherit;pointer-events:none;will-change:clip-path}
-.charge>.inv *{color:inherit!important;border-color:currentColor!important}.charge>.inv :is(u,b.q,em,.ty,.lab){background:transparent!important;box-shadow:inset 0 0 0 1.5px currentColor}
+.charge>.inv *{color:inherit!important;border-color:currentColor!important}.charge>.inv :is(u,b.q,em,.ty){background:transparent!important;box-shadow:inset 0 0 0 1.5px currentColor}
 .charge>.nez{position:absolute;z-index:4;top:-10%;bottom:-10%;width:46px;pointer-events:none;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.55) 80%,rgba(255,255,255,0));transform:skewX(-18deg);filter:blur(2px);mix-blend-mode:overlay;transition:opacity .1s}
 .charge,.charge:active{transform:none!important}
 /* page de suivi : blocs qui montent un par un */
@@ -378,6 +378,14 @@ body:has(#suivi:not([hidden])) .bvn .tv{left:264px;top:58px;bottom:auto}body:has
 #pt.monte #ar>li{animation:bloc .5s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--e,0)*85ms + 120ms + var(--i,0)*30ms)}
 @keyframes bloc{from{opacity:0;transform:translateY(60px) scale(.97)}}
 @media(prefers-reduced-motion:reduce){#pt.attente :is(.tete,#carte,#net,.dr2>*){opacity:1}}
+
+/* page d'une gare : en-tête puis trains qui montent un par un, comme le suivi */
+#gare.entre :is(.tete,.outils,.cols h2){animation:bloc .66s cubic-bezier(.16,1,.3,1) both}#gare.entre .outils{animation-delay:70ms}
+#gare.entre .list>li{animation:bloc .6s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(130ms + min(var(--k,0),12)*55ms)}
+/* suivi : chaque arrêt dans sa carte arrondie, avec de l'espace entre eux */
+.ar{background:none;padding:0;border-radius:0;display:grid;gap:10px}
+.ar li,.ar li:first-child{background:var(--card);border:0;border-radius:24px;padding:18px 22px}
+@supports(corner-shape:squircle){.ar li{corner-shape:superellipse(1.4)}}
 </style>
 </head>
 <body>
@@ -829,7 +837,7 @@ function liste(sens){
  let j=paris(new Date()).slice(0,10),o='',rang=0;
  for(const t of l){if(t.j!=j){j=t.j;o+=`<li class="j">${new Date(j+'T12:00Z').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'}).replace(/^./,c=>c.toUpperCase())}</li>`}
   o+=carteTrain(t,G,rang++)}
- $('l'+sens).innerHTML=o||`<li class="v">${!liveAt&&!panne?'Chargement des trains':panne&&!data?'Aucun train reçu pour le moment.':'Aucun train à venir pour le moment.'}</li>`}
+ const html=o||`<li class="v">${!liveAt&&!panne?'Chargement des trains':panne&&!data?'Aucun train reçu pour le moment.':'Aucun train à venir pour le moment.'}</li>`;const L=$('l'+sens);if(L.dataset.h!=html){L.innerHTML=html;L.dataset.h=html}}
 // un train pas encore dans le direct : on bâtit son trajet prévu avec les horaires de la gare (arrêts avant et après)
 // trajet complet prévu (horaires SNCF publiés par le relevé, rangés par les deux derniers chiffres du numéro)
 const paquets={};const trajetPrevu=n=>{const k=String(+n%100).padStart(2,'0'),j=paris(new Date()).slice(0,10);return paquets[k]??=(async()=>{ // horaires théoriques : un téléchargement par jour, gardé dans le téléphone
@@ -852,7 +860,7 @@ async function prevoit(n,jv){if(tous?.trains?.[n]&&!tous.trains[n].prevu)return 
  tous??={jour:base,trains:{}};tous.trains[n]={prevu:1,o:st[0].s,de:st.at(-1).s,on:A?A.d:GARES[G].n,dn:D?D.d:GARES[G].n,p:/Intercit/.test(x.t)?'longDistance':/TER/.test(x.t)?'regionalRail':'highSpeedRail',r:0,ar:st};return true}
 document.querySelector('.cols').onclick=e=>{const go=e.target.closest('.go');if(!go)return;const n=go.dataset.n,j=[...trains.values()].find(t=>t.n==n)?.j;lance(go.parentElement,pretTrain(n,j),()=>va('train-'+n))};
 const calme=matchMedia('(prefers-reduced-motion:reduce)');
-function anime(el){el.classList.remove('entre');void el.offsetWidth;el.classList.add('entre');clearTimeout(anime[el.id]);anime[el.id]=setTimeout(()=>el.classList.remove('entre'),1300)}
+function anime(el){el.classList.remove('entre');void el.offsetWidth;el.classList.add('entre');clearTimeout(anime[el.id]);anime[el.id]=setTimeout(()=>el.classList.remove('entre'),1900)}
 function dir(s){open=null;$('gare').className='w v'+s;anime($('gare'));$('bD').setAttribute('aria-pressed',s=='D');$('bA').setAttribute('aria-pressed',s=='A');rendu();if(typeof majBarre=='function')majBarre()}
 $('bD').onclick=()=>dir('D');$('bA').onclick=()=>dir('A');
 
@@ -868,7 +876,7 @@ json(BASE+'marques.json').then(m=>{marques=m;homeAt=0;tour();dessine()}).catch((
 let T=null;
 let vu=null,depuis='';
 function route(){const cle=location.hash,debut0=vu===null,change=!debut0&&vu!=cle,avant=vu,y=scrollY,faire=()=>{const g0=G;if(change&&/^#train-/.test(cle)&&!/^#train-/.test(avant||''))depuis=avant||'';aller();if(g0&&connu[g0])connu[g0].y=y;if(change&&G&&/^#train-/.test(avant||'')&&connu[G]?.y)scrollTo(0,connu[G].y);if(change||debut0)anime($(G?'gare':T?'pt':location.hash=='#suivi'?'num':'home'))};vu=cle;
- if(change&&document.startViewTransition&&!calme.matches&&!document.hidden&&!/^#train-/.test(cle))document.startViewTransition(faire);else faire()}
+ if(change&&document.startViewTransition&&!calme.matches&&!document.hidden&&!/^#(train-|\d{8}$)/.test(cle))document.startViewTransition(faire);else faire()}
 function aller(){const h=location.hash.slice(1);if(/^\d{8}$/.test(h)&&!GARES[h]&&!noms){chargeNoms().then(()=>aller(),()=>{});return}gareDe(h);const g=GARES[h]?h:null,tr=(location.hash.match(/^#train-(\d{1,7})$/)||[])[1];
  const pv=h=='suivi';if(pv&&suis){location.replace('#train-'+suis.n);return}$('num').hidden=!pv;if(pv){document.title='Votre train – Wagon';numMaj()}
  $('home').hidden=!!g||!!tr||pv;$('pt').hidden=!tr;$('gare').hidden=!g;
