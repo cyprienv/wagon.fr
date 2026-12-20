@@ -976,7 +976,11 @@ function majBarre(){const p=pageIci(),B=document.querySelector('.barre');page=Ma
  const n=p==3&&T?T:suis?.n,tr=n&&tous?.trains?.[n],teinteSuivi=tr?teinte(type(n,tr.p)):'inoui';
  const avant=B.querySelector('.pages button.on')?.dataset.p,sensT=glisseK||majBarre.k||1;majBarre.k=0;
  for(const b of B.querySelectorAll('.pages button')){const d=b.dataset.p;b.classList.toggle('on',p>=0&&(+d==p||d=='1'&&p==2));b.classList.toggle('A',d=='1'&&p==2);if(d=='3')b.className=b.className.replace(/\b(inoui|tgv|ouigo|ic|ter|tram|trans)\b/g,'').trim()+' '+teinteSuivi;if(d=='1')b.hidden=!FAV.length}
- {const n=B.querySelector('.pages button.on');if(n&&n.dataset.p!=avant&&avant!=null&&!calme.matches){const ic=n.querySelector('svg');ic.getAnimations().forEach(a=>a.cancel());ic.animate([{transform:'translateX(0)',opacity:1},{transform:`translateX(${-sensT*170}%)`,opacity:1,offset:.42,easing:'steps(1,end)'},{transform:`translateX(${sensT*170}%)`,opacity:1,offset:.43},{transform:'translateX(0)',opacity:1}],{duration:560,easing:'cubic-bezier(.5,0,.2,1)'})}}
+ {const n=B.querySelector('.pages button.on');if(n&&n.dataset.p!=avant&&avant!=null&&!calme.matches){ // l'icône file par un bord du bouton et ressort par l'autre, comme dans un tunnel
+  const tunnel=(b,entre)=>{const ic=b?.querySelector('svg');if(!ic)return;ic.getAnimations().forEach(a=>a.cancel());const D=b.offsetWidth/2+ic.getBoundingClientRect().width,k=-sensT;
+   ic.animate(entre?[{transform:'translateX(0)',easing:'cubic-bezier(.55,0,.9,.45)'},{transform:`translateX(${k*D}px)`,offset:.45},{transform:`translateX(${-k*D}px)`,offset:.45,easing:'cubic-bezier(.15,.75,.3,1.15)'},{transform:'translateX(0)'}]
+    :[{transform:'translateX(0)',easing:'cubic-bezier(.55,0,.9,.45)'},{transform:`translateX(${k*D}px)`,offset:.45},{transform:`translateX(${-k*D}px)`,offset:.45,easing:'cubic-bezier(.2,.7,.3,1)'},{transform:'translateX(0)'}],{duration:entre?620:520})};
+  tunnel(n,1);tunnel(B.querySelector(`.pages button[data-p="${avant}"]`),0)}}
  if(tel()){B.hidden=false;B.dataset.m=rechOuverte?'':'pages'}else{B.hidden=p<0;B.dataset.m=''}
  document.body.classList.toggle('avecBarre',tel()||p>=0);document.body.classList.toggle('navIci',p>=0)}
 function ouvreRech(){rechOuverte=true;majBarre();$('train').focus()}
