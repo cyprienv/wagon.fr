@@ -598,6 +598,10 @@ html.sec.sec.sec.sec.sec:not(.nuit){--retard:#c62828}html.sec.sec.sec.sec.sec.nu
 .recharge i{position:absolute;right:22px;top:50%;width:44px;height:44px;margin-top:-22px;border-radius:22px;display:grid;place-items:center;background:var(--jcAcc,#057cc5);color:#fff}
 .nuit:not(.jc):not(.sec) .recharge i{background:#9cd8fc;color:#182d3d}
 .recharge.tourne i svg{animation:tourneR .8s linear infinite}@keyframes tourneR{to{transform:rotate(360deg)}}
+
+/* bas des pages : la place de la barre est mesurée sur l'appareil (police agrandie, barre de gestes…) */
+body.avecBarre :is(#home,#gare,#reg,#vt){padding-bottom:calc(var(--barreH,90px) + 28px)}
+body.avecBarre #num:not([hidden]){padding-bottom:calc(var(--barreH,90px) + 12px)}
 </style>
 </head>
 <body>
@@ -1228,6 +1232,8 @@ function etoile(b,ajout){const s=b?.querySelector('svg');if(!s)return;s.getAnima
 let page=0,dirVoulu=null;
 const pageIci=()=>{const h=location.hash.slice(1);if(!h)return 0;if(h==FAV[0])return $('gare').classList.contains('vA')?2:1;if(suis&&h=='train-'+suis.n||h=='suivi')return 3;if(h=='reglages')return 4;return -1};
 let rechOuverte=false;const tel=()=>innerWidth<1100;
+{const B=document.querySelector('.barre'),mesure=()=>document.documentElement.style.setProperty('--barreH',(B.hidden?0:Math.ceil(innerHeight-B.getBoundingClientRect().top))+'px');
+ if('ResizeObserver'in window)new ResizeObserver(mesure).observe(B);addEventListener('resize',mesure);mesure()}
 function majBarre(){const p=pageIci(),B=document.querySelector('.barre');page=Math.max(0,p);
  const n=p==3&&T?T:suis?.n,tr=n&&tous?.trains?.[n],teinteSuivi=tr?teinte(type(n,tr.p)):'inoui';
  const avant=B.querySelector('.pages button.on')?.dataset.p,sensT=glisseK||majBarre.k||1;majBarre.k=0;
