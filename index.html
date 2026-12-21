@@ -439,6 +439,8 @@ html,body{overflow-x:clip}
 /* page d'une gare : plus de montée depuis le bas, juste un fondu rapide */
 #gare.entre :is(.tete,.outils,.cols h2),#gare.entre .list>li{animation:fondu .22s ease both;animation-delay:0s}
 @keyframes fondu{from{opacity:0}}
+.fav.pop svg{fill:none}
+.fav svg{transition:fill .3s ease-out}
 </style>
 </head>
 <body>
@@ -931,7 +933,11 @@ function aller(){const h=location.hash.slice(1);if(/^\d{8}$/.test(h)&&!GARES[h]&
 const va=g=>{location.hash=g};
 const ouvreCarte=e=>{const go=e.target.closest('.go');if(go&&e.type=='click'){e.stopPropagation();const n=go.dataset.n;prevoit(n,go.dataset.j).catch(()=>{}).then(()=>va('train-'+n));return}const c=e.target.closest('.nte');if(c&&(e.type=='click'||e.key=='Enter'))va(c.dataset.g)};$('favs').onclick=$('favs').onkeydown=$('favsA').onclick=$('favsA').onkeydown=ouvreCarte;
 function majFav(){const b=$('favG'),on=FAV.includes(G);b.innerHTML=ETOILE;b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'Retirer des favoris':'Ajouter aux favoris')}
-document.addEventListener('click',e=>{const f=e.target.closest('.fav');if(!f)return;e.stopPropagation();e.preventDefault();const u=f.dataset.f||G;if(!u)return;const k=FAV.indexOf(u);k<0?FAV.push(u):FAV.splice(k,1);gardeFav();cartes();homeAt=0;if(G)majFav();else accueil()},true);
+document.addEventListener('click',e=>{const f=e.target.closest('.fav');if(!f)return;e.stopPropagation();e.preventDefault();const u=f.dataset.f||G;if(!u)return;const k=FAV.indexOf(u);k<0?FAV.push(u):FAV.splice(k,1);gardeFav();cartes();homeAt=0;if(G)majFav();else accueil();if(G&&!calme.matches)etoile($('favG'),k<0)},true);
+// étoile des favoris (maquette Figma) : vide, elle grossit en 0,2 s, tient 0,2 s, puis se remplit en reprenant sa taille en 0,3 s
+function etoile(b,ajout){const s=b?.querySelector('svg');if(!s)return;s.getAnimations().forEach(a=>a.cancel());clearTimeout(etoile.t);
+ if(!ajout){s.animate([{transform:'scale(.78)',easing:'cubic-bezier(.3,1.5,.6,1)'},{transform:'scale(1)'}],{duration:260});return}
+ b.classList.add('pop');s.animate([{transform:'scale(1)',easing:'ease-out'},{transform:'scale(1.28)',offset:.286},{transform:'scale(1.28)',offset:.571,easing:'ease-out'},{transform:'scale(1)'}],{duration:700});etoile.t=setTimeout(()=>b.classList.remove('pop'),400)}
 // au téléphone, quatre pages qu'on fait glisser : accueil, départs et arrivées de la 1re gare favorite, train suivi
 let page=0,dirVoulu=null;
 const pageIci=()=>{const h=location.hash.slice(1);if(!h)return 0;if(h==FAV[0])return $('gare').classList.contains('vA')?2:1;if(suis&&h=='train-'+suis.n||h=='suivi')return 3;return -1};
