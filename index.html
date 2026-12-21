@@ -11,7 +11,8 @@
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-title" content="Wagon">
 <link rel="preload" href="polices/outfit.woff2" as="font" type="font/woff2" crossorigin>
-<script>try{{const m=localStorage.getItem('voies.mode');document.documentElement.classList.add(m=='voyageur'?'vo':m=='expert'?'ex':'jc')}if(localStorage.getItem('voies.secret')=='1')document.documentElement.classList.add('sec');if(localStorage.getItem('voies.theme')=='sombre')document.documentElement.classList.add('nuit')}catch{}</script>
+<script>/* à l'ouverture on arrive toujours sur l'accueil (sauf après « Recharger Wagon ») */if(location.hash&&!/[?&]maj=/.test(location.search)&&(performance.getEntriesByType?.('navigation')[0]?.type||'navigate')!='back_forward')history.replaceState(null,'',location.pathname+location.search);
+try{{const m=localStorage.getItem('voies.mode');document.documentElement.classList.add(m=='junior'?'jc':m=='expert'?'ex':'vo')}if(localStorage.getItem('voies.secret')=='1')document.documentElement.classList.add('sec');if(localStorage.getItem('voies.theme')=='sombre')document.documentElement.classList.add('nuit')}catch{}</script>
 <style>
 @font-face{font-family:VT323;src:url(polices/vt323.woff2)format("woff2");font-display:swap}
 @font-face{font-family:Outfit;src:url(polices/outfit.woff2)format("woff2");font-display:swap;font-weight:100 900}
@@ -928,7 +929,7 @@ document.addEventListener('keydown',e=>{if($('num').hidden||e.target.closest('in
 const AVANT=20; // minutes avant l'arrivée pour prévenir
 // mode : « junior » (Junior & Cie : toutes les gares, réveil 1 h avant, trains dès la veille) ou « voyageur » (montée et descente choisies)
 // « expert » (Expert du train : pavé du numéro, toutes les gares, alerte à chaque arrivée, sans réveil)
-let MODE='junior';try{const m=localStorage.getItem('voies.mode');MODE=m=='voyageur'||m=='expert'?m:'junior'}catch{}
+let MODE='voyageur';try{const m=localStorage.getItem('voies.mode');MODE=m=='junior'||m=='expert'?m:'voyageur'}catch{} // Voyageurs par défaut
 const junior=()=>MODE=='junior',voyageur=()=>MODE=='voyageur';
 // mode secret « TGV orange » : juste visuel ; débloqué en touchant 7 fois de suite le train de l'accueil
 let SECRET=false,SECRET_VU=false;try{SECRET=localStorage.getItem('voies.secret')=='1';SECRET_VU=SECRET||localStorage.getItem('voies.secretVu')=='1'}catch{}
