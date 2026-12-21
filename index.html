@@ -450,6 +450,28 @@ html,body{overflow-x:clip}
 .nuit #hrH{color:#fff}
 body:has(#suivi:not([hidden])) .bvn .ligneT{padding-right:0}
 body:has(#suivi:not([hidden])) #hrH{position:absolute;right:28px;top:22px;font-size:20px;line-height:1.2}
+
+/* Paramètres : choix du mode */
+.regT{font-size:15px;font-weight:500;color:var(--gris);margin:26px 0 10px 6px}
+.modes{display:grid;gap:12px}
+.modes button{display:grid;gap:6px;text-align:left;background:var(--card);border-radius:26px;padding:20px 22px;box-shadow:inset 0 0 0 2px transparent;transition:box-shadow .2s,background-color .2s}
+.modes b{font-size:20px;font-weight:600;display:flex;align-items:center;gap:10px}
+.modes b::before{content:"";flex:none;width:18px;height:18px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--gris)}
+.modes span{font-size:15px;line-height:1.35;color:var(--gris)}
+.modes [aria-checked=true]{box-shadow:inset 0 0 0 2px #057cc5;background:#e6f6ff}.modes [aria-checked=true] b::before{box-shadow:inset 0 0 0 6px #057cc5}
+.nuit .modes [aria-checked=true]{background:#1d3a57;box-shadow:inset 0 0 0 2px #9cd8fc}.nuit .modes [aria-checked=true] b::before{box-shadow:inset 0 0 0 6px #9cd8fc}
+@media(max-width:1099px){.lienReg{display:none}}
+
+/* Voyageurs : choix de la montée et de la descente */
+.traj{border:0;border-radius:30px;padding:0;width:min(440px,calc(100% - 32px));background:var(--card);color:var(--ink)}
+.traj::backdrop{background:rgba(24,45,61,.45);backdrop-filter:blur(4px)}
+.traj form{display:grid;gap:14px;padding:24px 22px 20px}.traj h2{font-size:24px;font-weight:600}.traj .so{color:var(--gris);font-size:15px;margin-top:-8px}
+.traj label{display:grid;gap:6px;font-size:14px;font-weight:500;color:var(--gris)}
+.traj select{font:inherit;font-size:17px;color:var(--ink);background:var(--bg);border:0;border-radius:18px;padding:14px 16px;appearance:none}
+.traj .ac{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}.traj .ac button{height:48px;border-radius:24px;background:var(--bg);font-weight:500}
+.traj .ac button.valide{background:#057cc5;color:#fff}.nuit .traj .ac button.valide{background:#9cd8fc;color:#182d3d}
+.traj .ac button{color:var(--ink);text-align:center}
+.traj select:focus,.traj select:focus-visible,.traj button:focus-visible{outline:none;box-shadow:0 0 0 2px #057cc5}
 </style>
 </head>
 <body>
@@ -461,15 +483,24 @@ body:has(#suivi:not([hidden])) #hrH{position:absolute;right:28px;top:22px;font-s
 </div>
  <div id="favs"></div><div id="favsA"></div>
  <div class="aut" id="aut"></div>
- <footer><p id="maj"></p><p class="src"></p></footer>
+ <footer><p id="maj"></p><p><a href="#reglages" class="lienReg">Paramètres</a></p><p class="src"></p></footer>
 
 </main>
-<div class="barre"><ul id="trouve" aria-live="polite" hidden></ul><div class="rech"><button type="button" id="ferme" aria-label="Fermer la recherche"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><input id="train" type="search" inputmode="search" autocomplete="off" placeholder="Un train ? Une gare ?" aria-label="Numéro de train, ville ou gare"><button type="button" id="cherche" aria-label="Chercher"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button></div><nav class="pages" aria-label="Navigation"><i class="pastille" aria-hidden="true"></i><button type="button" data-p="0" class="on" aria-label="Accueil"><img src="nav-accueil.png" width="37" height="24" alt="" draggable="false"></button><button type="button" data-p="1" aria-label="Départs et arrivées de la gare favorite"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 4l9 6.5"/><path class="pl" d="M5 9v11.5h14V9"/><path d="M10 20.5v-4.5a2 2 0 0 1 4 0v4.5"/><circle cx="12" cy="11" r="1.6"/></svg></button><button type="button" data-p="3" aria-label="Suivi du train"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="5.5" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M8.5 5.5h7.5a3.5 3.5 0 0 1 0 7H8a3.5 3.5 0 0 0 0 7h7.5"/></svg></button><button type="button" data-p="r" class="loupe petite" aria-label="Rechercher un train ou une gare"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button></nav></div>
+<div class="barre"><ul id="trouve" aria-live="polite" hidden></ul><div class="rech"><button type="button" id="ferme" aria-label="Fermer la recherche"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><input id="train" type="search" inputmode="search" autocomplete="off" placeholder="Un train ? Une gare ?" aria-label="Numéro de train, ville ou gare"><button type="button" id="cherche" aria-label="Chercher"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button></div><nav class="pages" aria-label="Navigation"><i class="pastille" aria-hidden="true"></i><button type="button" data-p="0" class="on" aria-label="Accueil"><img src="nav-accueil.png" width="37" height="24" alt="" draggable="false"></button><button type="button" data-p="1" aria-label="Départs et arrivées de la gare favorite"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 4l9 6.5"/><path class="pl" d="M5 9v11.5h14V9"/><path d="M10 20.5v-4.5a2 2 0 0 1 4 0v4.5"/><circle cx="12" cy="11" r="1.6"/></svg></button><button type="button" data-p="3" aria-label="Suivi du train"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="5.5" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M8.5 5.5h7.5a3.5 3.5 0 0 1 0 7H8a3.5 3.5 0 0 0 0 7h7.5"/></svg></button><button type="button" data-p="4" aria-label="Paramètres"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><defs><mask id="mCle"><g transform="translate(12 12) scale(1.22) translate(-12 -12) rotate(45 12 12)"><circle cx="12" cy="6.6" r="5.4" fill="#fff"/><rect x="9.700" y="8" width="4.600" height="14.600" rx="2.300" fill="#fff"/><rect x="10.300" y="-.5" width="3.400" height="6.300" rx="1" fill="#000"/><circle cx="12" cy="19.900" r="1.250" fill="#000"/></g></mask></defs><rect width="24" height="24" fill="currentColor" mask="url(#mCle)"/></svg></button><button type="button" data-p="r" class="loupe petite" aria-label="Rechercher un train ou une gare"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button></nav></div>
 <main class="w" id="num" hidden>
  <div class="tete"><button class="rond ret0" type="button" aria-label="Retour"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M13.500 4.500L7 11l6.500 6.500"/></svg></button><h1>Votre train</h1><span></span></div>
  <div class="pave"><p class="aff" id="numA" aria-live="polite"><span class="ph">N° du train</span></p>
  <div class="tou" role="group" aria-label="Pavé numérique"><button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button><button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button><button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button><button type="button" data-k="x" aria-label="Effacer"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M8 5h12v14H8l-6-7z"/><path d="M11 9l6 6M17 9l-6 6"/></svg></button><button type="button" data-k="0">0</button><button type="button" data-k="ok" aria-label="Suivre ce train"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button></div>
  <ul id="numR" aria-live="polite"></ul></div>
+</main>
+<dialog id="traj" class="traj"></dialog>
+<main class="w" id="reg" hidden>
+ <div class="tete"><button class="rond ret0" type="button" aria-label="Retour"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M13.500 4.500L7 11l6.500 6.500"/></svg></button><h1>Paramètres</h1><span></span></div>
+ <h2 class="regT">Mode</h2>
+ <div class="modes" role="radiogroup" aria-label="Mode d’utilisation">
+  <button type="button" role="radio" data-mode="voyageur"><b>Voyageurs</b><span>Quand vous suivez un train, vous choisissez votre gare de montée et de descente. Wagon vous prévient seulement pour ces deux gares.</span></button>
+  <button type="button" role="radio" data-mode="junior"><b>Junior &amp; Cie</b><span>Alerte à chaque arrivée à quai, réveil 1 h avant le départ. Les trains se cherchent et se suivent dès la veille.</span></button>
+ </div>
 </main>
 <main class="w ter" id="pt" hidden>
  <div class="tete"><button class="rond ret0" type="button" aria-label="Retour"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M13.500 4.500L7 11l6.500 6.500"/></svg></button><h1 id="ptN"></h1><span class="b3"><button id="b3d" type="button" aria-pressed="false" hidden>3D</button></span></div>
@@ -624,7 +655,16 @@ async function cherche(inp=$('train'),ou=$('trouve')){
  el.gs=gs;if(!tous)el.innerHTML=gs+'<li><span>Recherche des trains en cours</span></li>';
  try{await chargeTous()}catch{if(!tous){el.innerHTML='<li><span>Le direct ne répond pas. Réessaie dans un instant.</span></li>';return}}
  if(q!=plat(inp.value.trim()))return;
- el.innerHTML=el.gs+trainsPour(q)}
+ el.innerHTML=el.gs+trainsPour(q);ajoutePrevus(el,q,()=>q==plat(inp.value.trim())&&!el.hidden)}
+// Junior & Cie : le numéro exact cherché aussi dans les horaires prévus d'aujourd'hui et de demain (bien avant le départ)
+async function prevusPour(q){if(!junior()||!/^\d{3,6}$/.test(q))return'';const P=await trajetPrevu(q).catch(()=>null);if(!P)return'';await chargeNoms().catch(()=>{});
+ const auj=paris(new Date()).slice(0,10),H=m=>String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0'),nm=u=>nom(noms?.[u]?.[0]||''),ty=type(q,q.length>=6?'regionalRail':'highSpeedRail');let o='';
+ for(const j of Object.keys(P).sort()){const a=P[j]?.[q];if(!a||j<auj)continue;const f=a.at(-1),dep=a[0][2]??a[0][1],arr=f[1]??f[2];
+  if(j==auj&&(min(j+'T00:00')+arr<now()||tous?.trains?.[q]&&!tous.trains[q].prevu))continue; // déjà arrivé, ou déjà en direct dans la liste
+  o+=`<li><button type="button" data-n="${q}" data-j="${j}"><b>${esc(nm(a[0][0]))} à ${esc(nm(f[0]))}</b><span class="e">${j==auj?'Aujourd’hui':'Demain'}</span><span class="${teinte(ty)}"><em></em>${esc(ty)} ${q} · prévu</span><span class="e">${H(dep)} – ${H(arr)}</span></button></li>`}
+ return o}
+function ajoutePrevus(el,q,encore){prevusPour(q).then(h=>{if(!h||!encore())return;el.querySelector('li.aucun')?.remove();el.insertAdjacentHTML('beforeend',h)},()=>{})}
+const ouvreTrain=(n,j)=>(j?prevoit(n,j).catch(()=>{}):Promise.resolve()).then(()=>va('train-'+n));
 // trains en circulation dont le numéro commence par q (ou dont le trajet contient q)
 function trainsPour(q){
  const s=(now()-min(tous.jour+'T00:00'))*60,num=/^\d+$/.test(q),R=[];
@@ -634,13 +674,13 @@ function trainsPour(q){
  R.sort((a,b)=>b.ex-a.ex||a.dep-b.dep);
  const H=x=>iso(Math.floor(x/60)).slice(11);
  return R.slice(0,8).map(({n,t,dep,arr})=>{const pr=t.ar.find(z=>!z.x&&(z.a??z.d)+(z.ra??z.rd??0)>=s),rz=pr&&(pr.ra!=null||pr.rd!=null)?Math.max(pr.ra??-1e9,pr.rd??-1e9):t.r,r=Math.max(0,Math.round((rz||0)/60)),x=t.an||t.ar.every(z=>z.x);
-  return`<li><button type="button" data-n="${esc(n)}"><b>${esc(nom(t.on))} à ${esc(nom(t.dn))}</b><span class="e ${x||r>0?'ko':'ok'}">${x?'Supprimé':r>0?`+${r} min`:'À l’heure'}</span><span class="${teinte(type(n,t.p))}"><em></em>${esc(type(n,t.p))} ${esc(n)}</span><span class="e">${H(dep)} – ${H(arr)}</span></button></li>`}).join('')+(R.length?'':`<li><span>Aucun train trouvé. Un train apparaît environ une heure avant son départ.</span></li>`)}
+  return`<li><button type="button" data-n="${esc(n)}"><b>${esc(nom(t.on))} à ${esc(nom(t.dn))}</b><span class="e ${x||r>0?'ko':'ok'}">${x?'Supprimé':r>0?`+${r} min`:'À l’heure'}</span><span class="${teinte(type(n,t.p))}"><em></em>${esc(type(n,t.p))} ${esc(n)}</span><span class="e">${H(dep)} – ${H(arr)}</span></button></li>`}).join('')+(R.length?'':`<li class="aucun"><span>Aucun train trouvé. Un train apparaît environ une heure avant son départ.</span></li>`)}
 $('train').oninput=()=>{clearTimeout(tq);tq=setTimeout(cherche,250)};
 // recherche de l'accueil : mêmes résultats, juste sous le champ
 let tqH=0;$('trainH').oninput=()=>{clearTimeout(tqH);tqH=setTimeout(()=>cherche($('trainH'),$('trouveH')),250)};$('trainH').onfocus=()=>chargeTous().catch(()=>{});
 $('trainH').onkeydown=e=>{if(e.key=='Enter'){const b=$('trouveH').querySelector('button');if(b&&!$('trouveH').hidden)b.click()}};
-$('trouveH').onclick=e=>{const b=e.target.closest('button');if(!b)return;const g=b.dataset.g,n=b.dataset.n;$('trainH').value='';$('trouveH').hidden=true;$('trainH').blur();va(g||'train-'+n)};
-$('trouve').onclick=e=>{const b=e.target.closest('button');if(!b)return;const g=b.dataset.g,n=b.dataset.n;rechOuverte=false;$('train').value='';$('trouve').hidden=true;$('train').blur();va(g||'train-'+n)};
+$('trouveH').onclick=e=>{const b=e.target.closest('button');if(!b)return;const g=b.dataset.g,n=b.dataset.n;$('trainH').value='';$('trouveH').hidden=true;$('trainH').blur();g?va(g):ouvreTrain(n,b.dataset.j)};
+$('trouve').onclick=e=>{const b=e.target.closest('button');if(!b)return;const g=b.dataset.g,n=b.dataset.n;rechOuverte=false;$('train').value='';$('trouve').hidden=true;$('train').blur();g?va(g):ouvreTrain(n,b.dataset.j)};
 $('cherche').onclick=()=>{const b=$('trouve').querySelector('button');if(b&&!$('trouve').hidden&&$('train').value.trim())b.click();else $('train').focus()};
 $('train').onfocus=()=>chargeTous().catch(()=>{});
 
@@ -658,14 +698,19 @@ function numMaj(){if(numMaj.part)return;$('numA').classList.remove('part');$('nu
  if(!q){el.innerHTML='<li><span>Tape le numéro inscrit sur ton billet, par exemple 8804.</span></li>';return}
  numQ=setTimeout(async()=>{if(!tous)el.innerHTML='<li><span>Recherche des trains en cours</span></li>';
   try{await chargeTous()}catch{if(!tous){el.innerHTML='<li><span>Le direct ne répond pas. Réessaie dans un instant.</span></li>';return}}
-  if(q==numV)el.innerHTML=trainsPour(q)},120)}
+  if(q==numV){el.innerHTML=trainsPour(q);ajoutePrevus(el,q,()=>q==numV)}},120)}
 function numTouche(k){if(numMaj.part)return;if(k=='x')numV=numV.slice(0,-1);else if(k=='ok'){const b=$('numR').querySelector('button');if(b)b.click();return}else if(numV.length<6)numV+=k;numMaj()}
 document.querySelector('#num .tou').onclick=e=>{const b=e.target.closest('button');if(b){navigator.vibrate?.(8);numTouche(b.dataset.k)}};
-$('numR').onclick=e=>{const b=e.target.closest('button');if(!b)return;const n=b.dataset.n;pretTrain(n);numV='';va('train-'+n)};
+$('numR').onclick=e=>{const b=e.target.closest('button');if(!b)return;const n=b.dataset.n;numV='';if(b.dataset.j)ouvreTrain(n,b.dataset.j);else{pretTrain(n);va('train-'+n)}};
 document.addEventListener('keydown',e=>{if($('num').hidden||e.target.closest('input')||e.metaKey||e.ctrlKey)return;if(/^\d$/.test(e.key))numTouche(e.key);else if(e.key=='Backspace')numTouche('x');else if(e.key=='Enter')numTouche('ok');else return;e.preventDefault()});
 
 /* ---------- trajet en cours ---------- */
 const AVANT=20; // minutes avant l'arrivée pour prévenir
+// mode : « junior » (Junior & Cie : toutes les gares, réveil 1 h avant, trains dès la veille) ou « voyageur » (montée et descente choisies)
+let MODE='junior';try{MODE=localStorage.getItem('voies.mode')=='voyageur'?'voyageur':'junior'}catch{}
+const junior=()=>MODE=='junior';
+function majModes(){document.querySelectorAll('.modes [data-mode]').forEach(b=>b.setAttribute('aria-checked',b.dataset.mode==MODE))}
+document.querySelector('.modes').onclick=e=>{const b=e.target.closest('[data-mode]');if(!b)return;MODE=b.dataset.mode;try{localStorage.setItem('voies.mode',MODE)}catch{}majModes();if(suis){suis.mode=MODE;garde();dessine?.()}};majModes();
 let suis=null,noms=null;try{suis=JSON.parse(localStorage.getItem('voies.suivi'))}catch{}
 if(suis){const el=$('suivi');el.hidden=false;el.className='fi att ter';el.innerHTML='<p class="g">Chargement du trajet</p>'}
 const garde=()=>{try{suis?localStorage.setItem('voies.suivi',JSON.stringify(suis)):localStorage.removeItem('voies.suivi')}catch{}if(typeof majBarre=='function')majBarre()};
@@ -686,24 +731,27 @@ async function majSuivi(){
  if(!suis)$('suivi').hidden=true;if(!suis&&!T)return;
  if(!noms)json(BASE+'noms.json').then(x=>{noms=x;dessine()}).catch(()=>{});
  try{await chargeTous()}catch{}dessine()}
+// le train suivi, s'il est connu pour son jour (aujourd'hui en direct, ou prévu, même demain)
+function trainSuivi(){const t=tous?.trains?.[suis?.n];if(!t)return null;return t.jt?(t.jt==suis.j?t:null):tous.jour==suis.j?t:null}
 function dessine(){
  if(suis&&tous&&!suis.j){suis.j=tous.jour;garde()}
+ if(suis&&tous&&!trainSuivi()&&suis.j>=tous.jour){const k=suis.n+'@'+suis.j+'@'+tous.jour;if(dessine.essai!=k){dessine.essai=k;prevoit(suis.n,suis.j).then(ok=>{if(ok)dessine()},()=>{})}}
  // arrivé au terminus : le suivi s'arrête tout seul 5 min après, même si le site était fermé à ce moment-là
- if(suis&&tous){const t=tous.jour==suis.j?tous.trains[suis.n]:null,e=t&&!t.an?etat(t):null;
+ if(suis&&tous){const t=trainSuivi(),e=t&&!t.an?etat(t):null;
   if(e&&suis.f!=e.F){suis.f=e.F;garde()}
-  if(e?e.i>=e.st.length&&now()>=e.F+5:now()>=(suis.f||0)+5){suis=null;garde()}} // la page reste accessible 5 min après l'arrivée
+  if(e?e.i>=e.st.length&&now()>=e.F+5:suis.j<tous.jour||suis.f&&suis.j==tous.jour&&now()>=suis.f+5){suis=null;garde()}} // un train prévu pas encore chargé reste suivi // la page reste accessible 5 min après l'arrivée
  pageTrain();
  const el=$('suivi');if(!suis||!tous){el.hidden=!suis;if(suis&&!tous)el.innerHTML='<h2>Trajet en cours</h2><p class="g">Le direct ne répond pas pour le moment.</p>';return}
- const t=tous.trains[suis.n];el.hidden=false;
+ const t=trainSuivi();el.hidden=false;
  const fin='<div class="ac"><button type="button" data-a="stop">Ne plus suivre</button></div>';
- if(!t||tous.jour!=suis.j){el.innerHTML=`<h2>Train ${esc(suis.n)}</h2><p class="g">Ce train n’est plus suivi en direct.</p>${fin}`;return}
+ if(!t){el.innerHTML=`<h2>Train ${esc(suis.n)}</h2><p class="g">${suis.j>=tous.jour?'Chargement des horaires prévus':'Ce train n’est plus suivi en direct.'}</p>${fin}`;return}
  el.className='fi '+teinte(type(suis.n,t.p));const e=t.an?null:etat(t),titre=`${esc(nom(t.on))} – ${esc(nom(t.dn))}`,genre=type(suis.n,t.p),libel=`${esc(genre)} ${esc(suis.n)}`;
  if(!e){el.innerHTML=`<h2>${titre}</h2><p class="g">${libel}, supprimé</p>${fin}`;return}
  const{st,i,f,parti,reste}=e,x=st[i],ret=Math.round((t.r||0)/60);
  const voie=x?.v,c=x&&voie&&i>0?coteDe(t,st,i):'';
  const H=m=>iso(m).slice(11);
- const num=suis.n;fiche(t,e,num,true).then(({h})=>{if(suis?.n!=num)return;el.innerHTML=h+`<div class="ac"><button type="button" data-a="stop">Ne plus suivre</button><button type="button" data-a="voir">Voir carte</button></div><div hidden><button type="button" data-a="notif" aria-pressed="${!!suis.notif}">${suis.notif?'Alerte activée':'Me prévenir'}</button><button type="button" data-a="stop">Ne plus suivre</button></div>${suis.msg?`<p class="no">${esc(suis.msg)}</p>`:suis.notif?`<p class="no">Alerte ${AVANT} min avant chaque gare. Garde le site ouvert : téléphone verrouillé, elle peut ne pas arriver.</p>`:''}`});
- if(x&&parti&&reste<=AVANT&&suis.notif&&!suis.dit.includes(x.u)){suis.dit.push(x.u);garde();previens(t,e,reste,nomGare(x.u,t),voie,c,H(x.a))}}
+ const num=suis.n;fiche(t,e,num,true).then(({h})=>{if(suis?.n!=num)return;el.innerHTML=h+`<div class="ac"><button type="button" data-a="stop">Ne plus suivre</button><button type="button" data-a="voir">Voir carte</button></div><div hidden><button type="button" data-a="notif" aria-pressed="${!!suis.notif}">${suis.notif?'Alerte activée':'Me prévenir'}</button><button type="button" data-a="stop">Ne plus suivre</button></div>${suis.msg?`<p class="no">${esc(suis.msg)}</p>`:suis.notif?`<p class="no">${texteAlertes()}</p>`:''}`});
+ alertes(t,e)}
 function barre(e){ // image de la barre, pour la notification
  const fond=getComputedStyle($('suivi')).getPropertyValue('--t').trim()||'#00699f',k=document.createElement('canvas');k.width=1024;k.height=256;const c=k.getContext('2d'),L=70,W=884,y=110;
  c.fillStyle=fond;c.fillRect(0,0,1024,256);const tr=(w,f)=>{c.fillStyle=f;c.beginPath();c.roundRect(L,y,w,36,18);c.fill()};tr(W,'#ffffff3d');tr(Math.max(36,W*e.f),'#ffffff');
@@ -712,12 +760,38 @@ function barre(e){ // image de la barre, pour la notification
  return k.toDataURL('image/png')}
 async function previens(t,e,m,g,voie,c,h){try{const r=await navigator.serviceWorker.ready;
  await r.showNotification(`${g} dans ${dans(m)}`,{body:`Arrivée à ${h}${voie?`, voie ${voie}`:''}${c?`, quai ${c=='2'?'des deux côtés':c=='G'?'à gauche':'à droite'}`:''}. ${nom(t.on)} – ${nom(t.dn)}`,tag:'trajet',renotify:true,icon:c?(PQF[teinte(type(t.n||suis?.n,t.p))]&&c!='2'?`quais/${PQF[teinte(type(t.n||suis?.n,t.p))]}_${c}.png`:pictoPng(c,PQC[teinte(type(t.n||suis?.n,t.p))]||'#9b2743')):'icon-192.png',badge:'icon-192.png',image:barre(e),vibrate:[200,100,200]})}catch{}}
-const suivre=()=>{suis={n:T,j:tous.jour,dit:[],notif:false};garde()};
+// alertes du train suivi, selon le mode (le mode, la montée et la descente sont aussi gardés dans voies.suivi pour l'appli)
+function texteAlertes(){if((suis?.mode||MODE)=='voyageur'){const t=trainSuivi(),st=t?.ar||[],nm=u=>nomGare(u,t||{}),mo=suis.mo||st[0]?.s,de=suis.de||st.at(-1)?.s;return`Alerte ${AVANT} min avant le départ de ${esc(nm(mo))} et avant l’arrivée à ${esc(nm(de))}.`}
+ return`Alerte ${AVANT} min avant chaque gare, et réveil 1 h avant le départ.`}
+function alertes(t,e){if(!suis?.notif)return;const{st,n}=e,H=m=>iso(m).slice(11),dit=k=>suis.dit.includes(k)||(suis.dit.push(k),garde(),false);
+ const voy=(suis.mode||MODE)=='voyageur';
+ if(!voy){ // Junior & Cie : réveil 1 h avant le départ du train, puis chaque arrivée à quai
+  const d=st[0].d-n;if(d<=60&&d>AVANT&&!dit('reveil'))notifie(`Réveil : départ dans ${dans(Math.ceil(d))}`,`${nom(t.on)} – ${nom(t.dn)}, départ à ${H(st[0].d)}${st[0].v?`, voie ${st[0].v}`:''}.`,t,e,'');
+  const{i,parti,reste}=e,x=st[i];if(x&&parti&&reste<=AVANT&&!dit(x.u))previens(t,e,reste,nomGare(x.u,t),x.v,x.v?coteDe(t,st,i):'',H(x.a));return}
+ // Voyageurs : départ de la gare de montée (redit quand la voie est annoncée), arrivée à la gare de descente
+ const im=Math.max(0,st.findIndex(x=>x.u==(suis.mo||st[0].u))),ide=st.findIndex(x=>x.u==(suis.de||st.at(-1).u)),M=st[im],r=M.d-n;
+ if(r>0&&r<=AVANT&&(!dit('mo')||M.v&&!dit('mov')))notifie(`Départ de ${nomGare(M.u,t)} dans ${dans(Math.ceil(r))}`,`${M.v?`Voie ${M.v}`:'Voie pas encore annoncée'}, départ à ${H(M.d)}. ${nom(t.on)} – ${nom(t.dn)}`,t,e,'');
+ if(ide>im&&n>M.d){const D=st[ide],a=D.a-n;if(a<=AVANT&&a>-2&&!dit('de'))previens(t,e,Math.max(0,Math.ceil(a)),nomGare(D.u,t),D.v,D.v?coteDe(t,st,ide):'',H(D.a))}}
+async function notifie(titre,corps,t,e,c){try{const r=await navigator.serviceWorker.ready;await r.showNotification(titre,{body:corps,tag:'trajet',renotify:true,icon:'icon-192.png',badge:'icon-192.png',image:barre(e),vibrate:[200,100,200]})}catch{}}
+// suivre : alertes activées d'office si le navigateur les permet (sans message d'erreur : l'appli a les siennes)
+function suivre(mo,de){const t=tous.trains[T];suis={n:T,j:t?.jt||tous.jour,dit:[],notif:false,mode:MODE,...(mo?{mo,de}:{})};garde();
+ if('Notification'in window&&navigator.serviceWorker){if(Notification.permission=='granted')suis.notif=true;else if(Notification.permission=='default')Notification.requestPermission().then(r=>{if(r=='granted'&&suis){suis.notif=true;garde();dessine()}})}garde()}
+// Voyageurs : choisir la gare de montée et de descente avant de suivre
+function choisirTrajet(){const t=tous.trains[T],e=t&&etat(t);if(!e)return suivre();const st=e.st,H=m=>iso(m).slice(11),dep=st.findIndex((x,k)=>k<st.length-1&&x.d>e.n);
+ if(dep<0)return suivre();const ici=(depuis||'').slice(1),iIci=st.findIndex((x,k)=>k>=dep&&k<st.length-1&&x.u==ici),k0=iIci>=0?iIci:dep; // par défaut : la gare d'où l'on vient
+ const opt=(a,b,sel,h)=>st.map((x,k)=>k<a||k>b?'':`<option value="${x.u}"${k==sel?' selected':''}>${esc(nomGare(x.u,t))} · ${H(h(x))}</option>`).join('');
+ const d=$('traj');d.innerHTML=`<form method="dialog"><h2>Votre trajet</h2><p class="so">${esc(type(T,t.p))} ${esc(T)} · ${esc(nom(t.on))} – ${esc(nom(t.dn))}</p>
+  <label>Je monte à<select name="mo">${opt(dep,st.length-2,k0,x=>x.d)}</select></label>
+  <label>Je descends à<select name="de">${opt(dep+1,st.length-1,st.length-1,x=>x.a)}</select></label>
+  <div class="ac"><button value="non" type="submit">Annuler</button><button value="ok" type="submit" class="valide">Suivre</button></div></form>`;
+ const f=d.querySelector('form'),mo=f.mo,de=f.de,ordre=u=>st.findIndex(x=>x.u==u);
+ mo.onchange=()=>{if(ordre(de.value)<=ordre(mo.value))de.value=st[ordre(mo.value)+1].u;[...de.options].forEach(o=>o.disabled=ordre(o.value)<=ordre(mo.value))};mo.onchange();
+ d.onclose=()=>{if(d.returnValue=='ok'){suivre(mo.value,de.value);dessine();$('fi').querySelector('[data-a=suivre]')?.focus()}};d.showModal()}
 // suivre : le train apparaît sur l'accueil ; un seul train suivi à la fois
 $('fi').onclick=$('suivi').onclick=async e=>{const a=e.target.closest('button')?.dataset.a;if(!a)return;if(a=='voir')return va('train-'+suis.n);
  if(a=='stop'){suis=null;garde();return majSuivi()}
- if(a=='suivre'){if(suis?.n==T&&suis.j==tous.jour){suis=null;garde()}else suivre();dessine();$('fi').querySelector('[data-a=suivre]')?.focus();return}
- if(a=='notif'&&T&&!(suis?.n==T&&suis.j==tous.jour))suivre();
+ if(a=='suivre'){if(suis?.n==T&&trainSuivi()){suis=null;garde()}else if(!junior())return choisirTrajet();else suivre();dessine();$('fi').querySelector('[data-a=suivre]')?.focus();return}
+ if(a=='notif'&&T&&!(suis?.n==T&&trainSuivi()))suivre();
  if(a=='notif'){suis.msg='';if(suis.notif)suis.notif=false;else if(!('Notification'in window)||!navigator.serviceWorker)suis.msg='Ce navigateur ne gère pas les notifications. Sur iPhone, ajoute d’abord le site à l’écran d’accueil.';
   else if(await Notification.requestPermission()!='granted')suis.msg='Notifications refusées. Autorise-les pour ce site dans les réglages du navigateur.';else suis.notif=true;garde();dessine()}};
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
@@ -746,7 +820,7 @@ async function pageTrain(){
  if(!T)return;const fi=$('fi'),ar=$('ar');
  if(!tous){fi.innerHTML=`<h2>${Date.now()-debut<8e3?'Recherche du train':'Le direct ne répond pas'}</h2><p class="so">${Date.now()-debut<8e3?'Un instant':'La page réessaie toute seule.'}</p>`;ar.hidden=true;cacheCarte();return}
  const t=tous.trains[T];if(!t&&!(pageTrain.essai??={})[T]){pageTrain.essai[T]=1;prevoit(T).then(ok=>{if(ok)pageTrain()},()=>{})}if(!t){rame();fi.innerHTML='<h2>Train introuvable</h2><p class="so">Un train apparaît environ une heure avant son départ et disparaît après son arrivée.</p>';ar.hidden=true;cacheCarte();entree();return}
- const moi=suis?.n==T&&suis.j==tous.jour,genre=type(T,t.p);$('ptN').textContent=genre+' '+T;{const P=$('pt'),g=['attente','monte','entre'].filter(c=>P.classList.contains(c));P.className='w '+teinte(genre);P.classList.add(...g)}rame(t);attend(t);
+ const moi=suis?.n==T&&trainSuivi()==t,genre=type(T,t.p);$('ptN').textContent=genre+' '+T;{const P=$('pt'),g=['attente','monte','entre'].filter(c=>P.classList.contains(c));P.className='w '+teinte(genre);P.classList.add(...g)}rame(t);attend(t);
  const e=t.an?null:etat(t),trajet=`${nomCourt(nom(t.on)+'\u00a0–')} ${nomCourt(nom(t.dn))}`;
  if(!e){fi.innerHTML=`<div class="l1"><b>${trajet}</b><span class="ret">Supprimé</span></div>`;ar.hidden=true;cacheCarte();entree();return}
  const{st,i,quai}=e,H=m=>iso(m).slice(11),der=st.length-1,voulu=T,{h,x,k}=await fiche(t,e,T);if(T!=voulu)return;
@@ -895,11 +969,11 @@ function liste(sens){
 const paquets={};const trajetPrevu=n=>{const k=String(+n%100).padStart(2,'0'),j=paris(new Date()).slice(0,10);return paquets[k]??=(async()=>{ // horaires théoriques : un téléchargement par jour, gardé dans le téléphone
  try{const c=JSON.parse(localStorage.getItem('voies.trajets.'+k));if(c?.j==j)return c.d}catch{}const d=await json(BASE+'trajets/'+k+'.json?'+j).catch(()=>null);
  if(d){try{for(const x of Object.keys(localStorage))if(x.startsWith('voies.trajets.')&&JSON.parse(localStorage.getItem(x)||'{}').j!=j)localStorage.removeItem(x);localStorage.setItem('voies.trajets.'+k,JSON.stringify({j,d}))}catch{}}return d})()};
-async function prevoit(n,jv){if(tous?.trains?.[n]&&!tous.trains[n].prevu)return true;const base=tous?.jour||paris(new Date()).slice(0,10);
+async function prevoit(n,jv){if(tous?.trains?.[n]&&!tous.trains[n].prevu&&(!jv||jv==tous.jour))return true;if(jv&&tous?.trains?.[n]?.jt==jv)return true;const base=tous?.jour||paris(new Date()).slice(0,10);
  const P=await trajetPrevu(n);let ar=null,jour=null;if(P)for(const j of jv?[jv]:Object.keys(P).sort()){const a=P[j]?.[n];if(!a)continue;const f=a.at(-1);if(!jv&&min(j+'T00:00')+(f[1]??f[2])<now())continue;ar=a;jour=j;break}
  if(ar){await chargeNoms().catch(()=>{});const dec=Math.round((Date.parse(jour)-Date.parse(base))/1000),ici=G?[...trains.values()].find(t=>t.n==n&&t.j==jour&&t.v):null;
   const st=ar.map(([u,a,d])=>({s:u,...(a!=null?{a:a*60+dec}:{}),...(d!=null?{d:d*60+dec}:{}),...(ici&&u==G?{v:ici.v}:{})}));delete st[0].a;delete st.at(-1).d;const nm=u=>nom(noms?.[u]?.[0]||'');
-  tous??={jour:base,trains:{}};tous.trains[n]={prevu:1,o:st[0].s,de:st.at(-1).s,on:nm(st[0].s),dn:nm(st.at(-1).s),p:String(n).length>=6?'regionalRail':'highSpeedRail',r:0,ar:st};return true}
+  tous??={jour:base,trains:{}};tous.trains[n]={prevu:1,jt:jour,o:st[0].s,de:st.at(-1).s,on:nm(st[0].s),dn:nm(st.at(-1).s),p:String(n).length>=6?'regionalRail':'highSpeedRail',r:0,ar:st};return true}
  if(!G)return false;const L=[...trains.values()].filter(t=>t.n==n&&!t.sup);if(!L.length)return false;
  await chargeNoms().catch(()=>{});const idx=new Map(Object.entries(noms||{}).map(([u,v])=>[plat(v[0]),u])),uic=nm=>idx.get(plat(nm));
  const D=L.find(t=>t.s=='D'),A=L.find(t=>t.s=='A'&&(!D||t.j==D.j)),x=D||A,dec=Math.round((Date.parse(x.j)-Date.parse(base))/1000);
@@ -928,11 +1002,11 @@ json(BASE+'marques.json').then(m=>{marques=m;homeAt=0;tour();dessine()}).catch((
 /* ---------- navigation : #87481002 ouvre une gare ---------- */
 let T=null;
 let vu=null,depuis='';
-function route(){const cle=location.hash,debut0=vu===null,change=!debut0&&vu!=cle,avant=vu,y=scrollY,faire=()=>{const g0=G;if(change&&/^#train-/.test(cle)&&!/^#train-/.test(avant||''))depuis=avant||'';aller();if(g0&&connu[g0])connu[g0].y=y;if(change&&G&&/^#train-/.test(avant||'')&&connu[G]?.y)scrollTo(0,connu[G].y);if(change||debut0)anime($(G?'gare':T?'pt':location.hash=='#suivi'?'num':'home'));glisseK=0};vu=cle;
+function route(){const cle=location.hash,debut0=vu===null,change=!debut0&&vu!=cle,avant=vu,y=scrollY,faire=()=>{const g0=G;if(change&&/^#train-/.test(cle)&&!/^#train-/.test(avant||''))depuis=avant||'';aller();if(g0&&connu[g0])connu[g0].y=y;if(change&&G&&/^#train-/.test(avant||'')&&connu[G]?.y)scrollTo(0,connu[G].y);if(change||debut0)anime($(G?'gare':T?'pt':location.hash=='#suivi'?'num':location.hash=='#reglages'?'reg':'home'));glisseK=0};vu=cle;
  if(change&&document.startViewTransition&&!calme.matches&&!document.hidden&&!/^#(train-|\d{8}$)/.test(cle))document.startViewTransition(faire);else faire()}
 function aller(){const h=location.hash.slice(1);if(/^\d{8}$/.test(h)&&!GARES[h]&&!noms){chargeNoms().then(()=>aller(),()=>{});return}gareDe(h);const g=GARES[h]?h:null,tr=(location.hash.match(/^#train-(\d{1,7})$/)||[])[1];
- const pv=h=='suivi';if(pv&&suis){location.replace('#train-'+suis.n);return}$('num').hidden=!pv;if(pv){document.title='Votre train – Wagon';numMaj()}
- $('home').hidden=!!g||!!tr||pv;$('pt').hidden=!tr;$('gare').hidden=!g;
+ const pv=h=='suivi',rg=h=='reglages';$('reg').hidden=!rg;if(rg)document.title='Paramètres – Wagon';if(pv&&suis){location.replace('#train-'+suis.n);return}$('num').hidden=!pv;if(pv){document.title='Votre train – Wagon';numMaj()}
+ $('home').hidden=!!g||!!tr||pv||rg;$('pt').hidden=!tr;$('gare').hidden=!g;
  if(g!=G){if(G)connu[G]={data,trains,liveAt,prevuAt};
   G=g;open=data=null;trains=new Map();liveAt=prevuAt=0;panne=false;
   const c=g&&connu[g];if(c&&Date.now()-c.liveAt<9e5){if(c.trains){({data,trains,liveAt,prevuAt}=c)}else if(c.direct){c.direct.forEach(pose);liveAt=c.liveAt}}scrollTo(0,0);
@@ -949,7 +1023,7 @@ function etoile(b,ajout){const s=b?.querySelector('svg');if(!s)return;s.getAnima
  b.classList.add('pop');s.animate([{transform:'scale(1)',easing:'ease-out'},{transform:'scale(1.28)',offset:.286},{transform:'scale(1.28)',offset:.571,easing:'ease-out'},{transform:'scale(1)'}],{duration:700});etoile.t=setTimeout(()=>b.classList.remove('pop'),400)}
 // au téléphone, quatre pages qu'on fait glisser : accueil, départs et arrivées de la 1re gare favorite, train suivi
 let page=0,dirVoulu=null;
-const pageIci=()=>{const h=location.hash.slice(1);if(!h)return 0;if(h==FAV[0])return $('gare').classList.contains('vA')?2:1;if(suis&&h=='train-'+suis.n||h=='suivi')return 3;return -1};
+const pageIci=()=>{const h=location.hash.slice(1);if(!h)return 0;if(h==FAV[0])return $('gare').classList.contains('vA')?2:1;if(suis&&h=='train-'+suis.n||h=='suivi')return 3;if(h=='reglages')return 4;return -1};
 let rechOuverte=false;const tel=()=>innerWidth<1100;
 function majBarre(){const p=pageIci(),B=document.querySelector('.barre');page=Math.max(0,p);
  const n=p==3&&T?T:suis?.n,tr=n&&tous?.trains?.[n],teinteSuivi=tr?teinte(type(n,tr.p)):'inoui';
@@ -964,8 +1038,8 @@ function ouvreRech(){rechOuverte=true;majBarre();$('train').focus()}
 function fermeRech(){rechOuverte=false;$('train').value='';$('trouve').hidden=true;$('train').blur();majBarre()}
 $('ferme').onclick=fermeRech;addEventListener('resize',()=>majBarre());
 // ordre des pages quand on glisse, le même que la barre : Accueil, Départs, Arrivées, Suivi (doigt vers la gauche → page suivante)
-const AXE=[0,1,2,3];let glisseK=0;
-function vaPage(p){p=Math.max(0,Math.min(3,p));{const a=AXE.indexOf(pageIci()),b=AXE.indexOf(p);glisseK=a<0||a==b?0:Math.sign(b-a)}if((p==1||p==2)&&!FAV.length)return;const cible=p==0?'':p==3?(suis?'train-'+suis.n:'suivi'):FAV[0];
+const AXE=[0,1,2,3,4];let glisseK=0;
+function vaPage(p){p=Math.max(0,Math.min(4,p));{const a=AXE.indexOf(pageIci()),b=AXE.indexOf(p);glisseK=a<0||a==b?0:Math.sign(b-a)}if((p==1||p==2)&&!FAV.length)return;const cible=p==0?'':p==3?(suis?'train-'+suis.n:'suivi'):p==4?'reglages':FAV[0];
  if(p==1||p==2){if(location.hash.slice(1)==cible){dir(p==1?'D':'A');glisseK=0;majBarre();return}dirVoulu=p==1?'D':'A'}
  if(location.hash.slice(1)!=cible){if(cible)location.hash=cible;else{history.pushState(null,'',location.pathname+location.search);route()}}majBarre()}
 document.querySelector('.pages').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset.p;if(d=='r'){ouvreRech();return}if(d=='1'&&(page==1||page==2)&&pageIci()>0)return;vaPage(+d)};
