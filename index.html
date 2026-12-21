@@ -583,6 +583,21 @@ html.sec.sec.sec.sec.sec .traj .arrets .mo,html.sec.sec.sec.sec.sec .traj .arret
 
 .secretR{margin-top:8px}
 .couleurs button{padding:16px 22px}.couleurs b{font-size:18px}
+
+/* retards lisibles : foncés sur fond clair, clairs sur fond sombre, dans chaque thème */
+:root{--retard:#c25700}:root.nuit{--retard:#ffb612}
+html.jc:not(.nuit){--retard:#c0392b}html.jc.nuit{--retard:#ffb0c4}
+html.sec.sec.sec.sec.sec:not(.nuit){--retard:#c62828}html.sec.sec.sec.sec.sec.nuit{--retard:#ffd166}
+.late .h{font-weight:500}
+/* accueil : cartes de train bien détachées du bloc de la gare */
+:root:not(.nuit):not(.jc):not(.sec) #favsA .nte{--favF:#e8f3cf;--favH:#d3eaa6}
+:root:not(.nuit) .nte .vraie .list>li{box-shadow:0 1px 2px rgba(0,0,0,.05),0 3px 10px rgba(0,0,0,.06)}
+
+.recharge{position:relative;display:grid;gap:6px;width:100%;text-align:left;background:var(--card);border-radius:26px;padding:20px 84px 20px 22px;box-shadow:var(--ombre,none)}
+.recharge b{font-size:20px;font-weight:600}.recharge span{font-size:15px;line-height:1.35;color:var(--gris)}
+.recharge i{position:absolute;right:22px;top:50%;width:44px;height:44px;margin-top:-22px;border-radius:22px;display:grid;place-items:center;background:var(--jcAcc,#057cc5);color:#fff}
+.nuit:not(.jc):not(.sec) .recharge i{background:#9cd8fc;color:#182d3d}
+.recharge.tourne i svg{animation:tourneR .8s linear infinite}@keyframes tourneR{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
@@ -621,6 +636,8 @@ html.sec.sec.sec.sec.sec .traj .arrets .mo,html.sec.sec.sec.sec.sec .traj .arret
   <button type="button" role="radio" data-theme="clair"><b>Clair</b></button>
   <button type="button" role="radio" data-theme="sombre"><b>Sombre</b></button>
  </div>
+ <h2 class="regT">Application</h2>
+ <button type="button" class="recharge"><b>Recharger Wagon</b><span id="versionW">Récupère la dernière mise à jour du site.</span><i aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.340-5.660"/><path d="M20 4v5h-5"/></svg></i></button>
  <div class="secretR" hidden><h2 class="regT">Mode secret</h2><button type="button" class="interS" role="switch" aria-checked="false"><b>TGV orange</b><span>Les couleurs et la rame du TGV Sud-Est sur tous les trajets.</span><i></i></button></div>
 
 </main>
@@ -871,6 +888,14 @@ function basculeSecret(){SECRET=!SECRET;SECRET_VU=true;try{localStorage.setItem(
  const t=document.createElement('div');t.className='toastS';t.textContent=SECRET?'Mode TGV orange activé':'Mode TGV orange désactivé';document.body.append(t);setTimeout(()=>t.remove(),2600);navigator.vibrate?.([30,40,30])}
 {let n=0,t0=0;document.querySelector('.bvn .tv').addEventListener('click',()=>{const t=Date.now();n=t-t0<600?n+1:1;t0=t;if(n>=7){n=0;basculeSecret()}})}
 document.querySelector('.interS').onclick=basculeSecret;
+// recharger : vide la mémoire de la page (pas les rames ni la 3D), fait vérifier le service worker, puis recharge
+{const d=new Date(document.lastModified);if(!isNaN(d))$('versionW').textContent='Version du '+d.toLocaleDateString('fr-FR')+' à '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})+'. Touche pour récupérer la dernière mise à jour.'}
+document.querySelector('.recharge').onclick=async e=>{const b=e.currentTarget;b.classList.add('tourne');b.querySelector('b').textContent='Mise à jour…';
+ try{for(const k of await caches.keys())if(k=='wagon-page')await caches.delete(k)}catch{}
+ try{const r=await navigator.serviceWorker?.getRegistration();await r?.update()}catch{}
+ try{await fetch(location.pathname,{cache:'reload'})}catch{}
+ location.replace(location.pathname+'?maj='+Date.now()+'#reglages')};
+if(/[?&]maj=/.test(location.search))history.replaceState(null,'',location.pathname+location.hash);
 function majModes(){document.querySelectorAll('.modes [data-mode]').forEach(b=>b.setAttribute('aria-checked',b.dataset.mode==MODE));document.documentElement.classList.toggle('jc',MODE=='junior')}
 majSecret(true);
 // couleurs : automatique, clair ou sombre
