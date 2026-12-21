@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-title" content="Wagon">
 <link rel="preload" href="polices/outfit.woff2" as="font" type="font/woff2" crossorigin>
-<script>/* à l'ouverture on arrive toujours sur l'accueil (sauf après « Recharger Wagon ») */if(location.hash&&!/[?&]maj=/.test(location.search)&&(performance.getEntriesByType?.('navigation')[0]?.type||'navigate')!='back_forward')history.replaceState(null,'',location.pathname+location.search);
+<script>/* à l'ouverture on arrive toujours sur l'accueil (sauf après « Recharger Wagon » et quand l'appli ouvre un train depuis sa notification) */if(location.hash&&!/^#train-/.test(location.hash)&&!/[?&]maj=/.test(location.search)&&(performance.getEntriesByType?.('navigation')[0]?.type||'navigate')!='back_forward')history.replaceState(null,'',location.pathname+location.search);
 try{{const m=localStorage.getItem('voies.mode');document.documentElement.classList.add(m=='junior'?'jc':m=='expert'?'ex':'vo')}if(localStorage.getItem('voies.secret')=='1')document.documentElement.classList.add('sec');if(localStorage.getItem('voies.theme')=='sombre')document.documentElement.classList.add('nuit')}catch{}</script>
 <style>
 @font-face{font-family:VT323;src:url(polices/vt323.woff2)format("woff2");font-display:swap}
@@ -622,6 +622,12 @@ body.avecBarre #num:not([hidden]){padding-bottom:calc(var(--barreH,90px) + 12px)
 :root.vo .nte.ouvert .nh::after{transform:translateY(2px) rotate(225deg)}
 :root.vo #favs .nte .fav{margin-right:4px}
 :root.vo .nte:active{transform:none}
+
+/* Paramètres : installer Wagon (Android / iPhone) */
+.installW{display:grid;gap:12px}.installW .regT{margin-bottom:0}
+a.recharge{color:inherit;text-decoration:none}
+.etapes{margin:-2px 6px 4px;padding:4px 0 0 22px;display:grid;gap:6px;font-size:15px;line-height:1.4;color:var(--ink)}
+.etapes b{font-weight:600}
 </style>
 </head>
 <body>
@@ -668,6 +674,12 @@ body.avecBarre #num:not([hidden]){padding-bottom:calc(var(--barreH,90px) + 12px)
  </div>
  <h2 class="regT">Application</h2>
  <button type="button" class="recharge"><b>Recharger Wagon</b><span id="versionW">Récupère la dernière mise à jour du site.</span><i aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.340-5.660"/><path d="M20 4v5h-5"/></svg></i></button>
+ <div class="installW"><h2 class="regT">Installer Wagon</h2>
+  <a class="recharge" id="instA" href="Wagon.apk" download="Wagon.apk"><b>Android</b><span>Télécharge l’appli Wagon (APK) : suivi avec alertes, quai sur l’écran de verrouillage.</span><i aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></i></a>
+  <ol class="etapes" id="etA" hidden><li>Ouvre le fichier <b>Wagon.apk</b> téléchargé.</li><li>Si le téléphone le demande, autorise l’installation depuis ce navigateur.</li><li>Si une ancienne appli Wagon est installée, désinstalle-la d’abord.</li><li>Au premier lancement, accepte les notifications.</li></ol>
+  <button type="button" class="recharge" id="instI"><b>iPhone</b><span>Ajoute Wagon à ton écran d’accueil, comme une appli.</span><i aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></svg></i></button>
+  <ol class="etapes" id="etI" hidden><li>Ouvre <b>wagon.cyprienvincent.fr</b> dans <b>Safari</b>.</li><li>Touche le bouton <b>Partager</b> (le carré avec la flèche vers le haut).</li><li>Choisis <b>Sur l’écran d’accueil</b>, puis <b>Ajouter</b>.</li><li>Ouvre Wagon depuis sa nouvelle icône.</li></ol>
+ </div>
  <div class="secretR" hidden><h2 class="regT">Mode secret</h2><button type="button" class="interS" role="switch" aria-checked="false"><b>TGV orange</b><span>Les couleurs et la rame du TGV Sud-Est sur tous les trajets.</span><i></i></button></div>
 
 </main>
@@ -1247,6 +1259,9 @@ function dir(s){open=null;const g=$('gare'),avant=g.classList.contains('vA')?'A'
 $('bD').onclick=()=>dir('D');$('bA').onclick=()=>dir('A');
 
 /* ---------- nuit : appareil en sombre, ou entre le coucher et le lever du soleil (calculés pour Nantes) ---------- */
+{const z=document.querySelector('.installW'),ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1,seul=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+ if(window.WagonAppli)z.hidden=true;else{if(ios){z.append($('instA'),$('etA'));if(seul)$('instI').querySelector('span').textContent='Wagon est déjà sur ton écran d’accueil.'}
+  $('instI').onclick=()=>{$('etI').hidden=!$('etI').hidden};$('instA').addEventListener('click',()=>{$('etA').hidden=false})}}
 const sombre=matchMedia('(prefers-color-scheme:dark)');
 function nuit(){const d=new Date(),R=Math.PI/180,j=(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())-Date.UTC(d.getUTCFullYear(),0,0))/864e5,B=360/365*(j-81)*R,
  ecart=9.87*Math.sin(2*B)-7.53*Math.cos(B)-1.5*Math.sin(B),dec=23.45*Math.sin(B)*R,la=47.2*R,demi=Math.acos((Math.sin(-.833*R)-Math.sin(la)*Math.sin(dec))/(Math.cos(la)*Math.cos(dec)))/R*4,midi=720+1.55*4-ecart,m=d.getUTCHours()*60+d.getUTCMinutes();
