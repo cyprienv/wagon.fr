@@ -11,6 +11,7 @@
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-title" content="Wagon">
 <link rel="preload" href="polices/outfit.woff2" as="font" type="font/woff2" crossorigin>
+<script>try{if(localStorage.getItem('voies.mode')!='voyageur')document.documentElement.classList.add('jc')}catch{}</script>
 <style>
 @font-face{font-family:VT323;src:url(polices/vt323.woff2)format("woff2");font-display:swap}
 @font-face{font-family:Outfit;src:url(polices/outfit.woff2)format("woff2");font-display:swap;font-weight:100 900}
@@ -472,12 +473,45 @@ body:has(#suivi:not([hidden])) #hrH{position:absolute;right:28px;top:22px;font-s
 .traj .ac button.valide{background:#057cc5;color:#fff}.nuit .traj .ac button.valide{background:#9cd8fc;color:#182d3d}
 .traj .ac button{color:var(--ink);text-align:center}
 .traj select:focus,.traj select:focus-visible,.traj button:focus-visible{outline:none;box-shadow:0 0 0 2px #057cc5}
+
+/* ===== mode Junior & Cie : couleurs du logo (bleu marine #1a3f71, bordeaux #9b0c36, rose) — les couleurs des trains ne changent pas ===== */
+.logoJC{display:none}
+:root.jc{--bg:#fde7ee;--card:#fff;--bleu:#1a3f71;--vert:#9b0c36;--bvnF:#eaf1fa;--bvnT:#1a3f71;--fD:#eaf1fa;--fA:#fff0f4;--sD:#3d5a80;--sA:#7a2944;--cD:#1a3f71;--cA:#9b0c36;--nte:#eaf1fa;
+ --favF:#eaf1fa;--favH:#f8a0ba;--favT:#fff;--favD:#1a3f71;--favA:#9b0c36;--labD:#1a3f71;--labA:#9b0c36;--favI:#000;
+ --jcAcc:#1a3f71;--jcAccT:#fff;--jcPas:#eaf1fa;--jcPasT:#1a3f71;--jcPasA:#fde7ee;--jcPasAT:#9b0c36;--jcO:#9b0c36}
+:root.jc.nuit{--bg:#0e1a2e;--card:#1d3253;--bleu:#a9c1ea;--vert:#f8a0ba;--bvnF:#142542;--bvnT:#fff;--fD:#1a2f4f;--fA:#3a1a2a;--sD:#a9bcd9;--sA:#e6b3c4;--cD:#a9c1ea;--cA:#f8a0ba;--nte:#1a2f4f;--sur:#0e1a2e;
+ --favF:#142542;--favH:#9b0c36;--favT:#fff;--favD:#a9c1ea;--favA:#f8a0ba;--labD:#a9c1ea;--labA:#f8a0ba;--favI:#fff;
+ --jcAcc:#f8a0ba;--jcAccT:#1a3f71;--jcPas:#233a5e;--jcPasT:#cfe0ff;--jcPasA:#4a1a2c;--jcPasAT:#f8a0ba;--jcO:#f8a0ba}
+/* accueil : logo en haut à droite, « o » de Wagon.fr en bordeaux */
+.jc .logoJC{display:block;position:absolute;top:16px;right:20px;width:auto;height:27px}
+.jc.nuit .logoJC{content:url(logo-jc-nuit.png)}
+.jc body:has(#suivi:not([hidden])) .logoJC{display:none}
+.jc .bvn h1 .o{color:var(--jcO)}
+.jc .bvn{padding-top:30px}
+/* gares favorites : bandeau rose, titre et étoile en blanc */
+.jc .nte .fav{color:#fff}
+.jc #favsA .nte{--favF:#fff0f4;--favH:#f8a0ba;--favT:#fff}.jc.nuit #favsA .nte{--favF:#2a1622;--favH:#9b0c36}
+.jc .nte .A .li u{background:#9b0c36;color:#fff}.jc .nte .li u{background:#1a3f71;color:#fff}.jc.nuit .nte .li u{background:#a9c1ea;color:#0e1a2e}.jc.nuit .nte .A .li u{background:#f8a0ba;color:#0e1a2e}
+.jc .nte .D .li i{color:var(--bleu)}.jc .nte .A .li i{color:var(--vert)}
+/* menu du bas : pastille et loupe */
+.jc .barre .pages button.on,.jc .barre .pages button{color:var(--ink)}
+.jc .barre .pages button.on{color:var(--jcPasT)}
+.jc .barre .pages [data-p="1"].A{color:var(--jcPasAT)}
+.jc .pastille{background:var(--jcPas)}.jc .pastille.A{background:var(--jcPasA)}
+.jc .barre .pages .loupe,.jc .barre .pages .loupe.on{background:var(--jcAcc);color:var(--jcAccT);box-shadow:none}
+.jc .barre #cherche{background:var(--jcAcc);color:var(--jcAccT)}
+/* champs, choix et fenêtres */
+.jc .rechH svg{background:var(--jcAcc);color:var(--jcAccT)}
+.jc .rechH input:focus,.jc .rechH input:focus-visible,.jc .traj select:focus,.jc .traj select:focus-visible,.jc .traj button:focus-visible{box-shadow:0 0 0 2px var(--jcAcc)}
+.jc .modes [aria-checked=true]{background:var(--jcPas);box-shadow:inset 0 0 0 2px var(--jcAcc)}.jc .modes [aria-checked=true] b::before{box-shadow:inset 0 0 0 6px var(--jcAcc)}
+.jc .traj .ac button.valide{background:var(--jcAcc);color:var(--jcAccT)}
+.jc .fav{color:var(--bleu)}
 </style>
 </head>
 <body>
 <main class="w" id="home">
  <div>
-  <section class="bvn"><p><span id="salut">Bonjour</span>, bienvenue sur</p><div class="ligneT"><h1>Wagon.fr</h1><time id="hrH" aria-label="Heure"></time></div><span class="tv"><img src="rames/accueil.png" width="1900" height="150" alt=""></span></section>
+  <section class="bvn"><p><span id="salut">Bonjour</span>, bienvenue sur</p><img class="logoJC" src="logo-jc.png" width="221" height="120" alt="Junior & Cie"><div class="ligneT"><h1>Wag<span class="o">o</span>n.fr</h1><time id="hrH" aria-label="Heure"></time></div><span class="tv"><img src="rames/accueil.png" width="1900" height="150" alt=""></span></section>
   <div class="rech rechH"><input id="trainH" type="search" inputmode="search" autocomplete="off" placeholder="Une gare ? Un train ?" aria-label="Chercher une gare ou un numéro de train"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></div><ul id="trouveH" aria-live="polite" hidden></ul>
   <section id="suivi" class="ter" aria-label="Trajet en cours" hidden></section>
 </div>
@@ -709,7 +743,7 @@ const AVANT=20; // minutes avant l'arrivée pour prévenir
 // mode : « junior » (Junior & Cie : toutes les gares, réveil 1 h avant, trains dès la veille) ou « voyageur » (montée et descente choisies)
 let MODE='junior';try{MODE=localStorage.getItem('voies.mode')=='voyageur'?'voyageur':'junior'}catch{}
 const junior=()=>MODE=='junior';
-function majModes(){document.querySelectorAll('.modes [data-mode]').forEach(b=>b.setAttribute('aria-checked',b.dataset.mode==MODE))}
+function majModes(){document.querySelectorAll('.modes [data-mode]').forEach(b=>b.setAttribute('aria-checked',b.dataset.mode==MODE));document.documentElement.classList.toggle('jc',MODE=='junior')}
 document.querySelector('.modes').onclick=e=>{const b=e.target.closest('[data-mode]');if(!b)return;MODE=b.dataset.mode;try{localStorage.setItem('voies.mode',MODE)}catch{}majModes();if(suis){suis.mode=MODE;garde();dessine?.()}};majModes();
 let suis=null,noms=null;try{suis=JSON.parse(localStorage.getItem('voies.suivi'))}catch{}
 if(suis){const el=$('suivi');el.hidden=false;el.className='fi att ter';el.innerHTML='<p class="g">Chargement du trajet</p>'}
