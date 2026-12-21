@@ -515,8 +515,8 @@ body:has(#suivi:not([hidden])) #hrH{position:absolute;right:28px;top:22px;font-s
 .jc .fav{color:var(--bleu)}
 
 /* Votre train, mode Voyageurs : barre de recherche classique en haut, résultats dessous */
-.rechV,.aideV{display:none}
-:root:not(.jc) #num .rechV{display:block;margin-top:14px}
+.odV,.aideV{display:none}
+:root:not(.jc) #num .odV{display:grid}
 :root:not(.jc) #num .aideV:not([hidden]){display:block;color:var(--gris);font-size:15px;line-height:1.4;margin:14px 8px 0}
 :root:not(.jc) #num .aff,:root:not(.jc) #num .tou{display:none}
 :root:not(.jc) #num #numR{order:0;margin:12px 0 0;max-height:none}
@@ -602,6 +602,24 @@ html.sec.sec.sec.sec.sec:not(.nuit){--retard:#c62828}html.sec.sec.sec.sec.sec.nu
 /* bas des pages : la place de la barre est mesurée sur l'appareil (police agrandie, barre de gestes…) */
 body.avecBarre :is(#home,#gare,#reg,#vt){padding-bottom:calc(var(--barreH,90px) + 28px)}
 body.avecBarre #num:not([hidden]){padding-bottom:calc(var(--barreH,90px) + 12px)}
+
+/* Votre train (Voyageurs) : départ / arrivée */
+.odV{position:relative;grid-template-columns:1fr 44px;grid-template-rows:auto auto;gap:8px 10px;margin-top:14px;background:var(--card);border-radius:26px;padding:10px 10px 10px 18px;box-shadow:var(--ombre,0 2px 10px rgba(0,0,0,.06))}
+.odV .champ{grid-column:1;display:grid;gap:2px}.odV .champ+.inverse+.champ{border-top:1px solid var(--bg);padding-top:8px}
+.odV .champ span{font-size:12px;font-weight:600;color:var(--gris);text-transform:uppercase;letter-spacing:.04em}
+.odV input{border:0;background:none;font:inherit;font-size:18px;color:var(--ink);padding:2px 0 4px;outline:none;width:100%}
+.odV input::-webkit-search-cancel-button{-webkit-appearance:none}
+.odV .inverse{grid-column:2;grid-row:1/3;align-self:center;width:44px;height:44px;border-radius:22px;display:grid;place-items:center;background:var(--jcAcc,#057cc5);color:#fff}
+.nuit:not(.jc):not(.sec) .odV .inverse{background:#9cd8fc;color:#182d3d}
+#sugV{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:6;background:var(--card);border-radius:22px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.18);list-style:none;margin:0;padding:4px 0}
+#sugV button{display:block;width:100%;text-align:left;padding:12px 20px;font-size:16px}#sugV button:hover{background:var(--bg)}#sugV span{display:block;padding:12px 20px;color:var(--gris)}
+/* accueil (Voyageurs) : gares repliables */
+:root:not(.jc) .nte:not(.ouvert)>:not(.nh){display:none}
+:root:not(.jc) .nte:not(.ouvert){padding-bottom:10px}
+:root:not(.jc) .nte .nh{cursor:pointer;position:relative;padding-right:46px}
+:root:not(.jc) .nte .nh::after{content:"";position:absolute;right:20px;top:50%;width:9px;height:9px;margin-top:-7px;border-right:2.5px solid var(--favT);border-bottom:2.5px solid var(--favT);transform:rotate(45deg);transition:transform .25s}
+:root:not(.jc) .nte.ouvert .nh::after{transform:rotate(-135deg);margin-top:-2px}
+:root:not(.jc) #favs .nte .fav{margin-right:4px}
 </style>
 </head>
 <body>
@@ -619,8 +637,13 @@ body.avecBarre #num:not([hidden]){padding-bottom:calc(var(--barreH,90px) + 12px)
 <div class="barre"><ul id="trouve" aria-live="polite" hidden></ul><div class="rech"><button type="button" id="ferme" aria-label="Fermer la recherche"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><input id="train" type="search" inputmode="search" autocomplete="off" placeholder="Un train ? Une gare ?" aria-label="Numéro de train, ville ou gare"><button type="button" id="cherche" aria-label="Chercher"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button></div><nav class="pages" aria-label="Navigation"><i class="pastille" aria-hidden="true"></i><button type="button" data-p="0" class="on" aria-label="Accueil"><img src="nav-accueil.png" width="37" height="24" alt="" draggable="false"></button><button type="button" data-p="1" aria-label="Départs et arrivées de la gare favorite"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 4l9 6.5"/><path class="pl" d="M5 9v11.5h14V9"/><path d="M10 20.5v-4.5a2 2 0 0 1 4 0v4.5"/><circle cx="12" cy="11" r="1.6"/></svg></button><button type="button" data-p="3" aria-label="Suivi du train"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="5.5" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M8.5 5.5h7.5a3.5 3.5 0 0 1 0 7H8a3.5 3.5 0 0 0 0 7h7.5"/></svg></button><button type="button" data-p="4" aria-label="Paramètres"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><defs><mask id="mCle"><g transform="translate(12 12) scale(1.22) translate(-12 -12) rotate(45 12 12)"><circle cx="12" cy="6.6" r="5.4" fill="#fff"/><rect x="9.700" y="8" width="4.600" height="14.600" rx="2.300" fill="#fff"/><rect x="10.300" y="-.5" width="3.400" height="6.300" rx="1" fill="#000"/><circle cx="12" cy="19.900" r="1.250" fill="#000"/></g></mask></defs><rect width="24" height="24" fill="currentColor" mask="url(#mCle)"/></svg></button><button type="button" data-p="r" class="loupe petite" aria-label="Rechercher un train ou une gare"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button></nav></div>
 <main class="w" id="num" hidden>
  <div class="tete"><button class="rond ret0" type="button" aria-label="Retour"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M13.500 4.500L7 11l6.500 6.500"/></svg></button><h1>Votre train</h1><span></span></div>
- <div class="rech rechH rechV"><input id="trainV" type="search" inputmode="search" autocomplete="off" placeholder="Numéro de train, ville ou gare" aria-label="Chercher un train ou une gare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></div>
- <p class="aideV">Cherche ton train par son numéro, ou par sa ville de départ ou d’arrivée. Tu choisiras ensuite ta gare de montée et de descente.</p>
+ <div class="odV">
+  <label class="champ"><span>Départ</span><input id="deV" type="search" autocomplete="off" placeholder="Gare de départ" aria-label="Gare de départ"></label>
+  <button type="button" class="inverse" aria-label="Inverser départ et arrivée"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4v15M4 8l4-4 4 4M16 20V5M12 16l4 4 4-4"/></svg></button>
+  <label class="champ"><span>Arrivée</span><input id="arV" type="search" autocomplete="off" placeholder="Gare d’arrivée" aria-label="Gare d’arrivée"></label>
+  <ul id="sugV" hidden></ul>
+ </div>
+ <p class="aideV">Choisis ta gare de départ et ta gare d’arrivée : les trains directs d’aujourd’hui et de demain s’affichent.</p>
  <div class="pave"><p class="aff" id="numA" aria-live="polite"><span class="ph">N° du train</span></p>
  <div class="tou" role="group" aria-label="Pavé numérique"><button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button><button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button><button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button><button type="button" data-k="x" aria-label="Effacer"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M8 5h12v14H8l-6-7z"/><path d="M11 9l6 6M17 9l-6 6"/></svg></button><button type="button" data-k="0">0</button><button type="button" data-k="ok" aria-label="Suivre ce train"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button></div>
  <ul id="numR" aria-live="polite"></ul></div>
@@ -751,9 +774,10 @@ const nomG=u=>GARES[u]?.n||nom(noms?.[u]?.[0])||'Gare';
 // rétrécit le nom de la gare (19 px au plus, 13 px au moins) pour qu'il tienne sur une ligne
 function ajusteTitres(){for(const h of document.querySelectorAll('.nte .nh h2')){let f=19;h.style.fontSize=f+'px';while(h.scrollWidth>h.clientWidth+1&&f>13)h.style.fontSize=--f+'px'}}
 addEventListener('resize',()=>{cancelAnimationFrame(ajusteTitres.r);ajusteTitres.r=requestAnimationFrame(ajusteTitres)});document.fonts?.ready.then(ajusteTitres);
-function cartes(){$('favs').innerHTML=FAV.map((u,k)=>`<div class="nte" role="link" tabindex="0" data-g="${u}" style="--k:${k}"><div class="nh"><h2>${u==PRINCIPALE?'Gare de ':''}${esc(nomG(u))}</h2><button class="fav" type="button" data-f="${u}" aria-pressed="true" aria-label="Retirer ${esc(nomG(u))} des favoris">${ETOILE}</button></div><p class="sens">Départs</p><div class="nl" id="l${u}"><p class="vide">Chargement</p></div></div>`).join('')||'<p class="vide sansfav">Cherche une gare en bas, puis touche l’étoile pour la retrouver ici.</p>';
+const OUVERTES=new Set((()=>{try{return JSON.parse(localStorage.getItem('voies.ouvertes'))||[]}catch{return[]}})());
+function cartes(){$('favs').innerHTML=FAV.map((u,k)=>`<div class="nte${OUVERTES.has(u)?' ouvert':''}" role="link" tabindex="0" data-g="${u}" style="--k:${k}"><div class="nh" role="button" aria-expanded="${OUVERTES.has(u)}"><h2>${u==PRINCIPALE?'Gare de ':''}${esc(nomG(u))}</h2><button class="fav" type="button" data-f="${u}" aria-pressed="true" aria-label="Retirer ${esc(nomG(u))} des favoris">${ETOILE}</button></div><p class="sens">Départs</p><div class="nl" id="l${u}"><p class="vide">Chargement</p></div></div>`).join('')||'<p class="vide sansfav">Cherche une gare en bas, puis touche l’étoile pour la retrouver ici.</p>';
 /*d*/ void FAV.map(u=>`<div class="nte" role="link" tabindex="0" data-g="${u}"><div class="nh"><h2>${u==PRINCIPALE?'Gare de ':''}${esc(nomG(u))}</h2></div><p class="sens">Départs</p><div class="nl" id="d${u}"><p class="vide">Chargement</p></div></div>`).join('');
- $('favsA').innerHTML=FAV.map(u=>`<div class="nte" role="link" tabindex="0" data-g="${u}"><div class="nh"><h2>${u==PRINCIPALE?'Gare de ':''}${esc(nomG(u))}</h2></div><p class="sens">Arrivées</p><div class="nl" id="a${u}"><p class="vide">Chargement</p></div></div>`).join('');
+ $('favsA').innerHTML=FAV.map(u=>`<div class="nte${OUVERTES.has(u)?' ouvert':''}" role="link" tabindex="0" data-g="${u}"><div class="nh" role="button" aria-expanded="${OUVERTES.has(u)}"><h2>${u==PRINCIPALE?'Gare de ':''}${esc(nomG(u))}</h2></div><p class="sens">Arrivées</p><div class="nl" id="a${u}"><p class="vide">Chargement</p></div></div>`).join('');
  $('aut').innerHTML=[].map((u,k)=>`<button type="button" style="--k:${k}" data-g="${u}"><h3>${esc(GARES[u].b||GARES[u].n)}</h3><div class="ls" id="l${u}"><p class="vide">Chargement</p></div></button>`).join('');ajusteTitres()}
 // une gare hors des huit : son nom vient de noms.json, ses horaires du direct seulement
 function gareDe(u){if(GARES[u])return true;if(!/^\d{8}$/.test(u)||!noms?.[u])return false;GARES[u]={n:nom(noms[u][0]),c:{},dyn:1};return true}
@@ -802,8 +826,26 @@ async function cherche(inp=$('train'),ou=$('trouve')){
  if(!/^\d+$/.test(q)&&/\s/.test(q.trim())){const od0=deuxGares(q);if(od0){el.innerHTML=`<li class="od"><span>Horaires de ${esc(od0.nA)} à ${esc(od0.nB)}…</span></li>`+el.innerHTML;
   const r=await trajetsOD(q);if(r&&q==plat(inp.value.trim())&&!el.hidden){el.querySelector('li.od')?.remove();el.querySelector('li.aucun')?.remove();el.insertAdjacentHTML('afterbegin',r.html)}}}}
 // Voyageurs : la recherche de l'onglet « Votre train » ; une fois le train choisi, on demande la montée et la descente
-let tqV=0,choixApres=null;$('trainV').oninput=()=>{clearTimeout(tqV);const v=$('trainV').value.trim();document.querySelector('.aideV').hidden=v.length>=2;tqV=setTimeout(()=>cherche($('trainV'),$('numR')),250)};$('trainV').onfocus=()=>chargeTous().catch(()=>{});
-$('trainV').onkeydown=e=>{if(e.key=='Enter'){const b=$('numR').querySelector('button');if(b&&!$('numR').hidden)b.click()}};
+let choixApres=null;
+// Voyageurs, « Votre train » : une gare de départ, une gare d'arrivée, puis les trains directs entre les deux
+const odSel={deV:null,arV:null};let odChamp=null;
+try{const o=JSON.parse(localStorage.getItem('voies.od'));if(o?.deV&&o?.arV){Object.assign(odSel,o)}}catch{}
+const memeGare=u=>{const P=noms?.[u];if(!P)return[u];const b=plat(P[0]).replace(/\s+(tram[- ]?train|gare routiere|car)$/,'');return[u,...Object.entries(noms).filter(([k,v])=>k!=u&&/^87/.test(k)&&Math.hypot((v[1]-P[1])*111,(v[2]-P[2])*111*Math.cos(P[1]*Math.PI/180))<.8&&plat(v[0]).replace(/\s+(tram[- ]?train|gare routiere|car)$/,'')==b).map(([k])=>k)]};
+function odAffiche(){for(const k of['deV','arV']){const i=$(k);if(odSel[k]&&document.activeElement!=i)i.value=nom(noms?.[odSel[k]]?.[0]||'')}}
+async function odCherche(){const el=$('numR'),aide=document.querySelector('.aideV');if(!(odSel.deV&&odSel.arV)){el.hidden=true;aide.hidden=false;return}
+ aide.hidden=true;el.hidden=false;await chargeNoms().catch(()=>{});const nA=nom(noms?.[odSel.deV]?.[0]||''),nB=nom(noms?.[odSel.arV]?.[0]||'');
+ try{localStorage.setItem('voies.od',JSON.stringify(odSel))}catch{}
+ el.innerHTML=`<li><span>Trains de ${esc(nA)} à ${esc(nB)}…</span></li>`;try{await chargeTous()}catch{}
+ const k=odSel.deV+'>'+odSel.arV,r=await trajetsEntre({A:new Set(memeGare(odSel.deV)),B:new Set(memeGare(odSel.arV)),nA,nB});if(k==odSel.deV+'>'+odSel.arV)el.innerHTML=r.html}
+async function odSuggere(k){odChamp=k;const q=$(k).value.trim(),ul=$('sugV');odSel[k]=null;if(q.length<2){ul.hidden=true;odCherche();return}
+ await chargeNoms().catch(()=>{});if($(k).value.trim()!=q)return;const L=garesQ(q);
+ ul.innerHTML=L.map(u=>`<li><button type="button" data-u="${u}"><b>${esc(nom(noms[u][0]))}</b></button></li>`).join('')||'<li><span>Aucune gare trouvée</span></li>';ul.dataset.pour=k;ul.hidden=false}
+for(const k of['deV','arV']){let t=0;$(k).oninput=()=>{clearTimeout(t);t=setTimeout(()=>odSuggere(k),150)};$(k).onfocus=()=>{chargeNoms().catch(()=>{});chargeTous().catch(()=>{});if($(k).value.trim().length>=2&&!odSel[k])odSuggere(k)};
+ $(k).onkeydown=e=>{if(e.key=='Enter'){$('sugV').querySelector('button')?.click()}}}
+$('sugV').onclick=e=>{const b=e.target.closest('button[data-u]');if(!b)return;const k=$('sugV').dataset.pour;odSel[k]=b.dataset.u;$('sugV').hidden=true;odAffiche();
+ if(k=='deV'&&!odSel.arV)$('arV').focus();else{$(k).blur();odCherche()}};
+document.querySelector('.odV .inverse').onclick=()=>{[odSel.deV,odSel.arV]=[odSel.arV,odSel.deV];[$('deV').value,$('arV').value]=[$('arV').value,$('deV').value];odAffiche();odCherche()};
+document.addEventListener('click',e=>{if(!e.target.closest('.odV'))$('sugV').hidden=true});
 // Junior & Cie : le numéro exact cherché aussi dans les horaires prévus d'aujourd'hui et de demain (bien avant le départ)
 async function prevusPour(q,tous_modes){if(!(junior()||tous_modes)||!/^\d{3,6}$/.test(q))return'';const P=await trajetPrevu(q).catch(()=>null);if(!P)return'';await chargeNoms().catch(()=>{});
  const auj=paris(new Date()).slice(0,10),H=m=>String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0'),nm=u=>nom(noms?.[u]?.[0]||''),ty=type(q,q.length>=6?'regionalRail':'highSpeedRail');let o='';
@@ -826,7 +868,8 @@ function deuxGares(q){q=plat(q).trim();const coupes=[];const m=q.match(/^(.+?)\s
 // horaires prévus d'aujourd'hui et de demain, tous les trains (100 petits fichiers, gardés en mémoire pour la journée)
 let toutPrevu=null;const tousPrevus=()=>toutPrevu??=(async()=>{const j=paris(new Date()).slice(0,10),P={};
  await Promise.all(Array.from({length:100},(_,k)=>json(BASE+'trajets/'+String(k).padStart(2,'0')+'.json?'+j).then(d=>{for(const[jr,tr]of Object.entries(d||{}))Object.assign(P[jr]??={},tr)}).catch(()=>{})));return P})();
-async function trajetsOD(q){await chargeNoms().catch(()=>{});const od=deuxGares(q);if(!od)return null;const{A,B}=od,R=[],vus=new Set(),auj=paris(new Date()).slice(0,10),mn=now()-min(auj+'T00:00');
+async function trajetsOD(q){await chargeNoms().catch(()=>{});const od=deuxGares(q);if(!od)return null;return trajetsEntre(od)}
+async function trajetsEntre(od){const{A,B}=od,R=[],vus=new Set(),auj=paris(new Date()).slice(0,10),mn=now()-min(auj+'T00:00');
  const HH=m=>String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(Math.floor(m%60)).padStart(2,'0');
  // en circulation : horaires en direct
  if(tous)for(const[n,t]of Object.entries(tous.trains)){if(t.an||t.prevu)continue;const a=t.ar||[],ia=a.findIndex(x=>A.has(String(x.s))&&!x.x),ib=a.findIndex((x,k)=>k>ia&&B.has(String(x.s))&&!x.x);if(ia<0||ib<0)continue;
@@ -868,14 +911,14 @@ function entree(){if(!T||entree.T==T)return;entree.T=T;clearTimeout(entree.f);co
 
 /* ---------- pavé : taper le numéro d'un train ---------- */
 let numV='',numQ=0;
-function numMaj(){if(!junior()){const v=$('trainV').value.trim().length>=2;document.querySelector('.aideV').hidden=v;if(!v)$('numR').hidden=true;return}$('numR').hidden=false;if(numMaj.part)return;$('numA').classList.remove('part');$('numA').innerHTML=numV?`<b>${numV}</b>`:'<span class="ph">N° du train</span>';const el=$('numR'),q=numV;clearTimeout(numQ);
+function numMaj(){if(!junior()){chargeNoms().then(()=>{odAffiche();odCherche()},()=>odCherche());return}$('numR').hidden=false;if(numMaj.part)return;$('numA').classList.remove('part');$('numA').innerHTML=numV?`<b>${numV}</b>`:'<span class="ph">N° du train</span>';const el=$('numR'),q=numV;clearTimeout(numQ);
  if(!q){el.innerHTML='<li><span>Tape le numéro inscrit sur ton billet, par exemple 8804.</span></li>';return}
  numQ=setTimeout(async()=>{if(!tous)el.innerHTML='<li><span>Recherche des trains en cours</span></li>';
   try{await chargeTous()}catch{if(!tous){el.innerHTML='<li><span>Le direct ne répond pas. Réessaie dans un instant.</span></li>';return}}
   if(q==numV){el.innerHTML=trainsPour(q);ajoutePrevus(el,q,()=>q==numV)}},120)}
 function numTouche(k){if(numMaj.part)return;if(k=='x')numV=numV.slice(0,-1);else if(k=='ok'){const b=$('numR').querySelector('button');if(b)b.click();return}else if(numV.length<6)numV+=k;numMaj()}
 document.querySelector('#num .tou').onclick=e=>{const b=e.target.closest('button');if(b){navigator.vibrate?.(8);numTouche(b.dataset.k)}};
-$('numR').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.g){$('trainV').value='';va(b.dataset.g);return}const n=b.dataset.n;numV='';$('trainV').value='';ouvreTrain(n,b.dataset.j,b.dataset.mo,b.dataset.de)};
+$('numR').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.g){va(b.dataset.g);return}const n=b.dataset.n;numV='';ouvreTrain(n,b.dataset.j,b.dataset.mo,b.dataset.de)};
 document.addEventListener('keydown',e=>{if($('num').hidden||e.target.closest('input')||e.metaKey||e.ctrlKey)return;if(/^\d$/.test(e.key))numTouche(e.key);else if(e.key=='Backspace')numTouche('x');else if(e.key=='Enter')numTouche('ok');else return;e.preventDefault()});
 
 /* ---------- trajet en cours ---------- */
@@ -1221,7 +1264,8 @@ function aller(){const h=location.hash.slice(1);if(/^\d{8}$/.test(h)&&!GARES[h]&
  if(tr){if(T!=tr){T=tr;scrollTo(0,0);entree.T=null}document.title='Train '+tr;$('ptN').textContent='Train '+tr;pageTrain()}else{T=null;finPasse();vues()}
  tour()}
 const va=g=>{location.hash=g};
-const ouvreCarte=e=>{const go=e.target.closest('.go');if(go&&e.type=='click'){e.stopPropagation();const n=go.dataset.n;prevoit(n,go.dataset.j).catch(()=>{}).then(()=>va('train-'+n));return}const c=e.target.closest('.nte');if(c&&(e.type=='click'||e.key=='Enter'))va(c.dataset.g)};$('favs').onclick=$('favs').onkeydown=$('favsA').onclick=$('favsA').onkeydown=ouvreCarte;
+const ouvreCarte=e=>{if(!junior()&&e.type=='click'&&!e.target.closest('.fav')){const nh=e.target.closest('.nte .nh');if(nh){const g=nh.parentElement.dataset.g,o=!OUVERTES.has(g);o?OUVERTES.add(g):OUVERTES.delete(g);try{localStorage.setItem('voies.ouvertes',JSON.stringify([...OUVERTES]))}catch{}
+ document.querySelectorAll(`.nte[data-g="${g}"]`).forEach(c=>{c.classList.toggle('ouvert',o);c.querySelector('.nh').setAttribute('aria-expanded',o)});return}}const go=e.target.closest('.go');if(go&&e.type=='click'){e.stopPropagation();const n=go.dataset.n;prevoit(n,go.dataset.j).catch(()=>{}).then(()=>va('train-'+n));return}const c=e.target.closest('.nte');if(c&&(e.type=='click'||e.key=='Enter'))va(c.dataset.g)};$('favs').onclick=$('favs').onkeydown=$('favsA').onclick=$('favsA').onkeydown=ouvreCarte;
 function majFav(){const b=$('favG'),on=FAV.includes(G);b.innerHTML=ETOILE;b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'Retirer des favoris':'Ajouter aux favoris')}
 document.addEventListener('click',e=>{const f=e.target.closest('.fav');if(!f)return;e.stopPropagation();e.preventDefault();const u=f.dataset.f||G;if(!u)return;const k=FAV.indexOf(u);k<0?FAV.push(u):FAV.splice(k,1);gardeFav();cartes();homeAt=0;if(G)majFav();else accueil();if(G&&!calme.matches)etoile($('favG'),k<0)},true);
 // étoile des favoris (maquette Figma) : vide, elle grossit en 0,2 s, tient 0,2 s, puis se remplit en reprenant sa taille en 0,3 s
