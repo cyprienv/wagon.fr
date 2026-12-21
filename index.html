@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-title" content="Wagon">
 <link rel="preload" href="polices/outfit.woff2" as="font" type="font/woff2" crossorigin>
-<script>try{if(localStorage.getItem('voies.mode')!='voyageur')document.documentElement.classList.add('jc');if(localStorage.getItem('voies.secret')=='1')document.documentElement.classList.add('sec');if(localStorage.getItem('voies.theme')=='sombre')document.documentElement.classList.add('nuit')}catch{}</script>
+<script>try{{const m=localStorage.getItem('voies.mode');document.documentElement.classList.add(m=='voyageur'?'vo':m=='expert'?'ex':'jc')}if(localStorage.getItem('voies.secret')=='1')document.documentElement.classList.add('sec');if(localStorage.getItem('voies.theme')=='sombre')document.documentElement.classList.add('nuit')}catch{}</script>
 <style>
 @font-face{font-family:VT323;src:url(polices/vt323.woff2)format("woff2");font-display:swap}
 @font-face{font-family:Outfit;src:url(polices/outfit.woff2)format("woff2");font-display:swap;font-weight:100 900}
@@ -516,11 +516,11 @@ body:has(#suivi:not([hidden])) #hrH{position:absolute;right:28px;top:22px;font-s
 
 /* Votre train, mode Voyageurs : barre de recherche classique en haut, résultats dessous */
 .odV,.aideV{display:none}
-:root:not(.jc) #num .odV{display:grid}
-:root:not(.jc) #num .aideV:not([hidden]){display:block;color:var(--gris);font-size:15px;line-height:1.4;margin:14px 8px 0}
-:root:not(.jc) #num .aff,:root:not(.jc) #num .tou{display:none}
-:root:not(.jc) #num #numR{order:0;margin:12px 0 0;max-height:none;overflow:clip;overscroll-behavior:auto}
-:root:not(.jc) #num:not([hidden]){height:auto;min-height:100dvh}
+:root.vo #num .odV{display:grid}
+:root.vo #num .aideV:not([hidden]){display:block;color:var(--gris);font-size:15px;line-height:1.4;margin:14px 8px 0}
+:root.vo #num .aff,:root.vo #num .tou{display:none}
+:root.vo #num #numR{order:0;margin:12px 0 0;max-height:none;overflow:clip;overscroll-behavior:auto}
+:root.vo #num:not([hidden]){height:auto;min-height:100dvh}
 
 /* Junior & Cie : ombres douces pour détacher les blocs du fond rose */
 :root.jc{--ombre:0 1px 3px rgba(26,63,113,.08),0 8px 24px rgba(26,63,113,.10)}
@@ -614,13 +614,13 @@ body.avecBarre #num:not([hidden]){padding-bottom:calc(var(--barreH,90px) + 12px)
 #sugV{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:6;background:var(--card);border-radius:22px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.18);list-style:none;margin:0;padding:4px 0}
 #sugV button{display:block;width:100%;text-align:left;padding:12px 20px;font-size:16px}#sugV button:hover{background:var(--bg)}#sugV span{display:block;padding:12px 20px;color:var(--gris)}
 /* accueil (Voyageurs) : gares repliables */
-:root:not(.jc) .nte:not(.ouvert)>:not(.nh){display:none}
-:root:not(.jc) .nte:not(.ouvert){padding-bottom:10px}
-:root:not(.jc) .nte .nh{cursor:pointer;position:relative;padding-right:46px}
-:root:not(.jc) .nte .nh::after{content:"";position:absolute;right:20px;top:50%;width:9px;height:9px;margin-top:-5px;border-right:2.5px solid var(--favT);border-bottom:2.5px solid var(--favT);transform:translateY(-2px) rotate(45deg);transition:transform .25s}
-:root:not(.jc) .nte.ouvert .nh::after{transform:translateY(2px) rotate(225deg)}
-:root:not(.jc) #favs .nte .fav{margin-right:4px}
-:root:not(.jc) .nte:active{transform:none}
+:root.vo .nte:not(.ouvert)>:not(.nh){display:none}
+:root.vo .nte:not(.ouvert){padding-bottom:10px}
+:root.vo .nte .nh{cursor:pointer;position:relative;padding-right:46px}
+:root.vo .nte .nh::after{content:"";position:absolute;right:20px;top:50%;width:9px;height:9px;margin-top:-5px;border-right:2.5px solid var(--favT);border-bottom:2.5px solid var(--favT);transform:translateY(-2px) rotate(45deg);transition:transform .25s}
+:root.vo .nte.ouvert .nh::after{transform:translateY(2px) rotate(225deg)}
+:root.vo #favs .nte .fav{margin-right:4px}
+:root.vo .nte:active{transform:none}
 </style>
 </head>
 <body>
@@ -656,6 +656,7 @@ body.avecBarre #num:not([hidden]){padding-bottom:calc(var(--barreH,90px) + 12px)
 
  <div class="modes" role="radiogroup" aria-label="Mode d’utilisation">
   <button type="button" role="radio" data-mode="voyageur"><b>Voyageurs</b><span>Quand vous suivez un train, vous choisissez votre gare de montée et de descente. Wagon vous prévient seulement pour ces deux gares.</span></button>
+  <button type="button" role="radio" data-mode="expert"><b>Expert du train</b><span>Tapez directement le numéro du train dans Suivi. Toutes les gares du trajet, alerte avant chaque arrivée, sans réveil.</span></button>
   <button type="button" role="radio" data-mode="junior"><b>Junior &amp; Cie</b><span>Alerte à chaque arrivée à quai, réveil 1 h avant le départ. Les trains se cherchent et se suivent dès la veille.</span></button>
  </div>
  <h2 class="regT">Couleurs</h2>
@@ -699,7 +700,8 @@ const GARES={
  87271494:{n:'Aéroport Charles de Gaulle 2 TGV',b:'Charles de Gaulle TGV',c:cotes('3G 4D 5D 6G'),e:/lille|picardie|brux|tourcoing|arras|douai|lond|amsterdam|anvers|rotterdam/,o:/marne|champagne|lorraine|strasbourg|massy|lyon/},
  87212027:{n:'Strasbourg',c:cotes('1D 2G 3D 4G 5D 6G 7D 8G 9D 25D 30G 31G 32D 33G'),e:/charles|marne|reims|vendenheim|mundolsheim|bischheim|brumath|bischwiller|haguenau|paris|lorraine|champagne|metz|saverne|mommenheim|nancy|wissembourg|lauterbourg|sarrebourg|sarreguemines|luxembourg/,o:/colmar|mulhouse|selestat|entzheim|geispolsheim|graffenstaden|krimmeri|roethig|molsheim|obernai|bale|basel|kehl|offenb|karlsruhe|baden|lyon|marseille/}};
 const PRINCIPALE='87481002', API='https://api.trainnomade.fr/', RETARD=10; // minutes, comme dans voies.py
-const gh=location.hostname.match(/^(.+)\.github\.io$/), BASE=gh?`https://raw.githubusercontent.com/${gh[1]}/${location.pathname.split('/')[1]||location.hostname}/donnees/`:'data/';
+// données : sur github.io (dépôt deviné) ou sur un nom de domaine à soi (dépôt cyprienv/wagon.fr) ; data/ seulement en local
+const gh=location.hostname.match(/^(.+)\.github\.io$/), local=/^(localhost|127\.|\[?::1|$)/.test(location.hostname)||location.protocol=='file:', BASE=gh?`https://raw.githubusercontent.com/${gh[1]}/${location.pathname.split('/')[1]||location.hostname}/donnees/`:local?'data/':'https://raw.githubusercontent.com/cyprienv/wagon.fr/donnees/';
 
 const $=i=>document.getElementById(i), esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const plat=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
@@ -848,15 +850,15 @@ $('sugV').onclick=e=>{const b=e.target.closest('button[data-u]');if(!b)return;co
 document.querySelector('.odV .inverse').onclick=()=>{[odSel.deV,odSel.arV]=[odSel.arV,odSel.deV];[$('deV').value,$('arV').value]=[$('arV').value,$('deV').value];odAffiche();odCherche()};
 document.addEventListener('click',e=>{if(!e.target.closest('.odV'))$('sugV').hidden=true});
 // Junior & Cie : le numéro exact cherché aussi dans les horaires prévus d'aujourd'hui et de demain (bien avant le départ)
-async function prevusPour(q,tous_modes){if(!(junior()||tous_modes)||!/^\d{3,6}$/.test(q))return'';const P=await trajetPrevu(q).catch(()=>null);if(!P)return'';await chargeNoms().catch(()=>{});
+async function prevusPour(q,tous_modes){if(voyageur()&&!tous_modes||!/^\d{3,6}$/.test(q))return'';const P=await trajetPrevu(q).catch(()=>null);if(!P)return'';await chargeNoms().catch(()=>{});
  const auj=paris(new Date()).slice(0,10),H=m=>String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0'),nm=u=>nom(noms?.[u]?.[0]||''),ty=type(q,q.length>=6?'regionalRail':'highSpeedRail');let o='';
  for(const j of Object.keys(P).sort()){const a=P[j]?.[q];if(!a||j<auj)continue;const f=a.at(-1),dep=a[0][2]??a[0][1],arr=f[1]??f[2];
   if(j==auj&&(min(j+'T00:00')+arr<now()||tous?.trains?.[q]&&!tous.trains[q].prevu))continue; // déjà arrivé, ou déjà en direct dans la liste
   o+=`<li><button type="button" data-n="${q}" data-j="${j}"><b>${esc(nm(a[0][0]))} à ${esc(nm(f[0]))}</b><span class="e">${j==auj?'Aujourd’hui':'Demain'}</span><span class="${teinte(ty)}"><em></em>${esc(ty)} ${q} · prévu</span><span class="e">${H(dep)} – ${H(arr)}</span></button></li>`}
  return o}
-function ajoutePrevus(el,q,encore){prevusPour(q,el.id=='numR'&&!junior()).then(h=>{if(!h||!encore())return;el.querySelector('li.aucun')?.remove();el.insertAdjacentHTML('beforeend',h)},()=>{})}
+function ajoutePrevus(el,q,encore){prevusPour(q,el.id=='numR'&&voyageur()).then(h=>{if(!h||!encore())return;el.querySelector('li.aucun')?.remove();el.insertAdjacentHTML('beforeend',h)},()=>{})}
 let choixPre=null;
-const ouvreTrain=(n,j,mo,de)=>{if(!junior()){choixApres=n;choixPre=mo?{mo,de}:null}return(j?prevoit(n,j).catch(()=>{}):pretTrain(n)).then(()=>va('train-'+n))};
+const ouvreTrain=(n,j,mo,de)=>{if(voyageur()){choixApres=n;choixPre=mo?{mo,de}:null}return(j?prevoit(n,j).catch(()=>{}):pretTrain(n)).then(()=>va('train-'+n))};
 /* ---------- recherche d'un trajet entre deux gares (« angers massy », « Nantes - Paris »…) ---------- */
 // les gares dont le nom commence par (ou contient) le texte ; d'abord les plus connues
 function garesQ(x){x=plat(x).replace(/[-']/g,' ').replace(/\s+/g,' ').trim();if(x.length<3||!noms)return[];const L=[];
@@ -912,7 +914,7 @@ function entree(){if(!T||entree.T==T)return;entree.T=T;clearTimeout(entree.f);co
 
 /* ---------- pavé : taper le numéro d'un train ---------- */
 let numV='',numQ=0;
-function numMaj(){if(!junior()){chargeNoms().then(()=>{odAffiche();odCherche()},()=>odCherche());return}$('numR').hidden=false;if(numMaj.part)return;$('numA').classList.remove('part');$('numA').innerHTML=numV?`<b>${numV}</b>`:'<span class="ph">N° du train</span>';const el=$('numR'),q=numV;clearTimeout(numQ);
+function numMaj(){if(voyageur()){chargeNoms().then(()=>{odAffiche();odCherche()},()=>odCherche());return}$('numR').hidden=false;if(numMaj.part)return;$('numA').classList.remove('part');$('numA').innerHTML=numV?`<b>${numV}</b>`:'<span class="ph">N° du train</span>';const el=$('numR'),q=numV;clearTimeout(numQ);
  if(!q){el.innerHTML='<li><span>Tape le numéro inscrit sur ton billet, par exemple 8804.</span></li>';return}
  numQ=setTimeout(async()=>{if(!tous)el.innerHTML='<li><span>Recherche des trains en cours</span></li>';
   try{await chargeTous()}catch{if(!tous){el.innerHTML='<li><span>Le direct ne répond pas. Réessaie dans un instant.</span></li>';return}}
@@ -925,8 +927,9 @@ document.addEventListener('keydown',e=>{if($('num').hidden||e.target.closest('in
 /* ---------- trajet en cours ---------- */
 const AVANT=20; // minutes avant l'arrivée pour prévenir
 // mode : « junior » (Junior & Cie : toutes les gares, réveil 1 h avant, trains dès la veille) ou « voyageur » (montée et descente choisies)
-let MODE='junior';try{MODE=localStorage.getItem('voies.mode')=='voyageur'?'voyageur':'junior'}catch{}
-const junior=()=>MODE=='junior';
+// « expert » (Expert du train : pavé du numéro, toutes les gares, alerte à chaque arrivée, sans réveil)
+let MODE='junior';try{const m=localStorage.getItem('voies.mode');MODE=m=='voyageur'||m=='expert'?m:'junior'}catch{}
+const junior=()=>MODE=='junior',voyageur=()=>MODE=='voyageur';
 // mode secret « TGV orange » : juste visuel ; débloqué en touchant 7 fois de suite le train de l'accueil
 let SECRET=false,SECRET_VU=false;try{SECRET=localStorage.getItem('voies.secret')=='1';SECRET_VU=SECRET||localStorage.getItem('voies.secretVu')=='1'}catch{}
 function majSecret(debut){const r=document.documentElement;r.classList.toggle('sec',SECRET);
@@ -944,7 +947,7 @@ document.querySelector('.recharge').onclick=async e=>{const b=e.currentTarget;b.
  try{await fetch(location.pathname,{cache:'reload'})}catch{}
  location.replace(location.pathname+'?maj='+Date.now()+'#reglages')};
 if(/[?&]maj=/.test(location.search))history.replaceState(null,'',location.pathname+location.hash);
-function majModes(){document.querySelectorAll('.modes [data-mode]').forEach(b=>b.setAttribute('aria-checked',b.dataset.mode==MODE));document.documentElement.classList.toggle('jc',MODE=='junior')}
+function majModes(){document.querySelectorAll('.modes [data-mode]').forEach(b=>b.setAttribute('aria-checked',b.dataset.mode==MODE));const r=document.documentElement;r.classList.toggle('jc',MODE=='junior');r.classList.toggle('vo',MODE=='voyageur');r.classList.toggle('ex',MODE=='expert')}
 majSecret(true);
 // couleurs : automatique, clair ou sombre
 function majTheme(){let t='auto';try{t=localStorage.getItem('voies.theme')||'auto'}catch{}document.querySelectorAll('.couleurs [data-theme]').forEach(b=>b.setAttribute('aria-checked',b.dataset.theme==t))}
@@ -1001,11 +1004,11 @@ async function previens(t,e,m,g,voie,c,h){try{const r=await navigator.serviceWor
  await r.showNotification(`${g} dans ${dans(m)}`,{body:`Arrivée à ${h}${voie?`, voie ${voie}`:''}${c?`, quai ${c=='2'?'des deux côtés':c=='G'?'à gauche':'à droite'}`:''}. ${nom(t.on)} – ${nom(t.dn)}`,tag:'trajet',renotify:true,icon:c?(PQF[teinte(type(t.n||suis?.n,t.p))]&&c!='2'?`quais/${PQF[teinte(type(t.n||suis?.n,t.p))]}_${c}.png`:pictoPng(c,PQC[teinte(type(t.n||suis?.n,t.p))]||'#9b2743')):'icon-192.png',badge:'icon-192.png',image:barre(e),vibrate:[200,100,200]})}catch{}}
 // alertes du train suivi, selon le mode (le mode, la montée et la descente sont aussi gardés dans voies.suivi pour l'appli)
 function texteAlertes(){if((suis?.mode||MODE)=='voyageur'){const t=trainSuivi(),st=t?.ar||[],nm=u=>nomGare(u,t||{}),mo=suis.mo||st[0]?.s,de=suis.de||st.at(-1)?.s;return`Alerte 10 min avant le départ de ${esc(nm(mo))} et avant l’arrivée à ${esc(nm(de))}, avec la voie et le côté du quai.`}
- return`Alerte ${AVANT} min avant chaque gare, et réveil 1 h avant le départ.`}
+ return`Alerte ${AVANT} min avant chaque gare${(suis?.mode||MODE)=='expert'?'':', et réveil 1 h avant le départ'}.`}
 function alertes(t,e){if(!suis?.notif)return;const{st,n}=e,H=m=>iso(m).slice(11),dit=k=>suis.dit.includes(k)||(suis.dit.push(k),garde(),false);
  const voy=(suis.mode||MODE)=='voyageur';
- if(!voy){ // Junior & Cie : réveil 1 h avant le départ du train, puis chaque arrivée à quai
-  const d=st[0].d-n;if(d<=60&&d>AVANT&&!dit('reveil'))notifie(`Réveil : départ dans ${dans(Math.ceil(d))}`,`${nom(t.on)} – ${nom(t.dn)}, départ à ${H(st[0].d)}${st[0].v?`, voie ${st[0].v}`:''}.`,t,e,'');
+ if(!voy){ // Junior & Cie : réveil 1 h avant le départ du train, puis chaque arrivée à quai (Expert : sans le réveil)
+  const d=st[0].d-n;if((suis.mode||MODE)!='expert'&&d<=60&&d>AVANT&&!dit('reveil'))notifie(`Réveil : départ dans ${dans(Math.ceil(d))}`,`${nom(t.on)} – ${nom(t.dn)}, départ à ${H(st[0].d)}${st[0].v?`, voie ${st[0].v}`:''}.`,t,e,'');
   const{i,parti,reste}=e,x=st[i];if(x&&parti&&reste<=AVANT&&!dit(x.u))previens(t,e,reste,nomGare(x.u,t),x.v,x.v?coteDe(t,st,i):'',H(x.a));return}
  // Voyageurs : départ de la gare de montée (redit quand la voie est annoncée), arrivée à la gare de descente
  const AV=10,im=Math.max(0,st.findIndex(x=>x.u==(suis.mo??st[0].u))),ide=st.findIndex(x=>x.u==(suis.de??st.at(-1).u)),M=st[im],r=M.d-n,cM=M.v?coteDe(t,st,im):'';
@@ -1035,8 +1038,8 @@ function choisirTrajet(pre){const t=tous.trains[T],e=t&&etat(t);if(!e)return sui
 // suivre : le train apparaît sur l'accueil ; un seul train suivi à la fois
 $('fi').onclick=$('suivi').onclick=async e=>{const a=e.target.closest('button')?.dataset.a;if(!a)return;if(a=='voir')return va('train-'+suis.n);
  if(a=='stop'){suis=null;garde();return majSuivi()}
- if(a=='suivre'){if(suis?.n==T&&trainSuivi()){suis=null;garde()}else if(!junior())return choisirTrajet();else suivre();dessine();$('fi').querySelector('[data-a=suivre]')?.focus();return}
- if(a=='notif'&&T&&!(suis?.n==T&&trainSuivi())){if(!junior())return choisirTrajet();suivre()}
+ if(a=='suivre'){if(suis?.n==T&&trainSuivi()){suis=null;garde()}else if(voyageur())return choisirTrajet();else suivre();dessine();$('fi').querySelector('[data-a=suivre]')?.focus();return}
+ if(a=='notif'&&T&&!(suis?.n==T&&trainSuivi())){if(voyageur())return choisirTrajet();suivre()}
  if(a=='notif'){suis.msg='';if(suis.notif)suis.notif=false;else if(!('Notification'in window)||!navigator.serviceWorker)suis.msg='Ce navigateur ne gère pas les notifications. Sur iPhone, ajoute d’abord le site à l’écran d’accueil.';
   else if(await Notification.requestPermission()!='granted')suis.msg='Notifications refusées. Autorise-les pour ce site dans les réglages du navigateur.';else suis.notif=true;garde();dessine()}};
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
@@ -1079,7 +1082,7 @@ async function pageTrain(){
  const M=min(tous.jour+'T00:00');let q=-1;
  ar.hidden=false;const HP=(z,v)=>{const p=H(v),r=H(z);return p==r?r:`<s>${p}</s> <em class="rt">${r}</em>`};const V=voyDe(T);ar.innerHTML=t.ar.map(s=>{const b=s.x;if(!b)q++;if(V&&s.s!=suis.mo&&s.s!=suis.de)return'';const z=b?null:st[q],pa=!b&&(q<i&&q!=quai),A=z&&q>0?HP(z.a,M+Math.floor((s.a??s.d)/60)):'',d=z&&q<der?HP(z.d,M+Math.floor((s.d??s.a)/60)):'';
   return`<li class="${b?'ba':pa?'pa':q==k?'ici':''}"><div><b>${esc(nomGare(s.s,t))}</b>${b?'<br><span>Arrêt supprimé</span>':z&&A&&d&&z.d>z.a?`<br><span>${z.d-z.a} min d’arrêt</span>`:''}</div><div class="hr">${b?H(M+Math.floor((s.a??s.d)/60)):A&&d&&A!=d?`${A}<br>${d}`:A||d}</div>${z?.v?`<u>${esc(z.v)}</u>`:'<span></span>'}</li>`}).join('');
- carte(t,e,k);entree();if(choixApres==T&&!junior()){choixApres=null;const pre=choixPre;choixPre=null;if(!(suis?.n==T&&trainSuivi()))setTimeout(()=>choisirTrajet(pre),250)}}
+ carte(t,e,k);entree();if(choixApres==T&&voyageur()){choixApres=null;const pre=choixPre;choixPre=null;if(!(suis?.n==T&&trainSuivi()))setTimeout(()=>choisirTrajet(pre),250)}}
 let reseau=null;
 function litReseau(){if(reseau)return reseau;const P=[],A=[],K=new Map(),lignes=[];
  const nd=(x,y)=>{const k=x+','+y;let i=K.get(k);if(i==null){K.set(k,i=P.length);P.push([x/10,y/10]);A.push([])}return i};
@@ -1265,7 +1268,7 @@ function aller(){const h=location.hash.slice(1);if(/^\d{8}$/.test(h)&&!GARES[h]&
  if(tr){if(T!=tr){T=tr;scrollTo(0,0);entree.T=null}document.title='Train '+tr;$('ptN').textContent='Train '+tr;pageTrain()}else{T=null;finPasse();vues()}
  tour()}
 const va=g=>{location.hash=g};
-const ouvreCarte=e=>{if(!junior()&&e.type=='click'&&!e.target.closest('.fav')){const nh=e.target.closest('.nte .nh');if(nh){const g=nh.parentElement.dataset.g,o=!OUVERTES.has(g);o?OUVERTES.add(g):OUVERTES.delete(g);try{localStorage.setItem('voies.ouvertes',JSON.stringify([...OUVERTES]))}catch{}
+const ouvreCarte=e=>{if(voyageur()&&e.type=='click'&&!e.target.closest('.fav')){const nh=e.target.closest('.nte .nh');if(nh){const g=nh.parentElement.dataset.g,o=!OUVERTES.has(g);o?OUVERTES.add(g):OUVERTES.delete(g);try{localStorage.setItem('voies.ouvertes',JSON.stringify([...OUVERTES]))}catch{}
  document.querySelectorAll(`.nte[data-g="${g}"]`).forEach(c=>{c.classList.toggle('ouvert',o);c.querySelector('.nh').setAttribute('aria-expanded',o)});return}}const go=e.target.closest('.go');if(go&&e.type=='click'){e.stopPropagation();const n=go.dataset.n;prevoit(n,go.dataset.j).catch(()=>{}).then(()=>va('train-'+n));return}const c=e.target.closest('.nte');if(c&&(e.type=='click'||e.key=='Enter'))va(c.dataset.g)};$('favs').onclick=$('favs').onkeydown=$('favsA').onclick=$('favsA').onkeydown=ouvreCarte;
 function majFav(){const b=$('favG'),on=FAV.includes(G);b.innerHTML=ETOILE;b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'Retirer des favoris':'Ajouter aux favoris')}
 document.addEventListener('click',e=>{const f=e.target.closest('.fav');if(!f)return;e.stopPropagation();e.preventDefault();const u=f.dataset.f||G;if(!u)return;const k=FAV.indexOf(u);k<0?FAV.push(u):FAV.splice(k,1);gardeFav();cartes();homeAt=0;if(G)majFav();else accueil();if(G&&!calme.matches)etoile($('favG'),k<0)},true);
