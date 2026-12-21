@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Wagon</title>
 <meta name="description" content="Les prochains trains de huit gares, avec leur voie et le côté du quai.">
-<meta name="theme-color" content="#faf3e6">
+<meta name="theme-color" content="#faf3e6" id="tc">
 <link rel="icon" type="image/png" href="icon-192.png?w">
 <link rel="apple-touch-icon" href="icon-plein-192.png">
 <link rel="manifest" href="manifest.json">
@@ -159,7 +159,7 @@ footer{color:var(--gris);font-size:13px;padding:22px 6px 0}footer p+p{margin-top
 }
 /* mouvements : courts, et coupés si le téléphone demande moins d'animations */
 .seg{position:relative;isolation:isolate}.seg::before{content:"";position:absolute;z-index:-1;inset:5px auto 5px 5px;width:calc(50% - 5px);border-radius:23px;background:var(--bleu);transition:transform .32s cubic-bezier(.3,1.25,.5,1),background .25s}.vA .seg::before{transform:translateX(100%);background:var(--vert)}.seg button{transition:color .2s}
-button{-webkit-tap-highlight-color:transparent}
+button,[role=link],[role=button],a{-webkit-tap-highlight-color:transparent}
 @media(prefers-reduced-motion:no-preference){
 .nte,.aut button,.list>li,.fi .ac button,#suivi .ac button,.rond,#trouve button{transition:transform .18s cubic-bezier(.3,.7,.4,1),box-shadow .18s}
 .nte:active,.aut button:active,.list>li:has(.go:active){transform:scale(.975)}.fi .ac button:active,#suivi .ac button:active,.rond:active{transform:scale(.94)}
@@ -519,7 +519,7 @@ body:has(#suivi:not([hidden])) #hrH{position:absolute;right:28px;top:22px;font-s
 :root:not(.jc) #num .odV{display:grid}
 :root:not(.jc) #num .aideV:not([hidden]){display:block;color:var(--gris);font-size:15px;line-height:1.4;margin:14px 8px 0}
 :root:not(.jc) #num .aff,:root:not(.jc) #num .tou{display:none}
-:root:not(.jc) #num #numR{order:0;margin:12px 0 0;max-height:none}
+:root:not(.jc) #num #numR{order:0;margin:12px 0 0;max-height:none;overflow:clip;overscroll-behavior:auto}
 :root:not(.jc) #num:not([hidden]){height:auto;min-height:100dvh}
 
 /* Junior & Cie : ombres douces pour détacher les blocs du fond rose */
@@ -617,9 +617,10 @@ body.avecBarre #num:not([hidden]){padding-bottom:calc(var(--barreH,90px) + 12px)
 :root:not(.jc) .nte:not(.ouvert)>:not(.nh){display:none}
 :root:not(.jc) .nte:not(.ouvert){padding-bottom:10px}
 :root:not(.jc) .nte .nh{cursor:pointer;position:relative;padding-right:46px}
-:root:not(.jc) .nte .nh::after{content:"";position:absolute;right:20px;top:50%;width:9px;height:9px;margin-top:-7px;border-right:2.5px solid var(--favT);border-bottom:2.5px solid var(--favT);transform:rotate(45deg);transition:transform .25s}
-:root:not(.jc) .nte.ouvert .nh::after{transform:rotate(-135deg);margin-top:-2px}
+:root:not(.jc) .nte .nh::after{content:"";position:absolute;right:20px;top:50%;width:9px;height:9px;margin-top:-5px;border-right:2.5px solid var(--favT);border-bottom:2.5px solid var(--favT);transform:translateY(-2px) rotate(45deg);transition:transform .25s}
+:root:not(.jc) .nte.ouvert .nh::after{transform:translateY(2px) rotate(225deg)}
 :root:not(.jc) #favs .nte .fav{margin-right:4px}
+:root:not(.jc) .nte:active{transform:none}
 </style>
 </head>
 <body>
@@ -1311,5 +1312,6 @@ function tour(){if(document.hidden)return;G?tourGare():T?0:accueil();if(suis||T)
 const tic=()=>{const h=paris(new Date()).slice(11);$('clock').textContent=h;$('hrH').textContent=h};
 tic();setInterval(tic,1000);route();setInterval(tour,6e4);document.addEventListener('visibilitychange',tour);
 }</script>
+<script>{const M=document.getElementById('tc'),R=document.documentElement,f=()=>{const c=getComputedStyle(document.body||R).backgroundColor||getComputedStyle(R).getPropertyValue('--bg').trim();if(c&&c!='rgba(0, 0, 0, 0)'&&M.content!=c)M.content=c};new MutationObserver(()=>{f();setTimeout(f,450)}).observe(R,{attributes:true,attributeFilter:['class']});addEventListener('load',f);f()}</script>
 </body>
 </html>
