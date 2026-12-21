@@ -522,6 +522,20 @@ body:has(#suivi:not([hidden])) #hrH{position:absolute;right:28px;top:22px;font-s
 .jc .nte .vraie .list>li{box-shadow:0 1px 2px rgba(26,63,113,.06),0 3px 10px rgba(26,63,113,.06)}
 .jc.nuit .nte .vraie .list>li{box-shadow:0 2px 8px rgba(0,0,0,.25)}
 .jc .modes [aria-checked=true]{box-shadow:inset 0 0 0 2px var(--jcAcc),var(--ombre)}
+
+/* Votre trajet : liste des arrêts à toucher */
+.traj .consigne{font-size:15px;font-weight:600;color:var(--ink);margin-top:-4px}
+.traj .arrets{list-style:none;margin:0;padding:0;max-height:min(46vh,420px);overflow-y:auto;overscroll-behavior:contain}
+.traj .arrets button{position:relative;display:grid;grid-template-columns:26px 1fr auto;align-items:center;gap:2px 10px;width:100%;text-align:left;padding:10px 12px 10px 4px;border-radius:16px;font-size:16px}
+.traj .arrets button>i{justify-self:center;width:12px;height:12px;border-radius:50%;background:var(--card);box-shadow:inset 0 0 0 2.5px var(--gris);z-index:1}
+.traj .arrets li:not(:last-child) button::after{content:"";position:absolute;left:14px;top:50%;height:100%;width:2px;background:var(--bord)}
+.traj .arrets b{font-weight:500}.traj .arrets span{font-variant-numeric:tabular-nums;color:var(--gris);font-size:15px}
+.traj .arrets em{grid-column:2;font-style:normal;font-size:13px;font-weight:600;color:var(--jcAcc,#057cc5)}
+.traj .arrets button:disabled{opacity:.35}
+.traj .arrets .mo,.traj .arrets .de{background:var(--jcPas,#e6f6ff)}.traj .arrets .dans{background:color-mix(in srgb,var(--jcPas,#e6f6ff) 45%,transparent)}
+.traj .arrets .mo>i,.traj .arrets .de>i{background:var(--jcAcc,#057cc5);box-shadow:none}.traj .arrets .dans>i{box-shadow:inset 0 0 0 2.5px var(--jcAcc,#057cc5)}
+.traj .arrets .mo::after,.traj .arrets .dans::after{background:var(--jcAcc,#057cc5)!important}
+.nuit:not(.jc) .traj .arrets .mo,.nuit:not(.jc) .traj .arrets .de{background:#1d3a57}.nuit:not(.jc) .traj .arrets em{color:#9cd8fc}
 </style>
 </head>
 <body>
@@ -834,14 +848,17 @@ function suivre(mo,de){const t=tous.trains[T];suis={n:T,j:t?.jt||tous.jour,dit:[
 // Voyageurs : choisir la gare de montée et de descente avant de suivre
 function choisirTrajet(){const t=tous.trains[T],e=t&&etat(t);if(!e)return suivre();const st=e.st,H=m=>iso(m).slice(11),dep=st.findIndex((x,k)=>k<st.length-1&&x.d>e.n);
  if(dep<0)return suivre();const ici=(depuis||'').slice(1),iIci=st.findIndex((x,k)=>k>=dep&&k<st.length-1&&x.u==ici),k0=iIci>=0?iIci:dep; // par défaut : la gare d'où l'on vient
- const opt=(a,b,sel,h)=>st.map((x,k)=>k<a||k>b?'':`<option value="${x.u}"${k==sel?' selected':''}>${esc(nomGare(x.u,t))} · ${H(h(x))}</option>`).join('');
- const d=$('traj');d.innerHTML=`<form method="dialog"><h2>Votre trajet</h2><p class="so">${esc(type(T,t.p))} ${esc(T)} · ${esc(nom(t.on))} – ${esc(nom(t.dn))}</p>
-  <label>Je monte à<select name="mo">${opt(dep,st.length-2,k0,x=>x.d)}</select></label>
-  <label>Je descends à<select name="de">${opt(dep+1,st.length-1,st.length-1,x=>x.a)}</select></label>
+ // les arrêts à toucher : d'abord la montée, puis la descente
+ let mo=k0,de=st.length-1,etape='mo';const d=$('traj');
+ const dessin=()=>{d.querySelector('ol').innerHTML=st.map((x,k)=>{const avant=k<dep,role=k==mo?'Montée':k==de?'Descente':'',dans=k>mo&&k<de;
+   return`<li><button type="button" data-k="${k}" class="${k==mo?'mo':k==de?'de':dans?'dans':''}"${avant?' disabled':''}><i></i><b>${esc(nomGare(x.u,t))}</b><span>${H(k==mo?x.d:x.a)}</span>${role?`<em>${role}</em>`:''}</button></li>`}).join('');
+  d.querySelector('.consigne').textContent=etape=='mo'?'Touche ta gare de montée':'Touche ta gare de descente'};
+ d.innerHTML=`<form method="dialog"><h2>Votre trajet</h2><p class="so">${esc(type(T,t.p))} ${esc(T)} · ${esc(nom(t.on))} – ${esc(nom(t.dn))}</p><p class="consigne"></p><ol class="arrets"></ol>
   <div class="ac"><button value="non" type="submit">Annuler</button><button value="ok" type="submit" class="valide">Suivre</button></div></form>`;
- const f=d.querySelector('form'),mo=f.mo,de=f.de,ordre=u=>st.findIndex(x=>x.u==u);
- mo.onchange=()=>{if(ordre(de.value)<=ordre(mo.value))de.value=st[ordre(mo.value)+1].u;[...de.options].forEach(o=>o.disabled=ordre(o.value)<=ordre(mo.value))};mo.onchange();
- d.onclose=()=>{if(d.returnValue=='ok'){suivre(mo.value,de.value);dessine();$('fi').querySelector('[data-a=suivre]')?.focus()}};d.showModal()}
+ d.querySelector('ol').onclick=e=>{const b=e.target.closest('button[data-k]');if(!b||b.disabled)return;const k=+b.dataset.k;
+  if(etape=='mo'||k<=mo){if(k>=st.length-1)return;mo=k;if(de<=mo)de=st.length-1;etape='de'}else{de=k;etape='mo'}dessin()};
+ dessin();d.onclose=()=>{if(d.returnValue=='ok'){suivre(st[mo].u,st[de].u);dessine();$('fi').querySelector('[data-a=suivre]')?.focus()}};d.showModal();
+ d.querySelector('.mo')?.scrollIntoView({block:'center'})}
 // suivre : le train apparaît sur l'accueil ; un seul train suivi à la fois
 $('fi').onclick=$('suivi').onclick=async e=>{const a=e.target.closest('button')?.dataset.a;if(!a)return;if(a=='voir')return va('train-'+suis.n);
  if(a=='stop'){suis=null;garde();return majSuivi()}
