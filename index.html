@@ -514,6 +514,14 @@ body:has(#suivi:not([hidden])) #hrH{position:absolute;right:28px;top:22px;font-s
 :root:not(.jc) #num .aff,:root:not(.jc) #num .tou{display:none}
 :root:not(.jc) #num #numR{order:0;margin:12px 0 0;max-height:none}
 :root:not(.jc) #num:not([hidden]){height:auto;min-height:100dvh}
+
+/* Junior & Cie : ombres douces pour détacher les blocs du fond rose */
+:root.jc{--ombre:0 1px 3px rgba(26,63,113,.08),0 8px 24px rgba(26,63,113,.10)}
+:root.jc.nuit{--ombre:0 1px 3px rgba(0,0,0,.3),0 10px 28px rgba(0,0,0,.35)}
+.jc :is(.bvn,.nte,#suivi,.rechH input,#trouveH,#numR,#gare .list>li,#fi,.ar li,.modes button,.tou button:not([data-k=x]),.pave .aff,.sansfav){box-shadow:var(--ombre)}
+.jc .nte .vraie .list>li{box-shadow:0 1px 2px rgba(26,63,113,.06),0 3px 10px rgba(26,63,113,.06)}
+.jc.nuit .nte .vraie .list>li{box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.jc .modes [aria-checked=true]{box-shadow:inset 0 0 0 2px var(--jcAcc),var(--ombre)}
 </style>
 </head>
 <body>
