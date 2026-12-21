@@ -441,12 +441,21 @@ html,body{overflow-x:clip}
 @keyframes fondu{from{opacity:0}}
 .fav.pop svg{fill:none}
 .fav svg{transition:fill .3s ease-out}
+
+/* accueil : l'heure en face de « Wagon.fr », sur la même ligne ; le titre rapetisse si l'écran est étroit */
+.bvn{container-type:inline-size}
+.bvn .ligneT{display:flex;align-items:baseline;justify-content:space-between;gap:14px;padding-right:28px;margin-top:4px}
+.bvn .ligneT h1{margin-top:0;min-width:0;font-size:min(50px,calc((100cqw - 108px)/4.1))}
+#hrH{flex:none;font-size:clamp(24px,8.5cqw,42px);line-height:1;font-weight:500;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--ink)}
+.nuit #hrH{color:#fff}
+body:has(#suivi:not([hidden])) .bvn .ligneT{padding-right:0}
+body:has(#suivi:not([hidden])) #hrH{position:absolute;right:28px;top:22px;font-size:20px;line-height:1.2}
 </style>
 </head>
 <body>
 <main class="w" id="home">
  <div>
-  <section class="bvn"><p><span id="salut">Bonjour</span>, bienvenue sur</p><h1>Wagon.fr</h1><span class="tv"><img src="rames/accueil.png" width="1900" height="150" alt=""></span></section>
+  <section class="bvn"><p><span id="salut">Bonjour</span>, bienvenue sur</p><div class="ligneT"><h1>Wagon.fr</h1><time id="hrH" aria-label="Heure"></time></div><span class="tv"><img src="rames/accueil.png" width="1900" height="150" alt=""></span></section>
   <div class="rech rechH"><input id="trainH" type="search" inputmode="search" autocomplete="off" placeholder="Une gare ? Un train ?" aria-label="Chercher une gare ou un numéro de train"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></div><ul id="trouveH" aria-live="polite" hidden></ul>
   <section id="suivi" class="ter" aria-label="Trajet en cours" hidden></section>
 </div>
@@ -972,7 +981,7 @@ addEventListener('scroll',()=>{if(!T)return;$('pt').classList.toggle('bas',scrol
 addEventListener('hashchange',route);addEventListener('popstate',route);
 document.querySelectorAll('.src').forEach(p=>p.innerHTML='<a href="https://ressources.data.sncf.com/explore/dataset/horaires-sncf/">SNCF</a> (ODbL), via <a href="https://trainnomade.fr/">Train Nomade</a>, © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, bâtiments <a href="https://geoservices.ign.fr/">IGN</a>. Site personnel, sans lien avec la SNCF.');
 function tour(){if(document.hidden)return;G?tourGare():T?0:accueil();if(suis||T)majSuivi()}
-const tic=()=>{$('clock').textContent=paris(new Date()).slice(11)};
+const tic=()=>{const h=paris(new Date()).slice(11);$('clock').textContent=h;$('hrH').textContent=h};
 tic();setInterval(tic,1000);route();setInterval(tour,6e4);document.addEventListener('visibilitychange',tour);
 }</script>
 </body>
