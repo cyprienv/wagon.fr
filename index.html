@@ -728,7 +728,9 @@ async function cherche(inp=$('train'),ou=$('trouve')){
  el.gs=gs;if(!tous)el.innerHTML=gs+'<li><span>Recherche des trains en cours</span></li>';
  try{await chargeTous()}catch{if(!tous){el.innerHTML='<li><span>Le direct ne répond pas. Réessaie dans un instant.</span></li>';return}}
  if(q!=plat(inp.value.trim()))return;
- el.innerHTML=el.gs+trainsPour(q);ajoutePrevus(el,q,()=>q==plat(inp.value.trim())&&!el.hidden)}
+ el.innerHTML=el.gs+trainsPour(q);ajoutePrevus(el,q,()=>q==plat(inp.value.trim())&&!el.hidden);
+ if(!/^\d+$/.test(q)&&/\s/.test(q.trim())){const od0=deuxGares(q);if(od0){el.innerHTML=`<li class="od"><span>Horaires de ${esc(od0.nA)} à ${esc(od0.nB)}…</span></li>`+el.innerHTML;
+  const r=await trajetsOD(q);if(r&&q==plat(inp.value.trim())&&!el.hidden){el.querySelector('li.od')?.remove();el.querySelector('li.aucun')?.remove();el.insertAdjacentHTML('afterbegin',r.html)}}}}
 // Voyageurs : la recherche de l'onglet « Votre train » ; une fois le train choisi, on demande la montée et la descente
 let tqV=0,choixApres=null;$('trainV').oninput=()=>{clearTimeout(tqV);const v=$('trainV').value.trim();document.querySelector('.aideV').hidden=v.length>=2;tqV=setTimeout(()=>cherche($('trainV'),$('numR')),250)};$('trainV').onfocus=()=>chargeTous().catch(()=>{});
 $('trainV').onkeydown=e=>{if(e.key=='Enter'){const b=$('numR').querySelector('button');if(b&&!$('numR').hidden)b.click()}};
@@ -740,7 +742,33 @@ async function prevusPour(q,tous_modes){if(!(junior()||tous_modes)||!/^\d{3,6}$/
   o+=`<li><button type="button" data-n="${q}" data-j="${j}"><b>${esc(nm(a[0][0]))} à ${esc(nm(f[0]))}</b><span class="e">${j==auj?'Aujourd’hui':'Demain'}</span><span class="${teinte(ty)}"><em></em>${esc(ty)} ${q} · prévu</span><span class="e">${H(dep)} – ${H(arr)}</span></button></li>`}
  return o}
 function ajoutePrevus(el,q,encore){prevusPour(q,el.id=='numR'&&!junior()).then(h=>{if(!h||!encore())return;el.querySelector('li.aucun')?.remove();el.insertAdjacentHTML('beforeend',h)},()=>{})}
-const ouvreTrain=(n,j)=>(j?prevoit(n,j).catch(()=>{}):Promise.resolve()).then(()=>va('train-'+n));
+let choixPre=null;
+const ouvreTrain=(n,j,mo,de)=>{if(!junior()){choixApres=n;choixPre=mo?{mo,de}:null}return(j?prevoit(n,j).catch(()=>{}):pretTrain(n)).then(()=>va('train-'+n))};
+/* ---------- recherche d'un trajet entre deux gares (« angers massy », « Nantes - Paris »…) ---------- */
+// les gares dont le nom commence par (ou contient) le texte ; d'abord les plus connues
+function garesQ(x){x=plat(x).replace(/[-']/g,' ').replace(/\s+/g,' ').trim();if(x.length<3||!noms)return[];const L=[];
+ for(const[u,v]of Object.entries(noms)){if(!u.startsWith('87'))continue;const n=plat(v[0]).replace(/[-']/g,' '),k=n.indexOf(x);if(k<0||k>0&&n[k-1]!=' ')continue;L.push([u,(GARES[u]&&!GARES[u].dyn?0:2)+(k==0?0:1),n.length])}
+ L.sort((a,b)=>a[1]-b[1]||a[2]-b[2]);return L.slice(0,6).map(a=>a[0])}
+// deux gares dans la recherche : on essaie « A - B », « A vers B », « A à B », sinon chaque coupure entre deux mots
+function deuxGares(q){q=plat(q).trim();const coupes=[];const m=q.match(/^(.+?)\s*(?:->|→|>|–|-| vers | a | à | pour )\s*(.+)$/);if(m)coupes.push([m[1],m[2]]);
+ const w=q.split(/\s+/);for(let k=1;k<w.length;k++)coupes.push([w.slice(0,k).join(' '),w.slice(k).join(' ')]);
+ for(const[a,b]of coupes){const A=garesQ(a),B=garesQ(b);if(A.length&&B.length){const nA=nom(noms[A[0]][0]),nB=nom(noms[B[0]][0]);return{A:new Set(A),B:new Set(B),nA,nB}}}return null}
+// horaires prévus d'aujourd'hui et de demain, tous les trains (100 petits fichiers, gardés en mémoire pour la journée)
+let toutPrevu=null;const tousPrevus=()=>toutPrevu??=(async()=>{const j=paris(new Date()).slice(0,10),P={};
+ await Promise.all(Array.from({length:100},(_,k)=>json(BASE+'trajets/'+String(k).padStart(2,'0')+'.json?'+j).then(d=>{for(const[jr,tr]of Object.entries(d||{}))Object.assign(P[jr]??={},tr)}).catch(()=>{})));return P})();
+async function trajetsOD(q){await chargeNoms().catch(()=>{});const od=deuxGares(q);if(!od)return null;const{A,B}=od,R=[],vus=new Set(),auj=paris(new Date()).slice(0,10),mn=now()-min(auj+'T00:00');
+ const HH=m=>String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(Math.floor(m%60)).padStart(2,'0');
+ // en circulation : horaires en direct
+ if(tous)for(const[n,t]of Object.entries(tous.trains)){if(t.an||t.prevu)continue;const a=t.ar||[],ia=a.findIndex(x=>A.has(String(x.s))&&!x.x),ib=a.findIndex((x,k)=>k>ia&&B.has(String(x.s))&&!x.x);if(ia<0||ib<0)continue;
+  const d=((a[ia].d??a[ia].a)+(a[ia].rd??a[ia].ra??0))/60,ar=((a[ib].a??a[ib].d)+(a[ib].ra??a[ib].rd??0))/60,dec=(min(tous.jour+'T00:00')-min(auj+'T00:00'));if(d+dec<mn-1)continue;
+  vus.add(n+'@'+tous.jour);R.push({n,t:d+dec,html:`<li><button type="button" data-n="${esc(n)}" data-mo="${a[ia].s}" data-de="${a[ib].s}"><b>${esc(nom(noms?.[a[ia].s]?.[0]||''))} → ${esc(nom(noms?.[a[ib].s]?.[0]||''))}</b><span class="e ${t.r>0?'ko':'ok'}">${t.r>=60?`+${Math.round(t.r/60)} min`:'En direct'}</span><span class="${teinte(type(n,t.p))}"><em></em>${esc(type(n,t.p))} ${esc(n)}</span><span class="e">${HH(d)} – ${HH(ar)}</span></button></li>`})}
+ // prévus : aujourd'hui (pas encore partis) et demain
+ const P=await tousPrevus();
+ for(const jr of Object.keys(P).sort()){if(jr<auj)continue;const dj=jr==auj?0:1440;
+  for(const[n,a]of Object.entries(P[jr])){if(vus.has(n+'@'+jr)||jr==auj&&tous?.trains?.[n]&&!tous.trains[n].prevu)continue;const ia=a.findIndex(x=>A.has(x[0])),ib=a.findIndex((x,k)=>k>ia&&B.has(x[0]));if(ia<0||ib<0)continue;
+   const d=a[ia][2]??a[ia][1],ar=a[ib][1]??a[ib][2];if(d+dj<mn)continue;const ty=type(n,n.length>=6?'regionalRail':'highSpeedRail');
+   R.push({n,t:d+dj,html:`<li><button type="button" data-n="${n}" data-j="${jr}" data-mo="${a[ia][0]}" data-de="${a[ib][0]}"><b>${esc(nom(noms?.[a[ia][0]]?.[0]||''))} → ${esc(nom(noms?.[a[ib][0]]?.[0]||''))}</b><span class="e">${jr==auj?'Aujourd’hui':'Demain'}</span><span class="${teinte(ty)}"><em></em>${esc(ty)} ${n}</span><span class="e">${HH(d)} – ${HH(ar)}</span></button></li>`})}}
+ R.sort((x,y)=>x.t-y.t);return{od,html:R.slice(0,15).map(r=>r.html).join('')||`<li class="aucun"><span>Aucun train direct de ${esc(od.nA)} à ${esc(od.nB)} aujourd’hui ni demain.</span></li>`}}
 // trains en circulation dont le numéro commence par q (ou dont le trajet contient q)
 function trainsPour(q){
  const s=(now()-min(tous.jour+'T00:00'))*60,num=/^\d+$/.test(q),R=[];
@@ -755,8 +783,8 @@ $('train').oninput=()=>{clearTimeout(tq);tq=setTimeout(cherche,250)};
 // recherche de l'accueil : mêmes résultats, juste sous le champ
 let tqH=0;$('trainH').oninput=()=>{clearTimeout(tqH);tqH=setTimeout(()=>cherche($('trainH'),$('trouveH')),250)};$('trainH').onfocus=()=>chargeTous().catch(()=>{});
 $('trainH').onkeydown=e=>{if(e.key=='Enter'){const b=$('trouveH').querySelector('button');if(b&&!$('trouveH').hidden)b.click()}};
-$('trouveH').onclick=e=>{const b=e.target.closest('button');if(!b)return;const g=b.dataset.g,n=b.dataset.n;$('trainH').value='';$('trouveH').hidden=true;$('trainH').blur();g?va(g):ouvreTrain(n,b.dataset.j)};
-$('trouve').onclick=e=>{const b=e.target.closest('button');if(!b)return;const g=b.dataset.g,n=b.dataset.n;rechOuverte=false;$('train').value='';$('trouve').hidden=true;$('train').blur();g?va(g):ouvreTrain(n,b.dataset.j)};
+$('trouveH').onclick=e=>{const b=e.target.closest('button');if(!b)return;const g=b.dataset.g,n=b.dataset.n;$('trainH').value='';$('trouveH').hidden=true;$('trainH').blur();g?va(g):ouvreTrain(n,b.dataset.j,b.dataset.mo,b.dataset.de)};
+$('trouve').onclick=e=>{const b=e.target.closest('button');if(!b)return;const g=b.dataset.g,n=b.dataset.n;rechOuverte=false;$('train').value='';$('trouve').hidden=true;$('train').blur();g?va(g):ouvreTrain(n,b.dataset.j,b.dataset.mo,b.dataset.de)};
 $('cherche').onclick=()=>{const b=$('trouve').querySelector('button');if(b&&!$('trouve').hidden&&$('train').value.trim())b.click();else $('train').focus()};
 $('train').onfocus=()=>chargeTous().catch(()=>{});
 
@@ -777,7 +805,7 @@ function numMaj(){if(!junior()){const v=$('trainV').value.trim().length>=2;docum
   if(q==numV){el.innerHTML=trainsPour(q);ajoutePrevus(el,q,()=>q==numV)}},120)}
 function numTouche(k){if(numMaj.part)return;if(k=='x')numV=numV.slice(0,-1);else if(k=='ok'){const b=$('numR').querySelector('button');if(b)b.click();return}else if(numV.length<6)numV+=k;numMaj()}
 document.querySelector('#num .tou').onclick=e=>{const b=e.target.closest('button');if(b){navigator.vibrate?.(8);numTouche(b.dataset.k)}};
-$('numR').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.g){$('trainV').value='';va(b.dataset.g);return}const n=b.dataset.n;numV='';if(!junior()){$('trainV').value='';choixApres=n}if(b.dataset.j)ouvreTrain(n,b.dataset.j);else{pretTrain(n);va('train-'+n)}};
+$('numR').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.g){$('trainV').value='';va(b.dataset.g);return}const n=b.dataset.n;numV='';$('trainV').value='';ouvreTrain(n,b.dataset.j,b.dataset.mo,b.dataset.de)};
 document.addEventListener('keydown',e=>{if($('num').hidden||e.target.closest('input')||e.metaKey||e.ctrlKey)return;if(/^\d$/.test(e.key))numTouche(e.key);else if(e.key=='Backspace')numTouche('x');else if(e.key=='Enter')numTouche('ok');else return;e.preventDefault()});
 
 /* ---------- trajet en cours ---------- */
@@ -856,10 +884,10 @@ async function notifie(titre,corps,t,e,c){try{const r=await navigator.serviceWor
 function suivre(mo,de){const t=tous.trains[T];suis={n:T,j:t?.jt||tous.jour,dit:[],notif:false,mode:MODE,...(mo?{mo,de}:{})};garde();
  if('Notification'in window&&navigator.serviceWorker){if(Notification.permission=='granted')suis.notif=true;else if(Notification.permission=='default')Notification.requestPermission().then(r=>{if(r=='granted'&&suis){suis.notif=true;garde();dessine()}})}garde()}
 // Voyageurs : choisir la gare de montée et de descente avant de suivre
-function choisirTrajet(){const t=tous.trains[T],e=t&&etat(t);if(!e)return suivre();const st=e.st,H=m=>iso(m).slice(11),dep=st.findIndex((x,k)=>k<st.length-1&&x.d>e.n);
+function choisirTrajet(pre){const t=tous.trains[T],e=t&&etat(t);if(!e)return suivre();const st=e.st,H=m=>iso(m).slice(11),dep=st.findIndex((x,k)=>k<st.length-1&&x.d>e.n);
  if(dep<0)return suivre();const ici=(depuis||'').slice(1),iIci=st.findIndex((x,k)=>k>=dep&&k<st.length-1&&x.u==ici),k0=iIci>=0?iIci:dep; // par défaut : la gare d'où l'on vient
  // les arrêts à toucher : d'abord la montée, puis la descente
- let mo=k0,de=st.length-1,etape='mo';const d=$('traj');
+ let mo=k0,de=st.length-1,etape='mo';if(pre){const a=st.findIndex((x,k)=>k>=dep&&x.u==pre.mo),b=st.findIndex((x,k)=>k>a&&x.u==pre.de);if(a>=0&&b>a){mo=a;de=b}}const d=$('traj');
  const dessin=()=>{d.querySelector('ol').innerHTML=st.map((x,k)=>{const avant=k<dep,role=k==mo?'Montée':k==de?'Descente':'',dans=k>mo&&k<de;
    return`<li><button type="button" data-k="${k}" class="${k==mo?'mo':k==de?'de':dans?'dans':''}"${avant?' disabled':''}><i></i><b>${esc(nomGare(x.u,t))}</b><span>${H(k==mo?x.d:x.a)}</span>${role?`<em>${role}</em>`:''}</button></li>`}).join('');
   d.querySelector('.consigne').textContent=etape=='mo'?'Touche ta gare de montée':'Touche ta gare de descente'};
@@ -916,7 +944,7 @@ async function pageTrain(){
  const M=min(tous.jour+'T00:00');let q=-1;
  ar.hidden=false;const HP=(z,v)=>{const p=H(v),r=H(z);return p==r?r:`<s>${p}</s> <em class="rt">${r}</em>`};const V=voyDe(T);ar.innerHTML=t.ar.map(s=>{const b=s.x;if(!b)q++;if(V&&s.s!=suis.mo&&s.s!=suis.de)return'';const z=b?null:st[q],pa=!b&&(q<i&&q!=quai),A=z&&q>0?HP(z.a,M+Math.floor((s.a??s.d)/60)):'',d=z&&q<der?HP(z.d,M+Math.floor((s.d??s.a)/60)):'';
   return`<li class="${b?'ba':pa?'pa':q==k?'ici':''}"><div><b>${esc(nomGare(s.s,t))}</b>${b?'<br><span>Arrêt supprimé</span>':z&&A&&d&&z.d>z.a?`<br><span>${z.d-z.a} min d’arrêt</span>`:''}</div><div class="hr">${b?H(M+Math.floor((s.a??s.d)/60)):A&&d&&A!=d?`${A}<br>${d}`:A||d}</div>${z?.v?`<u>${esc(z.v)}</u>`:'<span></span>'}</li>`}).join('');
- carte(t,e,k);entree();if(choixApres==T&&!junior()){choixApres=null;if(!(suis?.n==T&&trainSuivi()))setTimeout(choisirTrajet,250)}}
+ carte(t,e,k);entree();if(choixApres==T&&!junior()){choixApres=null;const pre=choixPre;choixPre=null;if(!(suis?.n==T&&trainSuivi()))setTimeout(()=>choisirTrajet(pre),250)}}
 let reseau=null;
 function litReseau(){if(reseau)return reseau;const P=[],A=[],K=new Map(),lignes=[];
  const nd=(x,y)=>{const k=x+','+y;let i=K.get(k);if(i==null){K.set(k,i=P.length);P.push([x/10,y/10]);A.push([])}return i};
