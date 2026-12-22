@@ -192,6 +192,7 @@ button,[role=link],[role=button],a{-webkit-tap-highlight-color:transparent}
 .fi,#suivi{background:var(--fb);color:var(--fg)}
 .fi .l1 span,#suivi .l1 span{background:var(--cb);color:var(--tx)}.fi .l1 span.ret,#suivi .l1 span.ret{background:#ffb612;color:#2c2824}
 .fi .qv{background:var(--cb);color:#000;width:fit-content;max-width:100%;margin-inline:auto;padding:10px 22px 10px 12px}.fi .qv span{color:var(--tx)}
+.qv .qvN{width:52px;height:52px;flex:none;border-radius:14px;display:grid!important;place-items:center;background:var(--tu);color:#fff!important;font-size:24px;font-weight:600;line-height:1}
 .qv .pq{width:52px;height:52px;background:none;border-radius:0;flex:none}
 .fi .ac button,#suivi .ac button{background:var(--cb);color:var(--t);font-size:18px;font-weight:400}.fi .ac [aria-pressed=true],#suivi .ac [aria-pressed=true]{background:var(--t);color:#fff}
 .tps{background:var(--piste)}.tps .f{background:var(--pl)}.tps i{background:var(--pi)}
@@ -264,6 +265,9 @@ body:has(#suivi:not([hidden])) .bvn .tv{left:264px;top:58px;bottom:auto}body:has
 .pages button:not(.on){color:#fff}.pages [data-p="0"]:not(.on){color:#1a1713}
 body.avecBarre:has(.barre[data-m=pages]) .ret0{visibility:hidden}
 
+.chgW{width:fit-content;max-width:100%;margin:18px auto 0;display:flex;flex-direction:column;align-items:center}.chgW .qv{margin:0!important;background:#fff3cf!important}.chgW .qv b{color:#6b4a00}.chgW .qv span{color:#8a6a1e!important}
+.chgT{display:inline-block;background:#f5c542;color:#4a3300;font-size:13px;font-weight:600;border-radius:10px;padding:4px 12px;margin-bottom:8px}.chgT.seul{margin:8px 0 0}
+.nuit .chgW .qv{background:#3a3222!important}.nuit .chgW .qv b{color:#ffd98a}.nuit .chgW .qv span{color:#e6c779!important}.nuit .chgT{background:#c99a2e;color:#1f1600}
 .prevu{background:var(--cb);color:var(--tx);border-radius:16px;padding:10px 14px;font-size:14px;margin:-6px 0 18px}
 /* page d'une gare au téléphone : titre centré, heure et étoile sur la même ligne */
 @media(max-width:899px){#gare .tete{grid-template-columns:minmax(48px,1fr) auto minmax(48px,1fr);gap:8px}#gare .tete h1{text-align:center;font-size:clamp(20px,5.6vw,26px)}#gare .tete .trc{justify-self:end;display:flex;align-items:center;flex-wrap:nowrap;gap:2px}#gare #clock{font-size:18px;white-space:nowrap}#gare .tete .fav{width:36px;height:36px}#gare .tete .fav svg{width:22px;height:22px}}
@@ -893,6 +897,9 @@ const PQF={inoui:'inoui',tgv:'inoui',ouigo:'ouigo',ic:'ic',ter:'ter'},PQC={inoui
 const picto=(c,k)=>PQF[k]&&(c=='G'||c=='D')?`<img class="pq" src="quais/${PQF[k]}_${c}.svg" width="52" height="52" alt="">`:`<svg class="pq" viewBox="0 0 52 52" aria-hidden="true"><path d="${PQ.fd}" fill="${PQC[k]||'var(--t)'}"/><g fill="#fff"${c=='G'?' transform="matrix(-1 0 0 1 52 0)"':''}>${c=='2'?`<path d="${PQ.ba(9)}"/><path d="${PQ.ba(39)}"/><path transform="translate(10.5 0)" d="${PQ.tr}"/>`:`<path d="${PQ.ba(39)}"/><path d="${PQ.tr}"/><path d="${PQ.fl}"/>`}</g></svg>`;
 function pictoPng(c,col,S=192){const k=document.createElement('canvas');k.width=k.height=S;const x=k.getContext('2d');x.scale(S/52,S/52);x.fillStyle=col;x.fill(new Path2D(PQ.fd));x.fillStyle='#fff';if(c=='G'){x.translate(52,0);x.scale(-1,1)}
  if(c=='2'){x.fill(new Path2D(PQ.ba(9)));x.fill(new Path2D(PQ.ba(39)));x.translate(10.5,0);x.fill(new Path2D(PQ.tr))}else{x.fill(new Path2D(PQ.ba(39)));x.fill(new Path2D(PQ.tr));x.fill(new Path2D(PQ.fl))}return k.toDataURL('image/png')}
+// au départ du trajet : même cadre, le carré de la voie à la place du picto de sortie
+const pictoDep=(c,k)=>`<svg class="pq" viewBox="0 0 52 52" aria-hidden="true"><path d="${PQ.fd}" fill="${PQC[k]||'var(--t)'}"/><g fill="#fff"${c=='G'?' transform="matrix(-1 0 0 1 52 0)"':''}><path d="${PQ.ba(39)}"/><path d="${PQ.tr}"/><path transform="matrix(-1 0 0 1 60.5 0)" d="${PQ.fl}"/></g></svg>`;
+const blocVoie=(c,v,k)=>c=='G'||c=='D'?`<div class="qv">${pictoDep(c,k)}<div><b>Voie ${esc(v)}, train à ${c=='D'?'gauche':'droite'}</b><span>Dans le sens de la marche</span></div></div>`:`<div class="qv"><div class="qvN" style="background:${PQC[k]||'var(--t)'}">${esc(v)}</div><div><b>Voie ${esc(v)}</b><span>Départ du train</span></div></div>`;
 const blocQuai=(c,v,k)=>`<div class="qv">${picto(c,k)}<div><b>Voie ${esc(v)}, quai ${c=='2'?'des deux côtés':c=='G'?'à gauche':'à droite'}</b><span>Dans le sens de la marche</span></div></div>`;
 const coteTxt=(c,k)=>c?`<span class="cq">${picto(c,k)}<span><span class="lg">Quai </span>${c=='2'?'deux côtés':c=='G'?'<span class="lg">à </span>gauche':'<span class="lg">à </span>droite'}</span></span>`:'';
 
@@ -1086,7 +1093,7 @@ async function majSup(){const el=$('supL');if(!el)return;if(!superviseur()){el.h
   const q=e.st.findIndex(x=>ici.has(String(x.u)));
   if(q<0){L.push({s,o:2e9,h:carteS({s,t,tt,trajet,grand:'–',sous:`ne passe pas par ${esc(nomG)}`,etatT:''})});continue}
   const x=e.st[q],dep=q==0,m=dep?x.d:x.a,r=Math.max(0,x.r??0),passe=q<e.i&&n0>x.d,aQuai=!passe&&n0>=x.a&&(dep||n0<x.d),reste=Math.ceil(m-n0);
-  const voie=x.v,c=voie&&!passe?coteDe(t,e.st,q):'';
+  const voie=x.v,c=voie&&!passe&&!dep?coteDe(t,e.st,q):'';
   const grand=passe?H(x.d):aQuai?'À quai':reste>180?H(m):dans(Math.max(0,reste)),sous=passe?(dep?'parti':'reparti'):aQuai?`départ à ${H(x.d)}`:reste>180?(dep?'départ':'arrivée'):dep?'avant départ':'avant arrivée';
   const etatT=t.prevu?'prévu':r>0?`+${r} min`:'à l’heure';
   L.push({s,o:passe?1e9+m:m,h:carteS({s,t,tt,trajet,voie,grand,sous,etatT:etatT.replace(/^./,x=>x),c,passe,ret:r})})}
@@ -1169,6 +1176,7 @@ function dessine(){
  if(!t){el.innerHTML=`<h2>Train ${esc(suis.n)}</h2><p class="g">${suis.j>=tous.jour?'Chargement des horaires prévus':'Ce train n’est plus suivi en direct.'}</p>${fin}`;return}
  el.className='fi '+teinte(type(suis.n,t.p));const e=t.an?null:etat(t),titre=`${esc(nom(t.on))} – ${esc(nom(t.dn))}`,genre=type(suis.n,t.p),libel=`${esc(genre)} ${esc(suis.n)}`;
  if(!e){el.innerHTML=`<h2>${titre}</h2><p class="g">${libel}, supprimé</p>${fin}`;return}
+ changeVoie(t,e);
  const{st,i,f,parti,reste}=e,x=st[i],ret=Math.round((t.r||0)/60);
  const voie=x?.v,c=x&&voie&&i>0?coteDe(t,st,i):'';
  const H=m=>iso(m).slice(11);
@@ -1191,10 +1199,21 @@ function alertes(t,e){if(!suis?.notif)return;const{st,n}=e,H=m=>iso(m).slice(11)
   const d=st[0].d-n;if((suis.mode||MODE)!='expert'&&d<=60&&d>AVANT&&!dit('reveil'))notifie(`Réveil : départ dans ${dans(Math.ceil(d))}`,`${nom(t.on)} – ${nom(t.dn)}, départ à ${H(st[0].d)}${st[0].v?`, voie ${st[0].v}`:''}.`,t,e,'');
   const{i,parti,reste}=e,x=st[i];if(x&&parti&&reste<=AVANT&&!dit(x.u))previens(t,e,reste,nomGare(x.u,t),x.v,x.v?coteDe(t,st,i):'',H(x.a));return}
  // Voyageurs : départ de la gare de montée (redit quand la voie est annoncée), arrivée à la gare de descente
- const AV=10,im=Math.max(0,st.findIndex(x=>x.u==(suis.mo??st[0].u))),ide=st.findIndex(x=>x.u==(suis.de??st.at(-1).u)),M=st[im],r=M.d-n,cM=M.v?coteDe(t,st,im):'';
+ const AV=10,im=Math.max(0,st.findIndex(x=>x.u==(suis.mo??st[0].u))),ide=st.findIndex(x=>x.u==(suis.de??st.at(-1).u)),M=st[im],r=M.d-n,cM='';
  const kM=M.v?'mov':'mo'; // sans voie : une alerte, puis une autre dès que la voie est annoncée
  if(r>0&&r<=AV&&!suis.dit.includes(kM)&&(dit(kM),M.v&&dit('mo'),true))notifie(`Départ de ${nomGare(M.u,t)} dans ${dans(Math.ceil(r))}`,`${M.v?`Voie ${M.v}`:'Voie pas encore annoncée'}${cM?`, quai ${cote2txt(cM)}`:''}, départ à ${H(M.d)}. ${nom(t.on)} – ${nom(t.dn)}`,t,e,cM);
  if(ide>im&&n>M.d){const D=st[ide],a=D.a-n;if(a<=AV&&a>-2&&!dit('de'))previens(t,e,Math.max(0,Math.ceil(a)),nomGare(D.u,t),D.v,D.v?coteDe(t,st,ide):'',H(D.a))}}
+// changement de voie : on garde la première voie annoncée pour chaque gare à venir ; si elle change ensuite, alerte + bandeau
+function changeVoie(t,e){if(!suis)return;const{st,n}=e,vu=suis.vu||={},chg=suis.chg||={},voy=(suis.mode||MODE)=='voyageur';let m=false;
+ const im=Math.max(0,st.findIndex(x=>x.u==(suis.mo??st[0].u))),ide=st.findIndex(x=>x.u==(suis.de??st.at(-1).u));
+ st.forEach((x,j)=>{if(!x.v)return;const fin=j==st.length-1?x.a:x.d;if(fin!=null&&n>fin)return; // gare déjà passée
+  if(voy&&j!=im&&j!=ide)return;const v=String(x.v),u=x.u;
+  if(vu[u]==null){vu[u]=v;m=true;return}
+  if(vu[u]==v){if(chg[u]&&chg[u].a!=v){delete chg[u];m=true}return}
+  chg[u]={de:vu[u],a:v};vu[u]=v;m=true;
+  if(suis.notif){const c=j==0||voy&&j==im?'':coteDe(t,st,j),h=iso(j==0?x.d:x.a??x.d).slice(11),gare=nomGare(u,t),der=(fin-n)<=30;
+   notifie(`⚠️ Attention, changement de voie${der?' de dernière minute':''}`,`${gare} dans ${dans(Math.max(0,Math.ceil((j==0||voy&&j==im?x.d:x.a??x.d)-n)))} : ${j==0||voy&&j==im?'départ':'arrivée'} à ${h}, voie ${v}${c?`, quai ${cote2txt(c)}`:''} (au lieu de la voie ${chg[u].de}). ${nom(t.on)} – ${nom(t.dn)}`,t,e,c)}});
+ if(m)garde()}
 const cote2txt=c=>c=='2'?'des deux côtés':c=='G'?'à gauche':'à droite';
 const iconeQuai=(t,c)=>{const k=teinte(type(t.n||suis?.n,t.p));return c?(PQF[k]&&c!='2'?`quais/${PQF[k]}_${c}.png`:pictoPng(c,PQC[k]||'#9b2743')):'icon-192.png'};
 async function notifie(titre,corps,t,e,c){try{const r=await navigator.serviceWorker.ready;await r.showNotification(titre,{body:corps,tag:'trajet',renotify:true,icon:iconeQuai(t,c),badge:'icon-192.png',image:barre(e),vibrate:[200,100,200]})}catch{}}
@@ -1241,11 +1260,11 @@ async function fiche(t,e,num,accueil){let dec=0;if(voyDe(num))({e,dec}=vueVoy(e)
  const{st,i,parti,quai,n,D,F,av,reste}=e,k=quai>=0?quai:i,x=st[k],H=m=>iso(m).slice(11),der=st.length-1,ret=Math.max(0,(x||st[der])?.r??Math.round((t.r||0)/60)); // retard à la gare affichée, le même que les horaires
  const C=(q,v)=>v?coteDe(t,st,q):'';
  let voie=x?.v,est=false;
- const arret=x&&k>0&&k<der?x.d-x.a:0,c=x&&!est?C(k,voie):'';
- const um=umDe(num,t),pres=c&&(!accueil||(quai>=0?0:reste)<=AVANT),R=false,h=`<div class="l1"><b>${accueil?`<span class="nu">${esc(num)}</span>`:''}${trajet}${um.length?`<span class="umT" title="Attelé au ${esc(um[0].n)}">2 rames</span>`:''}</b><span class="${ret>0?'ret':''}">${t.prevu?'Prévu':ret>0?`+${ret} min`:'À l’heure'}</span></div>
+ const arret=x&&k>0&&k<der?x.d-x.a:0,c=x&&!est&&k>0?C(k,voie):''; // au départ du trajet : la voie seule, sans le côté de sortie
+ const c0=x&&k==0&&voie?C(0,voie):'',chg=x&&suis?.n==num&&suis.chg?.[x.u],um=umDe(num,t),pres=(c||k==0&&voie)&&(chg||!accueil||(quai>=0?0:reste)<=AVANT),R=false,h=`<div class="l1"><b>${accueil?`<span class="nu">${esc(num)}</span>`:''}${trajet}${um.length?`<span class="umT" title="Attelé au ${esc(um[0].n)}">2 rames</span>`:''}</b><span class="${ret>0?'ret':''}">${t.prevu?'Prévu':ret>0?`+${ret} min`:'À l’heure'}</span></div>
  <div class="hd"><h2>${esc(nomGare((x||st[der]).u,t))}</h2>${!x?'':`<div><b>${dans(quai>=0?Math.ceil(x.d-n):reste)}</b></div>`}</div>
  <div class="hs"><span>${!x?'Le train est arrivé':voie&&!pres?`Voie ${esc(voie)}`:''}</span><span>${!x?'':quai>=0||!parti?'avant le départ':'avant l’arrivée'}</span></div>
- ${pres?blocQuai(c,voie,teinte(type(num,t.p))):''}
+ ${chg&&!pres?'<span class="chgT seul">Attention, changement de voie</span>':''}${pres?(chg?`<div class="chgW"><span class="chgT">Attention, changement de voie</span>${c?blocQuai(c,voie,teinte(type(num,t.p))):blocVoie(c0,voie,teinte(type(num,t.p)))}</div>`:c?blocQuai(c,voie,teinte(type(num,t.p))):blocVoie(c0,voie,teinte(type(num,t.p)))):''}
  <div class="av${k==0||!x||k==der?' un':''}${ret>0?' tard':''}">${k==0&&x?'':`<div class="${quai<0?'gr':''}"><span class="so">Arrivée</span><b>${H((x||st[der]).a)}</b></div>`}${arret>0?`<div class="mi"><span class="so">Arrêt</span><b>${arret} min</b></div>`:x&&k>0&&k<der?'<div></div>':''}${!x||k==der?'':`<div class="${quai>=0||k==0?'gr':''}"><span class="so">Départ</span><b>${H(x.d)}</b></div>`}</div>
  <div class="tps" role="progressbar" aria-label="Avancement du trajet" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(e.f*100)}"><div class="f" style="width:${e.f*100}%"></div>${st.slice(1,-1).map((_,q)=>`<i style="left:${(q+1)/der*100}%"></i>`).join('')}${R?`<img class="tgr" src="rames/${RAMES[R][1]}-d.png" alt="" style="left:calc((100% - 92px)*${e.f})">`:''}</div>
  <div class="bt"><span>${H(D)}</span><span>${av>=1?'Trajet terminé':parti||av>0?`Encore ${dans(Math.ceil(F-Math.max(n,D)))}`:`Trajet de ${dans(F-D)}`}</span><span>${H(F)}</span></div>`;
