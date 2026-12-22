@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Wagon">
 <link rel="preload" href="polices/outfit.woff2" as="font" type="font/woff2" crossorigin>
 <script>/* à l'ouverture on arrive toujours sur l'accueil (sauf après « Recharger Wagon » et quand l'appli ouvre un train depuis sa notification) */if(location.hash&&!/^#train-/.test(location.hash)&&!/[?&]maj=/.test(location.search)&&(performance.getEntriesByType?.('navigation')[0]?.type||'navigate')!='back_forward')history.replaceState(null,'',location.pathname+location.search);
-try{{const m=localStorage.getItem('voies.mode');document.documentElement.classList.add(m=='junior'?'jc':m=='expert'?'ex':'vo');if(m=='expert'){const r=localStorage.getItem('voies.rame');document.documentElement.classList.add('t-'+(/^(sud|poste|ouigo|m)$/.test(r)?r:'m'))}}if(localStorage.getItem('voies.secret')=='1')document.documentElement.classList.add('sec');if(localStorage.getItem('voies.theme')=='sombre')document.documentElement.classList.add('nuit')}catch{}</script>
+try{{const m=localStorage.getItem('voies.mode');document.documentElement.classList.add(m=='junior'?'jc':m=='expert'?'ex':'vo');if(m=='expert'){const r=localStorage.getItem('voies.rame');document.documentElement.classList.add('t-'+(/^(sud|poste|ouigo|m)$/.test(r)?r:'m'))}}if(localStorage.getItem('voies.theme')=='sombre')document.documentElement.classList.add('nuit')}catch{}</script>
 <style>
 @font-face{font-family:VT323;src:url(polices/vt323.woff2)format("woff2");font-display:swap}
 @font-face{font-family:Outfit;src:url(polices/outfit.woff2)format("woff2");font-display:swap;font-weight:100 900}
@@ -482,14 +482,14 @@ body:has(#suivi:not([hidden])) #hrH{position:absolute;right:28px;top:22px;font-s
 .traj .ac button{color:var(--ink);text-align:center}
 .traj select:focus,.traj select:focus-visible,.traj button:focus-visible{outline:none;box-shadow:0 0 0 2px #057cc5}
 
-/* ===== mode Junior & Cie : couleurs du logo (bleu marine #1a3f71, bordeaux #9b0c36, rose) — les couleurs des trains ne changent pas ===== */
+/* ===== mode Junior & Cie : palette « Ciel et corail » (bleu ciel, corail) — les couleurs des trains ne changent pas ===== */
 .logoJC{display:none}
-:root.jc{--bg:#fde7ee;--card:#fff;--bleu:#1a3f71;--vert:#9b0c36;--bvnF:#eaf1fa;--bvnT:#1a3f71;--fD:#eaf1fa;--fA:#fff0f4;--sD:#3d5a80;--sA:#7a2944;--cD:#1a3f71;--cA:#9b0c36;--nte:#eaf1fa;
- --favF:#eaf1fa;--favH:#f8a0ba;--favT:#fff;--favD:#1a3f71;--favA:#9b0c36;--labD:#1a3f71;--labA:#9b0c36;--favI:#000;
- --jcAcc:#1a3f71;--jcAccT:#fff;--jcPas:#eaf1fa;--jcPasT:#1a3f71;--jcPasA:#fde7ee;--jcPasAT:#9b0c36;--jcO:#9b0c36}
-:root.jc.nuit{--bg:#0e1a2e;--card:#1d3253;--bleu:#a9c1ea;--vert:#f8a0ba;--bvnF:#142542;--bvnT:#fff;--fD:#1a2f4f;--fA:#3a1a2a;--sD:#a9bcd9;--sA:#e6b3c4;--cD:#a9c1ea;--cA:#f8a0ba;--nte:#1a2f4f;--sur:#0e1a2e;
- --favF:#142542;--favH:#9b0c36;--favT:#fff;--favD:#a9c1ea;--favA:#f8a0ba;--labD:#a9c1ea;--labA:#f8a0ba;--favI:#fff;
- --jcAcc:#f8a0ba;--jcAccT:#1a3f71;--jcPas:#233a5e;--jcPasT:#cfe0ff;--jcPasA:#4a1a2c;--jcPasAT:#f8a0ba;--jcO:#f8a0ba}
+:root.jc{--bg:#eaf3fc;--card:#fff;--ink:#10263f;--gris:#56708c;--bleu:#2f6fb0;--vert:#9b0c36;--bvnF:#fff;--bvnT:#2f6fb0;--fD:#fff;--fA:#fff4f6;--sD:#1d4f82;--sA:#b83a52;--cD:#2f6fb0;--cA:#9b0c36;--nte:#fff;
+ --favF:#d6e8fa;--favH:#2f6fb0;--favT:#fff;--favD:#2f6fb0;--favA:#9b0c36;--labD:#1d4f82;--labA:#b83a52;--favI:#10263f;
+ --jcAcc:#2f6fb0;--jcAccT:#fff;--jcPas:#d6e8fa;--jcPasT:#1d4f82;--jcPasA:#fde4e8;--jcPasAT:#b83a52;--jcO:#9b0c36}
+:root.jc.nuit{--bg:#0f1c2b;--card:#1a2c42;--ink:#ecf3fb;--gris:#98aec6;--bleu:#7fb6ec;--vert:#9b0c36;--bvnF:#1a2c42;--bvnT:#ecf3fb;--fD:#1e3350;--fA:#2e2236;--sD:#bcd9f5;--sA:#f8c0ca;--cD:#7fb6ec;--cA:#9b0c36;--nte:#1a2c42;--sur:#0f1c2b;
+ --favF:#162739;--favH:#2f6fb0;--favT:#fff;--favD:#7fb6ec;--favA:#9b0c36;--labD:#a8cdf2;--labA:#f8a9b6;--favI:#fff;
+ --jcAcc:#7fb6ec;--jcAccT:#0f1c2b;--jcPas:#24405f;--jcPasT:#bcd9f5;--jcPasA:#3d2634;--jcPasAT:#9b0c36;--jcO:#9b0c36}
 /* accueil : logo en haut à droite, « o » de Wagon.fr en bordeaux */
 .jc .logoJC{display:block;position:absolute;top:16px;right:20px;width:auto;height:27px}
 .jc.nuit .logoJC{content:url(logo-jc-nuit.png)}
@@ -498,8 +498,8 @@ body:has(#suivi:not([hidden])) #hrH{position:absolute;right:28px;top:22px;font-s
 .jc .bvn{padding-top:30px}
 /* gares favorites : bandeau rose, titre et étoile en blanc */
 .jc .nte .fav{color:#fff}
-.jc #favsA .nte{--favF:#fff0f4;--favH:#f8a0ba;--favT:#fff}.jc.nuit #favsA .nte{--favF:#2a1622;--favH:#9b0c36;--favT:#fff}
-.jc .nte .A .li u{background:#9b0c36;color:#fff}.jc .nte .li u{background:#1a3f71;color:#fff}.jc.nuit .nte .li u{background:#a9c1ea;color:#0e1a2e}.jc.nuit .nte .A .li u{background:#f8a0ba;color:#0e1a2e}
+.jc #favsA .nte{--favF:#fde4ea;--favH:#9b0c36;--favT:#fff}.jc.nuit #favsA .nte{--favF:#2a1f30;--favH:#9b0c36;--favT:#fff}
+.jc .nte .A .li u{background:#9b0c36;color:#fff}.jc .nte .li u{background:#2f6fb0;color:#fff}.jc.nuit .nte .li u{background:#7fb6ec;color:#0f1c2b}.jc.nuit .nte .A .li u{background:#9b0c36;color:#fff}
 .jc .nte .D .li i{color:var(--bleu)}.jc .nte .A .li i{color:var(--vert)}
 /* menu du bas : pastille et loupe */
 .jc .barre .pages button.on,.jc .barre .pages button{color:var(--ink)}
@@ -514,6 +514,10 @@ body:has(#suivi:not([hidden])) #hrH{position:absolute;right:28px;top:22px;font-s
 .jc .modes [aria-checked=true]{background:var(--jcPas);box-shadow:inset 0 0 0 2px var(--jcAcc)}.jc .modes [aria-checked=true] b::before{box-shadow:inset 0 0 0 6px var(--jcAcc)}
 .jc .traj .ac button.valide{background:var(--jcAcc);color:var(--jcAccT)}
 .jc .fav{color:var(--bleu)}
+/* touches du rouge Junior & Cie (#9b0c36, couleur exacte du logo) */
+.jc .fav,.jc.nuit .fav{color:#9b0c36}.jc .nte .nh .fav{color:#fff}
+.jc :is(.fi,#suivi) .l1 span:not(.ret):not(.nu):not(.umT){background:#9b0c36;color:#fff}
+.jc .tps .f{background:linear-gradient(90deg,var(--jcAcc),#9b0c36)}
 
 /* Votre train, mode Voyageurs : barre de recherche classique en haut, résultats dessous */
 .odV,.aideV{display:none}
@@ -524,14 +528,14 @@ body:has(#suivi:not([hidden])) #hrH{position:absolute;right:28px;top:22px;font-s
 :root.vo #num:not([hidden]){height:auto;min-height:100dvh}
 
 /* Junior & Cie : ombres douces pour détacher les blocs du fond rose */
-:root.jc{--ombre:0 1px 3px rgba(26,63,113,.08),0 8px 24px rgba(26,63,113,.10)}
+:root.jc{--ombre:0 1px 3px rgba(47,111,176,.10),0 8px 24px rgba(47,111,176,.12)}
 :root.jc.nuit{--ombre:0 1px 3px rgba(0,0,0,.3),0 10px 28px rgba(0,0,0,.35)}
 .jc :is(.bvn,.nte,#suivi,.rechH input,#trouveH,#numR,#gare .list>li,#fi,.ar li,.modes>[role=radio],.tou button:not([data-k=x]),.pave .aff,.sansfav){box-shadow:var(--ombre)}
 /* ombres aussi dans les autres modes (Voyageurs, Expert) */
 :root{--ombre:0 1px 3px rgba(70,50,20,.08),0 8px 24px rgba(70,50,20,.10)}
 :root.nuit{--ombre:0 1px 3px rgba(0,0,0,.3),0 10px 28px rgba(0,0,0,.35)}
 :root:not(.jc):not(.sec) :is(.bvn,.nte,#suivi,.rechH input,#trouveH,#numR,#gare .list>li,#fi,.ar li,.modes>[role=radio],.tou button:not([data-k=x]),.pave .aff,.sansfav,.recharge){box-shadow:var(--ombre)}
-.jc .nte .vraie .list>li{box-shadow:0 1px 2px rgba(26,63,113,.06),0 3px 10px rgba(26,63,113,.06)}
+.jc .nte .vraie .list>li{box-shadow:0 1px 2px rgba(47,111,176,.07),0 3px 10px rgba(47,111,176,.07)}
 .jc.nuit .nte .vraie .list>li{box-shadow:0 2px 8px rgba(0,0,0,.25)}
 .jc .modes [aria-checked=true]{box-shadow:inset 0 0 0 2px var(--jcAcc),var(--ombre)}
 
@@ -619,50 +623,18 @@ html.t-m.t-m.t-m.t-m.t-m .pave .aff{background:var(--sAff);color:var(--sAffT)}ht
 html.t-m.t-m.t-m.t-m.t-m #gare [aria-pressed=true]#bD{background:var(--tA);color:var(--tAT)}html.t-m.t-m.t-m.t-m.t-m #gare [aria-pressed=true]#bA{background:var(--tB);color:var(--tBT)}
 html.t-m.t-m.t-m.t-m.t-m .traj .arrets .mo,html.t-m.t-m.t-m.t-m.t-m .traj .arrets .de{background:var(--jcPas)}html.t-m.t-m.t-m.t-m.t-m .traj .arrets em{color:var(--sAffT)}
 :is(html.t-sud,html.t-poste,html.t-ouigo,html.t-m) :is(.bvn,.nte,#suivi,.rechH input,#trouveH,#numR,#gare .list>li,#fi,.ar li,.modes>[role=radio],.tou button:not([data-k=x]),.pave .aff,.sansfav,.recharge){box-shadow:var(--ombre)}
-/* ===== mode secret « TGV orange » (TGV Sud-Est) — juste visuel. Clair : pêche, orange #fd6c0f, gris #717372 (maquette) ; sombre : bleu nuit, orange et gris argent ===== */
-html.sec.sec.sec.sec.sec{--bg:#ffe0cc;--card:#fff;--ink:#000;--gris:#717372;--bleu:#fd6c0f;--vert:#717372;--bvnF:#fff;--bvnT:#717372;--fD:#fff;--fA:#f2f3f2;--sD:#b34a05;--sA:#5d605f;--cD:#fd6c0f;--cA:#717372;--nte:#e5e6e5;--sur:#fff;
  --favF:#e5e6e5;--favH:#fdc39b;--favT:#fd6c0f;--favD:#fd6c0f;--favA:#717372;--labD:#fd6c0f;--labA:#717372;--favI:#000;
  --jcAcc:#fd6c0f;--jcAccT:#fff;--jcPas:#ffe0cc;--jcPasT:#fd6c0f;--jcPasA:#e5e6e5;--jcPasAT:#4d4f4e;--jcO:#717372;--sBonj:#fd6c0f;--sBarre:#fff;--sAff:#ffe0cc;--sAffT:#fd6c0f;
  --ombre:0 1px 3px rgba(113,115,114,.12),0 8px 24px rgba(113,115,114,.14)}
-html.sec.sec.sec.sec.sec.nuit{color-scheme:dark;--bg:#1c3e59;--card:#25506f;--ink:#fff;--gris:#c3ccd4;--bleu:#ff7a1a;--vert:#cfd5da;--bvnF:#25506f;--bvnT:#ff7a1a;--fD:#2b587a;--fA:#2f4d62;--sD:#ffd2b0;--sA:#d6dde2;--cD:#f26a0e;--cA:#8e989f;--nte:#2b587a;--sur:#fff;--ok:#9fe07a;--ko:#ffb08a;
  --favF:#24506f;--favH:#f26a0e;--favT:#fff;--favD:#ff8a33;--favA:#cfd5da;--labD:#ffb27a;--labA:#d6dde2;--favI:#fff;
  --jcAcc:#f26a0e;--jcAccT:#fff;--jcPas:#2f5d80;--jcPasT:#ffb27a;--jcPasA:#3a5266;--jcPasAT:#e3e8ec;--jcO:#ff7a1a;--sBonj:#fff;--sBarre:#16324a;--sAff:#2f5d80;--sAffT:#ffb27a;
  --france:#24506f;--vois:#1f4560;--mer:#173650;--cote:#3a6787;--bord:#4d7391;--quai:#2f5d80;--ombre:0 1px 3px rgba(0,0,0,.3),0 10px 28px rgba(0,0,0,.35)}
-html.sec.sec.sec.sec.sec .logoJC{display:none}
-html.sec.sec.sec.sec.sec .bvn .tv img{content:url(rames/accueil-pse.png)}
-html.sec.sec.sec.sec.sec .barre .pages [data-p="0"] img{content:url(nav-accueil-pse.png)}
-html.sec.sec.sec.sec.sec .bvn p{color:var(--sBonj)}html.sec.sec.sec.sec.sec .bvn h1 .o{color:var(--jcO)}
-html.sec.sec.sec.sec.sec :is(.bvn,.nte,#suivi,.rechH input,#trouveH,#numR,#gare .list>li,#fi,.ar li,.modes>[role=radio],.interS,.tou button:not([data-k=x]),.pave .aff,.sansfav){box-shadow:var(--ombre)}
-html.sec.sec.sec.sec.sec .nte .fav{color:var(--favT)}html.sec.sec.sec.sec.sec.nuit .nte .fav{color:#fff}
-html.sec.sec.sec.sec.sec #favsA .nte{--favF:#eeefee;--favH:#d4d6d5;--favT:#4d4f4e}html.sec.sec.sec.sec.sec.nuit #favsA .nte{--favF:#2a465b;--favH:#6f7a82;--favT:#fff}
-html.sec.sec.sec.sec.sec .nte .li u,html.sec.sec.sec.sec.sec #gare .D .q.o{background:#fd6c0f;color:#fff}html.sec.sec.sec.sec.sec .nte .A .li u,html.sec.sec.sec.sec.sec #gare .A .q.o{background:#717372;color:#fff}
-html.sec.sec.sec.sec.sec .nte .D .li i{color:var(--favD)}html.sec.sec.sec.sec.sec .nte .A .li i{color:var(--favA)}
-html.sec.sec.sec.sec.sec .barre{background:var(--sBarre)}
-html.sec.sec.sec.sec.sec .barre .pages button,html.sec.sec.sec.sec.sec .barre .pages button.on{color:var(--ink)}html.sec.sec.sec.sec.sec .barre .pages button.on{color:var(--jcPasT)}html.sec.sec.sec.sec.sec .barre .pages [data-p="1"].A{color:var(--jcPasAT)}
-html.sec.sec.sec.sec.sec .pastille{background:var(--jcPas)}html.sec.sec.sec.sec.sec .pastille.A{background:var(--jcPasA)}
-html.sec.sec.sec.sec.sec .barre .pages .loupe,html.sec.sec.sec.sec.sec .barre .pages .loupe.on,html.sec.sec.sec.sec.sec .barre #cherche,html.sec.sec.sec.sec.sec .rechH svg,html.sec.sec.sec.sec.sec .traj .ac button.valide{background:var(--jcAcc);color:#fff;box-shadow:none}
-html.sec.sec.sec.sec.sec .rechH input:focus,html.sec.sec.sec.sec.sec .rechH input:focus-visible,html.sec.sec.sec.sec.sec .traj select:focus,html.sec.sec.sec.sec.sec .traj button:focus-visible{box-shadow:0 0 0 2px var(--jcAcc)}
-html.sec.sec.sec.sec.sec .modes [aria-checked=true]{background:var(--jcPas);box-shadow:inset 0 0 0 2px var(--jcAcc),var(--ombre)}html.sec.sec.sec.sec.sec .modes [aria-checked=true] b::before{box-shadow:inset 0 0 0 6px var(--jcAcc)}
-html.sec.sec.sec.sec.sec .pave .aff{background:var(--sAff);color:var(--sAffT)}html.sec.sec.sec.sec.sec .tou [data-k=ok]{background:var(--jcAcc)}html.sec.sec.sec.sec.sec .tou [data-k=x]{color:var(--jcAcc)}
-html.sec.sec.sec.sec.sec #gare [aria-pressed=true]#bD{background:var(--jcAcc);color:#fff}html.sec.sec.sec.sec.sec #gare [aria-pressed=true]#bA{background:#717372;color:#fff}
-html.sec.sec.sec.sec.sec .traj .arrets .mo,html.sec.sec.sec.sec.sec .traj .arrets .de{background:var(--jcPas)}html.sec.sec.sec.sec.sec .traj .arrets em{color:var(--jcAcc)}
-/* interrupteur des Paramètres et message de déblocage */
-.interS{position:relative;display:grid;gap:6px;width:100%;text-align:left;background:var(--card);border-radius:26px;padding:20px 84px 20px 22px}
-.interS b{font-size:20px;font-weight:600}.interS span{font-size:15px;line-height:1.35;color:var(--gris)}
-.interS i{position:absolute;right:22px;top:50%;width:46px;height:28px;margin-top:-14px;border-radius:14px;background:var(--bord);transition:background-color .25s}
-.interS i::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .3s cubic-bezier(.3,1.4,.5,1)}
-.interS[aria-checked=true] i{background:#f26a0e}.interS[aria-checked=true] i::after{transform:translateX(18px)}
-.secretR:not([hidden])+.modes{margin-top:0}.secretR .interS{margin-bottom:4px}
-.toastS{position:fixed;left:50%;top:22px;transform:translateX(-50%);z-index:50;background:#f26a0e;color:#fff;font-weight:600;padding:12px 20px;border-radius:22px;box-shadow:0 10px 30px rgba(0,0,0,.3);animation:toastS 2.6s ease both}
-@keyframes toastS{0%{opacity:0;transform:translate(-50%,-16px)}10%,85%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-10px)}}
 
-.secretR{margin-top:8px}
 .couleurs button{padding:16px 22px}.couleurs b{font-size:18px}
 
 /* retards lisibles : foncés sur fond clair, clairs sur fond sombre, dans chaque thème */
 :root{--retard:#c25700}:root.nuit{--retard:#ffb612}
-html.jc:not(.nuit){--retard:#c0392b}html.jc.nuit{--retard:#ffb0c4}
-html.sec.sec.sec.sec.sec:not(.nuit){--retard:#c62828}html.sec.sec.sec.sec.sec.nuit{--retard:#ffd166}
+html.jc:not(.nuit){--retard:#c62828}html.jc.nuit{--retard:#ffb3a8}
 .late .h{font-weight:500}
 /* accueil : cartes de train bien détachées du bloc de la gare */
 :root:not(.nuit):not(.jc):not(.sec) #favsA .nte{--favF:#e8f3cf;--favH:#d3eaa6}
@@ -823,7 +795,6 @@ a.recharge{color:inherit;text-decoration:none}
   <button type="button" class="recharge" id="instI"><b>iPhone</b><span>Ajoute Wagon à ton écran d’accueil, comme une appli.</span><i aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></svg></i></button>
   <ol class="etapes" id="etI" hidden><li>Ouvre <b>wagon.cyprienvincent.fr</b> dans <b>Safari</b>.</li><li>Touche le bouton <b>Partager</b> (le carré avec la flèche vers le haut).</li><li>Choisis <b>Sur l’écran d’accueil</b>, puis <b>Ajouter</b>.</li><li>Ouvre Wagon depuis sa nouvelle icône.</li></ol>
  </div>
- <div class="secretR" hidden><h2 class="regT">Mode secret</h2><button type="button" class="interS" role="switch" aria-checked="false"><b>TGV orange</b><span>Les couleurs et la rame du TGV Sud-Est sur tous les trajets.</span><i></i></button></div>
 
  <h2 class="regT">Crédits</h2>
  <div class="credits"><p class="src"></p><p>Voies annoncées par la SNCF. Le côté du quai est donné dans le sens de la marche.</p><p>Position et vitesse approximatives, calculées d’après les horaires et la carte SNCF Réseau. Rame habituelle, elle peut changer : séries prévues (ART) vues sur <a href="https://meteotrain.fr">MeteoTrain</a>.</p></div>
@@ -1145,15 +1116,7 @@ let SOUS='animateur';try{if(localStorage.getItem('voies.role')=='superviseur')SO
 const superviseur=()=>MODE=='junior'&&SOUS=='superviseur',SUP_MAX=10;
 let SUP=[];try{SUP=(JSON.parse(localStorage.getItem('voies.sup'))||[]).filter(x=>x&&x.n)}catch{}
 const gardeSup=()=>{try{localStorage.setItem('voies.sup',JSON.stringify(SUP))}catch{}};
-// mode secret « TGV orange » : juste visuel ; débloqué en touchant 7 fois de suite le train de l'accueil
-let SECRET=false,SECRET_VU=false;try{SECRET=localStorage.getItem('voies.secret')=='1';SECRET_VU=SECRET||localStorage.getItem('voies.secretVu')=='1'}catch{}
-function majSecret(debut){const r=document.documentElement;r.classList.toggle('sec',SECRET);
- const b=document.querySelector('.interS');if(b)b.setAttribute('aria-checked',SECRET);const z=document.querySelector('.secretR');if(z)z.hidden=!SECRET_VU;
- if(!debut&&tous){dessine();if(T)pageTrain()}}
-function basculeSecret(){SECRET=!SECRET;SECRET_VU=true;try{localStorage.setItem('voies.secret',SECRET?'1':'0');localStorage.setItem('voies.secretVu','1')}catch{}majSecret();
- const t=document.createElement('div');t.className='toastS';t.textContent=SECRET?'Mode TGV orange activé':'Mode TGV orange désactivé';document.body.append(t);setTimeout(()=>t.remove(),2600);navigator.vibrate?.([30,40,30])}
-{let n=0,t0=0;document.querySelector('.bvn .tv').addEventListener('click',()=>{const t=Date.now();n=t-t0<600?n+1:1;t0=t;if(n>=7){n=0;basculeSecret()}})}
-document.querySelector('.interS').onclick=basculeSecret;
+const SECRET=false; // l'ancien mode secret « TGV orange » est retiré
 // recharger : vide la mémoire de la page (pas les rames ni la 3D), fait vérifier le service worker, puis recharge
 {const d=new Date(document.lastModified);if(!isNaN(d))$('versionW').textContent='Version du '+d.toLocaleDateString('fr-FR')+' à '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})+'. Touche pour récupérer la dernière mise à jour.'}
 document.querySelector('.recharge').onclick=async e=>{const b=e.currentTarget;b.classList.add('tourne');b.querySelector('b').textContent='Mise à jour…';
@@ -1163,7 +1126,6 @@ document.querySelector('.recharge').onclick=async e=>{const b=e.currentTarget;b.
  location.replace(location.pathname+'?maj='+Date.now()+'#reglages')};
 if(/[?&]maj=/.test(location.search))history.replaceState(null,'',location.pathname+location.hash);
 function majModes(){document.querySelectorAll('.modes [data-mode]').forEach(b=>b.setAttribute('aria-checked',b.dataset.mode==MODE));const r=document.documentElement;r.classList.toggle('jc',MODE=='junior');r.classList.toggle('jcSup',superviseur());document.querySelectorAll('.roleS [data-sous]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sous==SOUS));{const d=document.querySelector('.roleD');if(d)d.textContent=SOUS=='superviseur'?'Suivez vos différents trains de la journée.':'Suivez votre train du début jusqu’à la fin.'}r.classList.toggle('vo',MODE=='voyageur');r.classList.toggle('ex',MODE=='expert');for(const k of['sud','poste','ouigo','m'])r.classList.toggle('t-'+k,MODE=='expert'&&RAME==k);document.querySelectorAll('.rameS [data-rame]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.rame==RAME))}
-majSecret(true);
 // couleurs : automatique, clair ou sombre
 function majTheme(){let t='auto';try{t=localStorage.getItem('voies.theme')||'auto'}catch{}document.querySelectorAll('.couleurs [data-theme]').forEach(b=>b.setAttribute('aria-checked',b.dataset.theme==t))}
 document.querySelector('.couleurs').onclick=e=>{const b=e.target.closest('[data-theme]');if(!b)return;try{localStorage.setItem('voies.theme',b.dataset.theme)}catch{}majTheme();nuit()};majTheme();
