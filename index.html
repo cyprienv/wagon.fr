@@ -527,6 +527,10 @@ body:has(#suivi:not([hidden])) #hrH{position:absolute;right:28px;top:22px;font-s
 :root.jc{--ombre:0 1px 3px rgba(26,63,113,.08),0 8px 24px rgba(26,63,113,.10)}
 :root.jc.nuit{--ombre:0 1px 3px rgba(0,0,0,.3),0 10px 28px rgba(0,0,0,.35)}
 .jc :is(.bvn,.nte,#suivi,.rechH input,#trouveH,#numR,#gare .list>li,#fi,.ar li,.modes>[role=radio],.tou button:not([data-k=x]),.pave .aff,.sansfav){box-shadow:var(--ombre)}
+/* ombres aussi dans les autres modes (Voyageurs, Expert) */
+:root{--ombre:0 1px 3px rgba(70,50,20,.08),0 8px 24px rgba(70,50,20,.10)}
+:root.nuit{--ombre:0 1px 3px rgba(0,0,0,.3),0 10px 28px rgba(0,0,0,.35)}
+:root:not(.jc):not(.sec) :is(.bvn,.nte,#suivi,.rechH input,#trouveH,#numR,#gare .list>li,#fi,.ar li,.modes>[role=radio],.tou button:not([data-k=x]),.pave .aff,.sansfav,.recharge){box-shadow:var(--ombre)}
 .jc .nte .vraie .list>li{box-shadow:0 1px 2px rgba(26,63,113,.06),0 3px 10px rgba(26,63,113,.06)}
 .jc.nuit .nte .vraie .list>li{box-shadow:0 2px 8px rgba(0,0,0,.25)}
 .jc .modes [aria-checked=true]{box-shadow:inset 0 0 0 2px var(--jcAcc),var(--ombre)}
@@ -655,7 +659,8 @@ a.recharge{color:inherit;text-decoration:none}
 
 /* Paramètres, carte Junior & Cie : interrupteur animateur / superviseur */
 .roleS{display:flex;width:fit-content;margin-top:8px;padding:3px;border-radius:18px;background:color-mix(in srgb,var(--jcAcc,#057cc5) 12%,transparent)}
-.modes [data-mode=junior]:not([aria-checked=true]) .roleS{display:none}
+.modes [data-mode=junior]:not([aria-checked=true]) :is(.roleS,.roleD){display:none}
+.roleD{display:block;margin-top:6px;font-size:13px;color:var(--gris)}
 .roleS button{padding:7px 14px;border-radius:15px;font-size:14px;font-weight:600;color:var(--jcAcc,#057cc5);transition:background-color .2s,color .2s}
 .roleS [aria-pressed=true]{background:var(--jcAcc,#057cc5);color:var(--jcAccT,#fff)}
 
@@ -710,9 +715,9 @@ a.recharge{color:inherit;text-decoration:none}
  <h2 class="regT">Mode</h2>
 
  <div class="modes" role="radiogroup" aria-label="Mode d’utilisation">
-  <button type="button" role="radio" data-mode="voyageur"><b>Voyageurs</b><span>Quand vous suivez un train, vous choisissez votre gare de montée et de descente. Wagon vous prévient seulement pour ces deux gares.</span></button>
-  <button type="button" role="radio" data-mode="expert"><b>Expert du train</b><span>Tapez directement le numéro du train dans Suivi. Toutes les gares du trajet, alerte avant chaque arrivée, sans réveil.</span></button>
-  <div role="radio" tabindex="0" data-mode="junior"><b>Junior &amp; Cie</b><span>Alerte à chaque arrivée à quai, réveil 1 h avant le départ. Les trains se cherchent et se suivent dès la veille.</span><div class="roleS" role="group" aria-label="Rôle chez Junior &amp; Cie"><button type="button" data-sous="animateur" title="Un train suivi, toutes les alertes" aria-pressed="false">Animateur</button><button type="button" data-sous="superviseur" title="Plusieurs trains suivis, rangés par heure d’arrivée" aria-pressed="false">Superviseur</button></div></div>
+  <button type="button" role="radio" data-mode="voyageur"><b>Voyageurs</b><span>L’application vous prévient pour votre montée et votre descente en gare.</span></button>
+  <button type="button" role="radio" data-mode="expert"><b>Expert du train</b><span>Vous n’avez qu’à entrer le numéro du train : le reste, vous connaissez.</span></button>
+  <div role="radio" tabindex="0" data-mode="junior"><b>Junior &amp; Cie</b><span>Réveil 1 h avant le train, alerte à chaque arrivée à quai.</span><div class="roleS" role="group" aria-label="Rôle chez Junior &amp; Cie"><button type="button" data-sous="animateur" title="Suivez votre train du début jusqu’à la fin" aria-pressed="false">Animateur</button><button type="button" data-sous="superviseur" title="Suivez vos différents trains de la journée" aria-pressed="false">Superviseur</button></div><small class="roleD"></small></div>
  </div>
  <h2 class="regT">Couleurs</h2>
  <div class="modes couleurs" role="radiogroup" aria-label="Couleurs">
@@ -1064,7 +1069,7 @@ document.querySelector('.recharge').onclick=async e=>{const b=e.currentTarget;b.
  try{await fetch(location.pathname,{cache:'reload'})}catch{}
  location.replace(location.pathname+'?maj='+Date.now()+'#reglages')};
 if(/[?&]maj=/.test(location.search))history.replaceState(null,'',location.pathname+location.hash);
-function majModes(){document.querySelectorAll('.modes [data-mode]').forEach(b=>b.setAttribute('aria-checked',b.dataset.mode==MODE));const r=document.documentElement;r.classList.toggle('jc',MODE=='junior');r.classList.toggle('jcSup',superviseur());document.querySelectorAll('.roleS [data-sous]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sous==SOUS));r.classList.toggle('vo',MODE=='voyageur');r.classList.toggle('ex',MODE=='expert')}
+function majModes(){document.querySelectorAll('.modes [data-mode]').forEach(b=>b.setAttribute('aria-checked',b.dataset.mode==MODE));const r=document.documentElement;r.classList.toggle('jc',MODE=='junior');r.classList.toggle('jcSup',superviseur());document.querySelectorAll('.roleS [data-sous]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sous==SOUS));{const d=document.querySelector('.roleD');if(d)d.textContent=SOUS=='superviseur'?'Suivez vos différents trains de la journée.':'Suivez votre train du début jusqu’à la fin.'}r.classList.toggle('vo',MODE=='voyageur');r.classList.toggle('ex',MODE=='expert')}
 majSecret(true);
 // couleurs : automatique, clair ou sombre
 function majTheme(){let t='auto';try{t=localStorage.getItem('voies.theme')||'auto'}catch{}document.querySelectorAll('.couleurs [data-theme]').forEach(b=>b.setAttribute('aria-checked',b.dataset.theme==t))}
