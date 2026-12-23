@@ -87,7 +87,7 @@ def main():
     def zone(fs):
         g = [vers(l) for f in fs for l in lignes(f["geometry"]) if len(l.coords) >= 2]
         return unary_union([x.buffer(15 * M) for x in g]) if g else None
-    Ze, Zl = zone(elec), zone(lgv and [f for f in lgv if any("LGV" in str(v).upper() for v in (f.get("properties") or {}).values())])
+    Ze, Zl = zone(elec), zone(lgv and [f for f in lgv if any(("LGV" in str(v).upper() or "GRANDE VITESSE" in str(v).upper()) for v in (f.get("properties") or {}).values())])
     aretes, km = [], [0, 0, 0]
     for s in final:
         s2 = s.simplify(4 * M)
@@ -106,6 +106,7 @@ def main():
     os.makedirs("sortie", exist_ok=True)
     with open("sortie/reseau.json", "w") as f:
         json.dump({"source": "SNCF Réseau, open data (ODbL)", "n": [[round(x / K, 5), round(y, 5)] for x, y in noeuds], "a": aretes}, f, separators=(",", ":"))
+    dit("catégories LGV vues :", sorted({str((f.get("properties") or {}).get("catlig")) for f in lgv})[:12])
     dit("taille du fichier :", os.path.getsize("sortie/reseau.json") // 1024, "Ko")
     open("sortie/rapport.txt", "w").write("\n".join(rapport) + "\n")
 
