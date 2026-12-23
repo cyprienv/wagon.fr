@@ -1625,7 +1625,7 @@ function roule(l,fin,R,HK){cancelAnimationFrame(image);const d=[0];for(let i=1;i
   el.style.transform=`translate(${p[0].toFixed(1)}px,${p[1].toFixed(1)}px) rotate(${rot.toFixed(1)}deg)`;if(x<1)image=requestAnimationFrame(pas)};
  pas(t0)}
 /* ---------- vue 3D (dossier 3d/), chargée seulement si on la demande ---------- */
-const V3D='q2'; // à changer à chaque modification de 3d/scene.js : évite de mélanger deux versions en mémoire
+const V3D='q3'; // à changer à chaque modification de 3d/scene.js : évite de mélanger deux versions en mémoire
 const N3={ouigo:'ouigo',duplex:'inoui',reseau:'reseau'};
 let veut3=ONG=='di',suit3=false,scene3=null,charge3=null,rame3=null; // veut3 : onglet « 3D » choisi (voir onglet())
 let faible='';const AVEC3D=true; // vue 3D (carte simplifiée) : onglet « 3D » de la page d'un train
@@ -1649,7 +1649,8 @@ async function montre3D(R,e,t,pts,et,zone){rame3=N3[R]||'sans';if(!AVEC3D){vues(
   // tracé continu : en gare, on garde la voie et pas le point de la gare, et on retire les petits allers-retours
   let l=[],rangs=[0];et.forEach((x,i)=>{let q=x.l.length>2?x.l.slice(1,-1):x.l;if(l.length){let b=null;for(let a=Math.max(1,l.length-30);a<l.length;a++)for(let c=0;c<Math.min(30,q.length-1);c++)if(l[a][0]==q[c][0]&&l[a][1]==q[c][1]&&(!b||l.length-a+c>b[0]))b=[l.length-a+c,a,c];
     const g=b&&long(l.slice(b[1]))+long(q.slice(0,b[2]+1));if(b&&g<2){l=l.slice(0,b[1]);q=q.slice(b[2])}rangs[i]=l.length}l=l.concat(q)});rangs.push(l.length-1);
-  await delai(s.train(N3[R]||'',T,pts.map(p=>({u:e.st[p.q].u,v:e.st[p.q].v,c:coteDe(t,e.st,p.q),n:nomGare(e.st[p.q].u,t),a:e.st[p.q].a,d:e.st[p.q].d})),l.map(p=>[p[0]/68.8,-p[1]/100]),rangs,pts.map(p=>[p.c[0]/68.8,-p.c[1]/100]),t.p=='highSpeedRail'));
+  const C2=COMPO[T]||{},u1=umDe(T,t)[0],S2=C2.um?serieDe(C2.n2):null,R2=C2.um?(RAMES[S2?.f]?S2.f:RAMES[C2.k2]?C2.k2:R):u1?rameDe2(u1.t,u1.n):'',k3=(N3[R]||'')+(N3[R]&&N3[R2]?'+'+N3[R2]:''); // deux rames attelées : la 2e roule derrière
+  await delai(s.train(k3,T,pts.map(p=>({u:e.st[p.q].u,v:e.st[p.q].v,c:coteDe(t,e.st,p.q),n:nomGare(e.st[p.q].u,t),a:e.st[p.q].a,d:e.st[p.q].d})),l.map(p=>[p[0]/68.8,-p[1]/100]),rangs,pts.map(p=>[p.c[0]/68.8,-p.c[1]/100]),t.p=='highSpeedRail'));
   if(T!=moi)return;s.boite.style.visibility='';$('s3d').querySelector('p')?.remove();vues()}
  catch(x){if(T!=moi)return;if(x=='lent'||x instanceof Event||typeof x=='number'||!navigator.onLine||/Abort|Timeout|Encoding/.test(x?.name)||/fetch|network|load/i.test(x?.message||'')){lentA=Date.now()+6e4;affaibli('Connexion faible : carte simple');return} // pas assez de réseau : carte simple
   console.error(x);veut3=false;rame3=null;$('s3d').innerHTML='';scene3=null;dernier&&carte(...dernier);$('b3d').hidden=true}}
