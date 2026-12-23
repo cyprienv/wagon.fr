@@ -933,6 +933,19 @@ html body .list{background:none}
 html body .col h2{background:color-mix(in srgb,var(--bg) 55%,transparent)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 @media(prefers-reduced-transparency:reduce){body::before{display:none}html body :is(.bvn,.rechH input,.fOp button,.modes>[role=radio],#reg section,.aut button,.tete .rond){background-color:var(--card)!important}}
 #foc3{position:fixed;left:50%;top:84px;z-index:20;transform:translate(-50%,-8px);opacity:0;pointer-events:none;margin:0;padding:9px 16px;border-radius:20px;font-size:14px;font-weight:600;color:#fff;background:#14181ccc;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);transition:opacity .25s,transform .25s}#foc3.vu{opacity:1;transform:translate(-50%,0)}
+/* ---- petites animations façon « carte vivante » ---- */
+/* repère du suivi satellite : ondes qui partent de la position, comme un sonar ; la pastille respire doucement */
+#vc .vcNav i{border-style:solid;border-color:rgb(255 255 255/.18);background:radial-gradient(circle,#1a222b10 0 40%,#1a222b55 70%)}
+#vc .vcNav u{position:absolute;inset:38%;border-radius:50%;border:1.5px solid rgb(255 255 255/.7);opacity:0;animation:onde 2.8s cubic-bezier(.2,.6,.3,1) infinite}
+#vc .vcNav u+u{animation-delay:1.4s}
+@keyframes onde{0%{inset:38%;opacity:.85}100%{inset:0%;opacity:0}}
+#vc .vcNav b{animation:respire 2.8s ease-in-out infinite}
+@keyframes respire{50%{box-shadow:inset 0 1px 1px #fff6,inset 0 -2px 6px #0003,0 0 0 6px rgb(255 255 255/.08),0 6px 22px #0007}}
+/* page d'un train : elle s'ouvre comme une carte qui s'agrandit jusqu'au plein écran */
+#pt.entre{animation:carteOuvre .55s cubic-bezier(.2,.8,.2,1) both}
+@keyframes carteOuvre{from{clip-path:inset(14% 7% 30% 7% round 40px);transform:scale(.97);opacity:.4}to{clip-path:inset(0 0 0 0 round 0);transform:none;opacity:1}}
+/* point de la gare de départ et du terminus sur la carte dessinée : léger halo qui pulse */
+@media(prefers-reduced-motion:reduce){#vc .vcNav u,#vc .vcNav b,#pt.entre{animation:none}}
 </style>
 </head>
 <body>
@@ -1622,7 +1635,7 @@ col:PQC[teinte(type(T,t.p))]||'#0077be',
 // vraie carte : script chargé à la première ouverture d'un train ; en cas d'échec, la carte dessinée reste
 let vcCharge=null;function vraieCarte(d){if(window.VraieCarte?.ko)return;
  const go=()=>window.VraieCarte.montre($('vc'),d).then(()=>$('carte').classList.add('vraie')).catch(e=>{console.warn('carte',e);$('carte').classList.remove('vraie')});
- if(window.VraieCarte)return go();vcCharge??=new Promise((ok,ko)=>{const s=document.createElement('script');s.src='carte3d.js?v=27';s.onload=ok;s.onerror=ko;document.head.appendChild(s)});vcCharge.then(go,()=>{})}
+ if(window.VraieCarte)return go();vcCharge??=new Promise((ok,ko)=>{const s=document.createElement('script');s.src='carte3d.js?v=28';s.onload=ok;s.onerror=ko;document.head.appendChild(s)});vcCharge.then(go,()=>{})}
 // le train glisse sur son trajet : depuis le départ à l'ouverture, puis d'une position à la suivante
 const long=l=>l.reduce((s,p,i)=>i?s+Math.hypot(p[0]-l[i-1][0],p[1]-l[i-1][1]):0,0);
 let ou={t:null,f:0},image=0;

@@ -240,7 +240,7 @@
     couche?.fabrique(d.k3 || '');
     { if (!repere) { const e = document.createElement('div'); e.className = 'vcNav';
         // repère de navigation : posé à plat sur la carte, cercle en pointillés et pastille dépolie, flèche dans le sens de la marche
-        e.innerHTML = '<i></i><b><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3.5 19 19.5 12 15.6 5 19.5z" fill="#fff"/></svg></b>';
+        e.innerHTML = '<i></i><u></u><u></u><b><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3.5 19 19.5 12 15.6 5 19.5z" fill="#fff"/></svg></b>';
         repere = new maplibregl.Marker({ element: e, anchor: 'center', rotationAlignment: 'map', pitchAlignment: 'map' }).setLngLat([0, 0]).addTo(map); } repere.getElement().style.setProperty('--c', d.col || '#0077be'); avec3D = !!d.k3; vuRepere(); }
     // position du train : calculée en continu d'après l'horaire (entre le départ du dernier arrêt et l'arrivée au suivant),
     // pas seulement à chaque relevé ; quand un relevé corrige la position, on y glisse en une seconde
