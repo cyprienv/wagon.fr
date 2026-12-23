@@ -175,7 +175,7 @@ footer{color:var(--gris);font-size:13px;padding:22px 6px 0}footer p+p{margin-top
 #home{gap:20px;align-items:start}
 .nte{min-height:0;margin-top:20px}.tv{margin-top:28px}.tv img{height:92px}#nteL{margin-top:30px}.aut{gap:14px;margin-top:0}.aut button{padding:16px 28px}.aut h3{font-size:21px}#home footer{grid-column:1/3}
 .seg{display:none}
-#cpt{position:fixed;left:24px;bottom:24px;margin:0}#net{left:calc(50% - 230px);max-width:calc(100% - 520px)}#z3d{position:fixed;right:484px;bottom:24px;margin:0}#passe{position:fixed;left:0;right:0;bottom:22px;height:60px}#passe img{height:52px}
+#cpt{position:fixed;left:24px;bottom:calc(100px + env(safe-area-inset-bottom));margin:0}#net{left:calc(50% - 230px);max-width:calc(100% - 520px)}#z3d{position:fixed;right:484px;bottom:calc(100px + env(safe-area-inset-bottom));margin:0}#passe{position:fixed;left:0;right:0;bottom:22px;height:60px}#passe img{height:52px}
 #vt,#vt.seul{width:460px;margin:-48px 0 0 auto;padding:0 24px 24px}#pt .tete{position:fixed;top:0;left:0;padding:24px 24px 0;width:calc(100% - 460px)}#pt #vt{margin-top:0;padding-top:24px}
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
 .vD .col.A,.vA .col.D{display:block}.col h2{display:block;padding:8px 6px 16px;font-size:22px;font-weight:450;letter-spacing:-.03em;position:sticky;top:0;background:var(--bg);color:var(--c);z-index:2}
@@ -1603,7 +1603,7 @@ col:PQC[teinte(type(T,t.p))]||'#0077be',
 // vraie carte : script chargé à la première ouverture d'un train ; en cas d'échec, la carte dessinée reste
 let vcCharge=null;function vraieCarte(d){if(window.VraieCarte?.ko)return;
  const go=()=>window.VraieCarte.montre($('vc'),d).then(()=>$('carte').classList.add('vraie')).catch(e=>{console.warn('carte',e);$('carte').classList.remove('vraie')});
- if(window.VraieCarte)return go();vcCharge??=new Promise((ok,ko)=>{const s=document.createElement('script');s.src='carte3d.js?v=21';s.onload=ok;s.onerror=ko;document.head.appendChild(s)});vcCharge.then(go,()=>{})}
+ if(window.VraieCarte)return go();vcCharge??=new Promise((ok,ko)=>{const s=document.createElement('script');s.src='carte3d.js?v=22';s.onload=ok;s.onerror=ko;document.head.appendChild(s)});vcCharge.then(go,()=>{})}
 // le train glisse sur son trajet : depuis le départ à l'ouverture, puis d'une position à la suivante
 const long=l=>l.reduce((s,p,i)=>i?s+Math.hypot(p[0]-l[i-1][0],p[1]-l[i-1][1]):0,0);
 let ou={t:null,f:0},image=0;
