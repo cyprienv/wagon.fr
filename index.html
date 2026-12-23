@@ -899,8 +899,11 @@ html.vtI::view-transition-old(root){animation:sort .12s ease-out both}html.vtI::
 .list{gap:0!important;border-radius:24px;overflow:hidden;corner-shape:superellipse(1.4);box-shadow:var(--ombre,0 2px 8px #0002)}
 .list>li{border-radius:0!important;box-shadow:none!important;transform:none!important}
 .D{--zb:#0077be}.A{--zb:#5a8f00}
-.list>li:nth-child(even){background-color:color-mix(in srgb,var(--card,var(--fond)) 84%,var(--zb,#0077be))!important}
-.nuit .list>li:nth-child(even){background-color:color-mix(in srgb,color-mix(in srgb,var(--card,var(--fond)) 78%,var(--zb,#0077be)) 85%,#000)!important}
+/* deux nuances par colonne : bleu pour les départs, vert pour les arrivées */
+.list>li:not(.j){background-color:color-mix(in srgb,var(--card,var(--fond)) 90%,var(--zb,#0077be))!important}
+.list>li:not(.j):nth-child(even){background-color:color-mix(in srgb,var(--card,var(--fond)) 78%,var(--zb,#0077be))!important}
+.nuit .list>li:not(.j){background-color:color-mix(in srgb,var(--card,var(--fond)) 76%,var(--zb,#0077be))!important}
+.nuit .list>li:not(.j):nth-child(even){background-color:color-mix(in srgb,color-mix(in srgb,var(--card,var(--fond)) 76%,var(--zb,#0077be)) 72%,#000)!important}
 .list>li+li:not(.j){border-top:0}
 </style>
 </head>
