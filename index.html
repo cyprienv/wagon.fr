@@ -1619,7 +1619,7 @@ col:PQC[teinte(type(T,t.p))]||'#0077be',
 // vraie carte : script chargé à la première ouverture d'un train ; en cas d'échec, la carte dessinée reste
 let vcCharge=null;function vraieCarte(d){if(window.VraieCarte?.ko)return;
  const go=()=>window.VraieCarte.montre($('vc'),d).then(()=>$('carte').classList.add('vraie')).catch(e=>{console.warn('carte',e);$('carte').classList.remove('vraie')});
- if(window.VraieCarte)return go();vcCharge??=new Promise((ok,ko)=>{const s=document.createElement('script');s.src='carte3d.js?v=24';s.onload=ok;s.onerror=ko;document.head.appendChild(s)});vcCharge.then(go,()=>{})}
+ if(window.VraieCarte)return go();vcCharge??=new Promise((ok,ko)=>{const s=document.createElement('script');s.src='carte3d.js?v=26';s.onload=ok;s.onerror=ko;document.head.appendChild(s)});vcCharge.then(go,()=>{})}
 // le train glisse sur son trajet : depuis le départ à l'ouverture, puis d'une position à la suivante
 const long=l=>l.reduce((s,p,i)=>i?s+Math.hypot(p[0]-l[i-1][0],p[1]-l[i-1][1]):0,0);
 let ou={t:null,f:0},image=0;

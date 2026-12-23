@@ -59,7 +59,8 @@
     const c = map.getCenter(), t = Date.now(), so = soleil(t, c.lat, c.lng), lu = lune(t, c.lat, c.lng);
     const jour = Math.max(0, Math.min(1, (so.alt / rad + 6) / 12)); // 0 la nuit, 1 dès que le soleil est à 6° au-dessus de l'horizon
     const nuit = 1 - jour, lumLune = lu.alt > 0 ? .35 * lu.clarte : 0;
-    ciel = { jour, nuit, soleil: so, lune: lu };
+    const cle = Math.round(jour * 50) + ':' + Math.round(lumLune * 50); if (ciel && ciel.cle === cle) { ciel = { ...ciel, soleil: so, lune: lu }; couche?.lumiere(ciel); return; }
+    ciel = { jour, nuit, soleil: so, lune: lu, cle };
     // carte : plus sombre et un peu bleutée la nuit (davantage sans lune)
     map.setPaintProperty('sat', 'raster-brightness-max', .26 + .38 * jour + .08 * lumLune * nuit);
     map.setPaintProperty('sat', 'raster-saturation', -.55 - .25 * nuit);
@@ -164,7 +165,7 @@
       map.addLayer({ id: 'arrets', type: 'circle', source: 'arrets', paint: { 'circle-radius': ['case', ['get', 'gros'], 6, 4], 'circle-color': ['case', ['get', 'gros'], '#fff', '#2b3036'], 'circle-stroke-color': ['case', ['get', 'gros'], '#2b3036', '#fff'], 'circle-stroke-width': 2 } });
       couche = coucheTrain(); map.addLayer(couche);
       map.on('zoom', etiquettes);
-      map._wagonPret = true; setInterval(eclaire, 6e4); map.on('moveend', eclaire);
+      map._wagonPret = true; setInterval(eclaire, 6e4);
       if (dernier) maj(dernier);
     });
     // toucher un arrêt : on s'en approche (hors suivi)
@@ -226,8 +227,9 @@
     if (neuf) tour = 0;
     const L = dedouble(d.tout.map(versLngLat)), ch = chemin(L); // tracé réel des lignes : pas de lissage, il décalerait le train des voies
     const ligne = (l) => ({ type: 'Feature', geometry: { type: 'LineString', coordinates: l } });
-    map.getSource('trajet').setData(ligne(L));
-    map.getSource('arrets').setData({ type: 'FeatureCollection', features: d.pts.map((p) => ({ type: 'Feature', properties: { gros: !!p.gros }, geometry: { type: 'Point', coordinates: versLngLat(p.c) } })) });
+    const sig = d.cle + ':' + d.tout.length + ':' + d.pts.length;
+    if (sig !== maj.sig) { maj.sig = sig; map.getSource('trajet').setData(ligne(L));
+    map.getSource('arrets').setData({ type: 'FeatureCollection', features: d.pts.map((p) => ({ type: 'Feature', properties: { gros: !!p.gros }, geometry: { type: 'Point', coordinates: versLngLat(p.c) } })) }); }
     if (neuf) {
       marqueurs.forEach((m) => m.remove()); marqueurs = d.pts.filter((p) => p.nom).map((p) => {
         const e = document.createElement('span'); e.className = 'eti' + (p.gros ? '' : ' pt'); e.innerHTML = p.nom;
