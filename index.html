@@ -1649,7 +1649,7 @@ function roule(l,fin,R,HK){cancelAnimationFrame(image);const d=[0];for(let i=1;i
   el.style.transform=`translate(${p[0].toFixed(1)}px,${p[1].toFixed(1)}px) rotate(${rot.toFixed(1)}deg)`;if(x<1)image=requestAnimationFrame(pas)};
  pas(t0)}
 /* ---------- vue 3D (dossier 3d/), chargée seulement si on la demande ---------- */
-const V3D='q9'; // à changer à chaque modification de 3d/scene.js : évite de mélanger deux versions en mémoire
+const V3D='q10'; // à changer à chaque modification de 3d/scene.js : évite de mélanger deux versions en mémoire
 const N3={ouigo:'ouigo',duplex:'inoui',reseau:'reseau'};
 let veut3=ONG=='di',suit3=false,scene3=null,charge3=null,rame3=null; // veut3 : onglet « 3D » choisi (voir onglet())
 let faible='';const AVEC3D=true; // vue 3D (carte simplifiée) : onglet « 3D » de la page d'un train
