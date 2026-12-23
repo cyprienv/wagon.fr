@@ -956,6 +956,7 @@ html body .col h2{background:color-mix(in srgb,var(--bg) 55%,transparent)!import
 #maq .po{stroke:#8a929c;stroke-width:3;stroke-linecap:round;fill:none}#maq .po .fil{stroke-width:1.3;stroke:#6f7780}#maq .lam{stroke:#6c7380;stroke-width:2.4;fill:none;stroke-linecap:round}#maq .lum{fill:#c9ccd2}
 .nuit #maq .bal{fill:#4a505c}.nuit #maq .flanc{fill:#363b45}.nuit #maq .trav{stroke:#6a5a48}.nuit #maq .rail{stroke:#9aa0a8}.nuit #maq .po{stroke:#5d6672}.nuit #maq .lum{fill:#ffd68a}
 #maq .mv.roule{animation:mqDef 1s linear infinite}@keyframes mqDef{from{transform:translate(0,0)}to{transform:translate(var(--dx),var(--dy))}}
+#vt .ong{display:none!important}
 </style>
 </head>
 <body>
@@ -1562,8 +1563,8 @@ function depArr(t,e){const{st,n}=e,M=min(tous.jour+'T00:00'),H=m=>iso(m).slice(1
  return`<div class="odH">${g(A,a,V?'Montée':'Départ')}<i class="odI" aria-hidden="true"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="3" width="16" height="18" rx="5"/><path d="M6 13h16M9 25l3-4M19 25l-3-4"/></svg></i>${g(B,b,V?'Descente':'Arrivée')}</div>
  <div class="odG">${h('Prévu',pA)}${h('Prévu',pB)}${h(n>=A.d?'Réel':'Estimé',A.d,rA)}${h(n>=B.a?'Réel':'Estimé',B.a,rB)}</div>`}
 let fiH=0;
-let ONG=(()=>{try{const o=localStorage.getItem('voies.onglet');return o=='tr'?'tr':'di'}catch{return'di'}})();
-function onglet(o,ici){if(onglet.pret&&o!=ONG&&!ici)return doux(()=>onglet(o,1));onglet.pret=1;const avant=ONG;ONG=o;$('vt').dataset.o=o;veut3=o=='di';faible='';if(avant!=o){if(o!='ra')$('carte').classList.remove('vraie');if(dernier)setTimeout(()=>dernier&&carte(...dernier));else vues()}document.querySelectorAll('.ong [role=tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.o==o));try{localStorage.setItem('voies.onglet',o)}catch{}}
+let ONG='tr';
+function onglet(o,ici){if(onglet.pret&&o!=ONG&&!ici)return doux(()=>onglet(o,1));onglet.pret=1;const avant=ONG;ONG=o;$('vt').dataset.o=o;veut3=false;faible='';if(avant!=o){if(o!='ra')$('carte').classList.remove('vraie');if(dernier)setTimeout(()=>dernier&&carte(...dernier));else vues()}document.querySelectorAll('.ong [role=tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.o==o));try{localStorage.setItem('voies.onglet',o)}catch{}}
 async function pageTrain(){
  if(!T)return;const fi=$('fi'),ar=$('ar');
  if(!tous){fi.innerHTML=`<h2>${Date.now()-debut<8e3?'Recherche du train':'Le direct ne répond pas'}</h2><p class="so">${Date.now()-debut<8e3?'Un instant':'La page réessaie toute seule.'}</p>`;ar.hidden=true;cacheCarte();return}
@@ -1708,8 +1709,8 @@ function roule(l,fin,R,HK){cancelAnimationFrame(image);const d=[0];for(let i=1;i
 /* ---------- vue 3D (dossier 3d/), chargée seulement si on la demande ---------- */
 const V3D='q24'; // à changer à chaque modification de 3d/scene.js : évite de mélanger deux versions en mémoire
 const N3={ouigo:'ouigo',duplex:'inoui',reseau:'reseau'};
-let veut3=ONG=='di',suit3=false,scene3=null,charge3=null,rame3=null; // veut3 : onglet « 3D » choisi (voir onglet())
-let faible='';const AVEC3D=true; // vue 3D (carte simplifiée) : onglet « 3D » de la page d'un train
+let veut3=false,suit3=false,scene3=null,charge3=null,rame3=null; // veut3 : onglet « 3D » choisi (voir onglet())
+let faible='';const AVEC3D=false; // vue 3D (carte simplifiée) : onglet « 3D » de la page d'un train
 const en3D=()=>AVEC3D&&veut3&&!!rame3&&!faible;
 function affaibli(r){if(faible||!veut3)return;faible=r;if(dernier)carte(...dernier);signal()}
 const ecart3=()=>{const d=now()-Math.floor(Date.now()/6e4);return()=>Date.now()/6e4+d};
@@ -1735,7 +1736,7 @@ async function montre3D(R,e,t,pts,et,zone){rame3=N3[R]||'sans';if(!AVEC3D){vues(
   if(T!=moi)return;s.boite.style.visibility='';$('s3d').querySelector('p')?.remove();vues()}
  catch(x){if(T!=moi)return;if(x=='lent'||x instanceof Event||typeof x=='number'||!navigator.onLine||/Abort|Timeout|Encoding/.test(x?.name)||/fetch|network|load/i.test(x?.message||'')){lentA=Date.now()+6e4;affaibli('Connexion faible : carte simple');return} // pas assez de réseau : carte simple
   console.error(x);veut3=false;rame3=null;$('s3d').innerHTML='';scene3=null;dernier&&carte(...dernier);$('b3d').hidden=true}}
-$('b3d').onclick=()=>{if(faible&&veut3){faible='';lentA=0}else veut3=!veut3;try{localStorage.setItem('voies.3d',veut3?'1':'0')}catch{}if(dernier)carte(...dernier);scrollTo({top:0})};
+$('b3d').onclick=()=>{if(faible&&veut3){faible='';lentA=0}else veut3=false;try{localStorage.setItem('voies.3d',veut3?'1':'0')}catch{}if(dernier)carte(...dernier);scrollTo({top:0})};
 $('z3d').onclick=e=>{const z=e.target.closest('button')?.dataset.z;if(z=='s'){suit3=!suit3;try{localStorage.setItem('voies.3d.suivi',suit3?'1':'0')}catch{}scene3?.suivre(suit3);$('z3d').firstChild.setAttribute('aria-pressed',suit3)}else if(z=='r')scene3?.recentre();else if(z)scene3?.zoom(z=='+'?.6:1.65)};
 document.addEventListener('visibilitychange',()=>vues());
 function cacheCarte(){rame3=null;vues();$('carte').hidden=true;$('vt').classList.add('seul');dernier=null}
