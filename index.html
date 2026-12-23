@@ -895,9 +895,12 @@ html.vo .fOp{display:none}
 /* changements dans la page : simple fondu */
 html.vtI::view-transition-old(root){animation:sort .12s ease-out both}html.vtI::view-transition-new(root){animation:fondu .2s ease-out both}
 @keyframes fondu{from{opacity:0}}
-/* gare : une ligne sur deux teintée de la couleur de sa colonne (celle du titre Départs / Arrivées du mode), comme les écrans en gare */
-.list>li:nth-child(even){background-color:color-mix(in srgb,var(--card,var(--fond)) 86%,var(--c,var(--tA,#0077be)))!important}
-.nuit .list>li:nth-child(even){background-color:color-mix(in srgb,var(--card,var(--fond)) 80%,var(--c,var(--tA,#0077be)))!important}
+/* gare : façon écran en gare — un seul bloc par colonne, lignes collées, une sur deux plus foncée dans la couleur de la colonne */
+.list{gap:0!important;border-radius:24px;overflow:hidden;corner-shape:superellipse(1.4);box-shadow:var(--ombre,0 2px 8px #0002)}
+.list>li{border-radius:0!important;box-shadow:none!important;transform:none!important}
+.list>li:nth-child(even){background-color:color-mix(in srgb,var(--card,var(--fond)) 84%,var(--c,var(--tA,#0077be)))!important}
+.nuit .list>li:nth-child(even){background-color:color-mix(in srgb,color-mix(in srgb,var(--card,var(--fond)) 82%,var(--c,var(--tA,#0077be))) 80%,#000)!important}
+.list>li+li:not(.j){border-top:0}
 </style>
 </head>
 <body>
