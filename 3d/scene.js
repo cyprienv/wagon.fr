@@ -186,7 +186,7 @@ ${RZ?`
   mImmF=new THREE.MeshLambertMaterial({color:'#fff',map:fen,emissiveMap:lum,emissive:'#fff',emissiveIntensity:0}),mMur=new THREE.MeshLambertMaterial({color:'#fff'}),mTuile=new THREE.MeshLambertMaterial({color:'#fff'}),mPlat=new THREE.MeshLambertMaterial({color:'#fff'}),
   toitG=(()=>{const v=[-.5,0,-.5,.5,0,-.5,.5,1,0,-.5,0,-.5,.5,1,0,-.5,1,0,.5,0,.5,-.5,0,.5,-.5,1,0,.5,0,.5,-.5,1,0,.5,1,0,-.5,0,-.5,-.5,1,0,-.5,0,.5,.5,0,-.5,.5,0,.5,.5,1,0],g=new THREE.BufferGeometry;g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.computeVertexNormals();return g})(),
   MURS=['#e9dcc4','#f1e6d6','#e5c9a8','#d9d4c7','#eed9c0','#cfd6d6'],TUILES=['#b5563b','#a8492f','#8c4a3a','#6b6f78'],IMM=['#d8d3c8','#c9ccd0','#e2d6c2','#bfc4c9'];
- const faux3=(T,arrets)=>{POT=[];if(FAUX){sc.remove(FAUX);FAUX.traverse(q=>{if(q.isInstancedMesh)q.dispose()})}FAUX=new THREE.Group;FAUX.renderOrder=19;const M=ECH,A=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)};const imm=[[]],mais=[];
+ const faux3=(T,arrets)=>{POT=[];if(FAUX){sc.remove(FAUX);FAUX.traverse(q=>{if(q.isInstancedMesh)q.dispose()})}FAUX=new THREE.Group;FAUX.renderOrder=19;const M=ECH,A=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)};const imm=[[]],mais=[],socle=[],parc=[];
   (T.sg||[]).forEach((sg,u)=>{if(sg==null)return;const p=at(T,sg,sg),a=at(T,sg-60*M,sg),b=at(T,sg+60*M,sg),dx=b[0]-a[0],dz=b[1]-a[1],h=Math.hypot(dx,dz)||1,ux=dx/h,uz=dz/h,an=Math.atan2(-uz,ux);
    /* quai du côté où l'on descend (G : à gauche dans le sens de la marche, D : à droite, 2 : des deux côtés) : dalle grise, bord blanc, ligne jaune, abri avec bancs et horloge */
    const cq=arrets[u]?.c,cotes=cq=='2'?[-1,1]:cq=='G'?[-1]:[1],
@@ -196,15 +196,18 @@ ${RZ?`
    for(const cote of cotes){const d=x=>cote*x;boite(mQuai,d(4.75),0,380,1.05,6.2);boite(mBord,d(1.9),1.05,380,.06,.5);boite(mJaune,d(2.6),1.05,380,.07,.28);boite(mJaune,d(7.5),1.05,380,.07,.18);
     for(const av of[-60,60]){boite(mPoteau,d(6.1),1.05,.22,3.1,.22,av-4.5);boite(mPoteau,d(6.1),1.05,.22,3.1,.22,av+4.5);boite(mToit,d(5.7),4.1,11,.22,3.6,av);boite(mBanc,d(6.6),1.05,2.2,.5,.6,av-2.2);boite(mBanc,d(6.6),1.05,2.2,.5,.6,av+1.4);boite(mBanc,d(6.88),1.55,2.2,.45,.08,av-2.2);boite(mBanc,d(6.88),1.55,2.2,.45,.08,av+1.4);boite(mHorloge,d(4.4),3.3,1.4,.6,.3,av+5.6)}}
    if(cotes.includes(1)&&!cotes.includes(-1))POT.push([sg-230*M,sg+230*M]);
-   /* petite ville façon diorama, derrière le quai : une rangée de maisons à toit en pente, puis des petits immeubles */
-   const cv=cotes[cotes.length-1],ville=/Paris|Lyon|Marseille|Lille|Nantes|Bordeaux|Strasbourg|Rennes|Toulouse|Montpellier|Nice|Angers|Tours|Le Mans|Dijon|Metz|Nancy|Reims|Rouen|Grenoble/i.test(arrets[u]?.n||''),NL=ville?6:4,NC=ville?3:2;let k=0;
-   for(let li=0;li<NL;li++)for(let co=0;co<NC;co++){k++;if(A(u*53+k)<.15)continue;const av=(li-(NL-1)/2)*44+(A(u*7+k)-.5)*10,o=cv*(52+co*40+A(u*11+k)*6),[c,vx,vz,an]=ici(av),x=c[0]-vz*o*M,z=c[1]+vx*o*M,r=A(u*17+k*3);
-    if(co==0||(!ville&&r<.6)){const L2=14+A(u+k*5)*8,W2=10+A(u*3+k)*5,H=6+r*3;mais.push([x,z,an,L2*M,H*M,W2*M,MURS[(u+k)%MURS.length],TUILES[(u*3+k)%TUILES.length]])}
-    else{const L2=22+A(u+k*5)*14,W2=16+A(u*3+k)*8,H=(13+r*r*(ville?26:10));imm[0].push([x,z,an,L2*M,H*M,W2*M,IMM[(u+k)%IMM.length]])}}});
+   /* micro-ville derrière le quai : un socle, des pâtés de maisons serrés séparés par de petites rues, des tours au centre, quelques squares */
+   const cv=cotes[cotes.length-1],ville=/Paris|Lyon|Marseille|Lille|Nantes|Bordeaux|Strasbourg|Rennes|Toulouse|Montpellier|Nice|Angers|Tours|Le Mans|Dijon|Metz|Nancy|Reims|Rouen|Grenoble/i.test(arrets[u]?.n||''),NX=ville?6:3,NY=ville?3:2,BX=40,BY=34,O0=46;
+   {const[c,vx,vz,a0]=ici(0),lx=NX*BX+8,ly=NY*BY+8,oc=cv*(O0+ly/2-4);socle.push([c[0]-vz*oc*M,c[1]+vx*oc*M,a0,lx*M,.35*M,ly*M,'#8d8a83'])}
+   let k=0;for(let bi=0;bi<NX;bi++)for(let bj=0;bj<NY;bj++){const av0=(bi-(NX-1)/2)*BX,o0=O0+bj*BY+BY/2,centre=1-Math.abs(bi-(NX-1)/2)/(NX/2+.5);
+    for(let li=0;li<2;li++)for(let lj=0;lj<2;lj++){k++;const av=av0+(li-.5)*15,o=cv*(o0+(lj-.5)*13),[c,vx,vz,an]=ici(av),x=c[0]-vz*o*M,z=c[1]+vx*o*M,r=A(u*17+k*3);
+     if(A(u*61+k)<.1){parc.push([x,z,an,13*M,.4*M,11*M,'#6f8f5c']);continue}
+     const H=ville?(6+r*r*14+centre*centre*r*34*(bj==NY-1?1:.6)):(5+r*8),L2=12+A(u+k*5)*2.5,W2=10+A(u*3+k)*2;(H>13?imm[0]:mais).push(H>13?[x,z,an,L2*M,H*M,W2*M,IMM[(u+k)%IMM.length]]:[x,z,an,L2*M,H*M,W2*M,MURS[(u+k)%MURS.length],TUILES[(u*3+k)%TUILES.length]])}}});
   const Q=new THREE.Quaternion,E=new THREE.Euler,v=new THREE.Vector3,S=new THREE.Vector3,m4=new THREE.Matrix4;
   const coul=new THREE.Color,pose=(g,mat,l,f)=>{if(!l.length)return;const im=new THREE.InstancedMesh(g,mat,l.length);l.forEach((q,j)=>{const[x,z,a,L2,H,W2]=q,[y,h,c]=f(q);E.set(0,a,0);Q.setFromEuler(E);m4.compose(v.set(x,y,z),Q,S.set(L2,h,W2));im.setMatrixAt(j,m4);im.setColorAt(j,coul.set(c))});im.frustumCulled=false;im.renderOrder=19;FAUX.add(im)};
-  pose(bx,mImmF,imm[0],q=>[0,q[4],q[6]]);pose(bx,mPlat,imm[0].map(q=>[q[0],q[1],q[2],q[3]*1.02,0,q[5]*1.02,q[6]]),q=>[0,0,'#9a9890']);
-  pose(bx,mMur,mais,q=>[0,q[4],q[6]]);pose(toitG,mTuile,mais.map(q=>[q[0],q[1],q[2],q[3]*1.08,q[4],q[5]*1.12,q[6],q[7]]),q=>[q[4],q[4]*.55,q[7]]);
+  pose(bx,mImmF,imm[0],q=>[.35*ECH,q[4],q[6]]);pose(bx,mPlat,imm[0].map(q=>[q[0],q[1],q[2],q[3]*1.02,0,q[5]*1.02,q[6]]),q=>[0,0,'#9a9890']);
+  pose(bx,mPlat,socle,q=>[0,q[4],q[6]]);pose(bx,mPlat,parc,q=>[.35*ECH,q[4],q[6]]);
+  pose(bx,mMur,mais,q=>[.35*ECH,q[4],q[6]]);pose(toitG,mTuile,mais.map(q=>[q[0],q[1],q[2],q[3]*1.08,q[4],q[5]*1.12,q[6],q[7]]),q=>[q[4]+.35*ECH,q[4]*.45,q[7]]);
   sc.add(FAUX)};
  const RAME={},pret={},RAME2={};const voitures=t=>{const[a,b]=String(t||'').split('+');let l=RAME[a]||[];if(b&&RAME[b]){let d=RAME[b];if(b==a){d=RAME2[b]??=RAME[b].map(q=>{const g=q.g.clone();g.visible=false;sc.add(g);return{g,L:q.L}})}l=[...l,...d]}return l};
  const prepare1=k=>!k?null:pret[k]??=(async()=>{const R=+(k!='reseau'),[a,b]=await Promise.all([img('../rames/'+{reseau:'inoui-reseau',inoui:'inoui-duplex',ouigo:'ouigo-duplex'}[k]+'.png'),img(k+'_m.png'),GM[R]?0:json(['reseau','duplex'][R]+'_3d.json').then(O=>{if(!GM[R]){GM[R]=monte(O,R);BOG[R]=bogie(GM[R],R)}})]);IM[k]=a;IL[k]=b;IN3[k]=await img(k+'_n.png');RAME[k]=rame(k)})().catch(e=>{delete pret[k];throw e});const prepare=t=>Promise.all(String(t||'').split('+').map(prepare1));
