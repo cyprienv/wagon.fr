@@ -183,7 +183,7 @@ footer{color:var(--gris);font-size:13px;padding:22px 6px 0}footer p+p{margin-top
 }
 /* mouvements : courts, et coupés si le téléphone demande moins d'animations */
 .seg{position:relative;isolation:isolate}.seg::before{content:"";position:absolute;z-index:-1;inset:5px auto 5px 5px;width:calc(50% - 5px);border-radius:23px;background:var(--bleu);transition:transform .32s cubic-bezier(.3,1.25,.5,1),background .25s}.vA .seg::before{transform:translateX(100%);background:var(--vert)}.seg button{transition:color .2s}
-button,[role=link],[role=button],a{-webkit-tap-highlight-color:transparent}
+*{-webkit-tap-highlight-color:transparent}:focus:not(:focus-visible){outline:none}
 @media(prefers-reduced-motion:no-preference){
 .nte,.aut button,.list>li,.fi .ac button,#suivi .ac button,.rond,#trouve button{transition:transform .18s cubic-bezier(.3,.7,.4,1),box-shadow .18s}
 .nte:active,.aut button:active,.list>li:has(.go:active){transform:scale(.975)}.fi .ac button:active,#suivi .ac button:active,.rond:active{transform:scale(.94)}
@@ -892,13 +892,9 @@ html.t-res.t-res.t-res.t-res.t-res :is(.act .ac .pr,#ptS:not([aria-pressed=true]
 .fOp button{flex:none;padding:8px 14px;border-radius:18px;font-size:14px;font-weight:500;background:var(--card);color:var(--ink);box-shadow:var(--ombre,none);white-space:nowrap}
 .fOp [aria-pressed=true]{background:var(--bleu);color:#fff;font-weight:600}
 html.vo .fOp{display:none}
-/* animations des changements dans la page : chaque bloc garde son nom pour glisser à sa nouvelle place */
-html.vtI::view-transition-old(root){animation:sort .16s ease-out both}html.vtI::view-transition-new(root){animation:vient .28s cubic-bezier(.2,.8,.3,1) both}
-html.vtI::view-transition-group(*){animation-duration:.34s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
-html.vtI::view-transition-old(*):only-child,html.vtI::view-transition-new(*):only-child{animation-duration:.22s}
-html.vtI #rame{view-transition-name:rame}html.vtI .compo{view-transition-name:compo}html.vtI #act{view-transition-name:act}html.vtI #fi{view-transition-name:fi}html.vtI .ong{view-transition-name:ong}html.vtI #ar{view-transition-name:arrets}html.vtI .fOp{view-transition-name:fop}html.vtI #lD{view-transition-name:ld}html.vtI #lA{view-transition-name:la}
-html.vtI .modes [data-mode=voyageur]{view-transition-name:m1}html.vtI .modes [data-mode=expert]{view-transition-name:m2}html.vtI .modes [data-mode=junior]{view-transition-name:m3}html.vtI .modes [data-mode=operateur]{view-transition-name:m4}
-html.vtI .compo .rB:nth-of-type(1){view-transition-name:rb1}html.vtI .compo .rB:nth-of-type(2){view-transition-name:rb2}html.vtI .compo .glisse{view-transition-name:glisse}html.vtI .compo .valC{view-transition-name:valc}html.vtI .sch{view-transition-name:sch}
+/* changements dans la page : simple fondu */
+html.vtI::view-transition-old(root){animation:sort .12s ease-out both}html.vtI::view-transition-new(root){animation:fondu .2s ease-out both}
+@keyframes fondu{from{opacity:0}}
 </style>
 </head>
 <body>
