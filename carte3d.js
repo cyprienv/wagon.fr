@@ -1,7 +1,7 @@
 // Vraie carte de la page d'un train : vue satellite sombre (MapLibre + images Esri), trajet, arrêts,
 // et le train en 3D (three.js) qui roule dessus. Chargée seulement à la première ouverture d'un train.
 // Deux vues : « ensemble » (tout le trajet, le train garde la même taille à l'écran) et « suivi »
-// (la caméra suit le train de près, sur une voie dessinée le long de la ligne : ballast, traverses, rails).
+// (la caméra suit le train de près ; derrière lui, la ligne de suivi).
 // Si le téléphone ne sait pas l'afficher (pas de WebGL, pas de réseau), la carte 2D reste en place.
 (() => {
   const ML = 'https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/';
@@ -22,8 +22,6 @@
   const moyenne = (l, w = 5) => l.map((p, i) => { if (i < 1 || i >= l.length - 1) return p; const k = Math.min(w, i, l.length - 1 - i); let x = 0, y = 0; for (let j = i - k; j <= i + k; j++) { x += l[j][0]; y += l[j][1]; } return [x / (2 * k + 1), y / (2 * k + 1)]; });
   const dedouble = (l) => l.filter((p, i) => !i || Math.hypot(p[0] - l[i - 1][0], p[1] - l[i - 1][1]) > 1e-7);
 
-  // largeur en pixels d'une épaisseur en mètres, selon le zoom (latitude de la France)
-  const M = (m) => ['interpolate', ['exponential', 2], ['zoom'], 8, m * 256 / 53225, 22, m * 4194304 / 53225];
 
   // chemin en mètres (Mercator) : position et cap à une distance donnée, prolongé avant le départ
   function chemin(L) {
@@ -151,14 +149,10 @@
     map.on('load', () => {
       for (const s of ['trajet', 'fait', 'arrets']) map.addSource(s, { type: 'geojson', data: vide() });
       const lay = { 'line-join': 'round', 'line-cap': 'round' };
-      // vue d'ensemble : pointillés blancs pour la suite, trait plein pour le trajet fait
-      map.addLayer({ id: 'trajet-ombre', type: 'line', source: 'trajet', maxzoom: 13.5, layout: lay, paint: { 'line-color': '#000', 'line-opacity': .35, 'line-width': 7, 'line-blur': 3 } });
-      map.addLayer({ id: 'trajet', type: 'line', source: 'trajet', maxzoom: 13.5, layout: lay, paint: { 'line-color': '#fff', 'line-opacity': .85, 'line-width': 2.6, 'line-dasharray': [1.2, 1.4] } });
-      map.addLayer({ id: 'fait', type: 'line', source: 'fait', maxzoom: 13.5, layout: lay, paint: { 'line-color': '#fff', 'line-width': 4 } });
-      // de près : la voie, tirée le long de la ligne (ballast, traverses, deux rails)
-      map.addLayer({ id: 'ballast', type: 'line', source: 'trajet', minzoom: 12.5, layout: lay, paint: { 'line-color': '#8a8477', 'line-width': M(5.2 * EXA), 'line-opacity': ['interpolate', ['linear'], ['zoom'], 12.5, 0, 13.5, .95] } });
-      map.addLayer({ id: 'traverses', type: 'line', source: 'trajet', minzoom: 14, layout: { 'line-join': 'round' }, paint: { 'line-color': '#4b3f33', 'line-width': M(2.6 * EXA), 'line-dasharray': [.25, .45] } });
-      for (const c of [-1, 1]) map.addLayer({ id: 'rail' + c, type: 'line', source: 'trajet', minzoom: 13, layout: lay, paint: { 'line-color': '#d9dde2', 'line-width': ['interpolate', ['exponential', 2], ['zoom'], 13, 1, 17.2, 1, 22, .16 * EXA * 4194304 / 53225], 'line-offset': M(.72 * EXA * c) } });
+      // pointillés blancs pour la suite, trait plein derrière le train (la ligne de suivi)
+      map.addLayer({ id: 'trajet-ombre', type: 'line', source: 'trajet', layout: lay, paint: { 'line-color': '#000', 'line-opacity': .35, 'line-width': 7, 'line-blur': 3 } });
+      map.addLayer({ id: 'trajet', type: 'line', source: 'trajet', layout: lay, paint: { 'line-color': '#fff', 'line-opacity': .85, 'line-width': 2.6, 'line-dasharray': [1.2, 1.4] } });
+      map.addLayer({ id: 'fait', type: 'line', source: 'fait', layout: lay, paint: { 'line-color': '#fff', 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 4, 17, 7] } });
       map.addLayer({ id: 'arrets', type: 'circle', source: 'arrets', paint: { 'circle-radius': ['case', ['get', 'gros'], 6, 4], 'circle-color': ['case', ['get', 'gros'], '#fff', '#2b3036'], 'circle-stroke-color': ['case', ['get', 'gros'], '#2b3036', '#fff'], 'circle-stroke-width': 2 } });
       couche = coucheTrain(); map.addLayer(couche);
       map.on('zoom', etiquettes);
