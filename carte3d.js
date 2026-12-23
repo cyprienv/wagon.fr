@@ -82,7 +82,7 @@
       if (k === cle) return; cle = k;
       veh.forEach((v) => (v.g.visible = false)); veh = [];
       if (!k) { map?.triggerRepaint(); return; }
-      try { await R3.prepare(k); } catch (e) { console.warn('rame 3D', e); return; }
+      try { await R3.prepare(k); } catch (e) { console.warn('rame 3D', e); couche.ko = true; vuRepere(); return; }
       if (k !== cle) return;
       if (ciel) lumiere(ciel);
       veh = R3.RAME[k]; veh.forEach((v) => { v.g.visible = true; v.g.matrixAutoUpdate = false; v.g.traverse((q) => (q.frustumCulled = false)); });
@@ -100,15 +100,21 @@
     };
     return {
       id: 'train3d', type: 'custom', renderingMode: '3d', fabrique, lumiere,
-      onAdd(m, gl) {
-        cam = new T3.Camera(); sc = new T3.Scene(); rd = new T3.WebGLRenderer({ canvas: m.getCanvas(), context: gl, antialias: true }); rd.autoClear = false;
+      onAdd(m) {
+        // le train est dessiné dans sa propre toile, posée au-dessus de la carte (plus sûr que de partager celle de la carte, surtout sur Safari)
+        const cv = document.createElement('canvas'); cv.className = 'vcTrain'; m.getCanvasContainer().appendChild(cv);
+        cam = new T3.Camera(); sc = new T3.Scene(); rd = new T3.WebGLRenderer({ canvas: cv, alpha: true, antialias: true, premultipliedAlpha: true }); rd.setClearColor(0, 0);
+        const taille = () => { const c = m.getCanvas(); rd.setPixelRatio(window.devicePixelRatio || 1); rd.setSize(c.clientWidth, c.clientHeight, false); cv.style.width = c.clientWidth + 'px'; cv.style.height = c.clientHeight + 'px'; };
+        taille(); m.on('resize', taille);
         R3 = window.Rame3D(T3, sc);
         // dans le repère de la carte, le haut est l'axe z
         sc.children.forEach((q) => { if (q.isHemisphereLight) q.position.set(0, 0, 1); });
         if (ciel) lumiere(ciel);
       },
       render(gl, matrix) {
-        if (!veh.length || !etat?.ch || map.getZoom() < Z3D) return;
+        if (!rd) return;
+        if (!veh.length || !etat?.ch || map.getZoom() < Z3D) { rd.clear(); return; }
+        try {
         const ch = etat.ch, z = map.getZoom(), mpp = 40075016.686 * Math.cos(etat.lat * Math.PI / 180) / (512 * 2 ** z), MT = R3.MT;
         // de près : taille réelle (section grossie EXA) ; un peu plus loin, le train garde au moins LMIN px de long à l'écran
         const reel = veh.reduce((a, v) => a + v.L, 0) * MT, kL = Math.max(1, LMIN * mpp / reel), kC = Math.max(EXA, kL * 3.5);
@@ -118,7 +124,8 @@
           const l = v.L * MT * kL, c = s - l / 2, p = ch.en(c), cap = ch.cap(c, Math.max(l * .5, 4));
           pose(v.g, p, cap + Math.PI, MT * kL, MT * kC, MT * kC); s -= l;
         }
-        cam.projectionMatrix = new T3.Matrix4().fromArray(matrix).multiply(new T3.Matrix4().makeTranslation(O.x, O.y, 0)); rd.resetState(); rd.render(sc, cam);
+        cam.projectionMatrix = new T3.Matrix4().fromArray(matrix).multiply(new T3.Matrix4().makeTranslation(O.x, O.y, 0)); rd.render(sc, cam);
+        } catch (e) { if (!this.ko) console.warn('train 3D', e); this.ko = true; vuRepere(); }
       },
     };
   }
@@ -175,7 +182,7 @@
     bouton.onclick = () => mode(true, true); el.appendChild(bouton); gestes();
   }
 
-  function vuRepere() { if (repere) repere.getElement().style.visibility = avec3D && map.getZoom() >= Z3D ? 'hidden' : ''; }
+  function vuRepere() { if (repere) repere.getElement().style.visibility = avec3D && !couche?.ko && map.getZoom() >= Z3D ? 'hidden' : ''; } // si la 3D échoue, le repère reste
   function etiquettes() { vuRepere(); const z = map.getZoom(); for (const m of marqueurs) m.getElement().style.display = (m._gros || z >= 8) && z < 14.5 ? '' : 'none'; }
 
   // en 2D, la carte reste à plat et nord en haut
