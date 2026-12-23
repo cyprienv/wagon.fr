@@ -207,8 +207,8 @@ ${RZ?`
     for(const t of[-.5,0,.5]){const[c,vx,vz,an]=ici(av0+t*BX),o=cv*(o0-BY/2);lampe.push([c[0]-vz*o*M,c[1]+vx*o*M,an,.9*M,.9*M,.9*M,'#ffd68a'])}
     for(let li=0;li<2;li++)for(let lj=0;lj<2;lj++){k++;const av=av0+(li-.5)*14,o=cv*(o0+(lj-.5)*12),[c,vx,vz,an]=ici(av),x=c[0]-vz*o*M,z=c[1]+vx*o*M,r=A(u*17+k*3);
      if(A(u*61+k)<.14){for(let t=0;t<3;t++){const[c2,wx,wz]=ici(av+(t-1)*4),o2=o+cv*(A(k*9+t)-.5)*6;arbre.push([c2[0]-wz*o2*M,c2[1]+wx*o2*M,0,2.6*M,2.6*M,2.6*M,'#f1f0ec'])}continue}
-     const tour=ville&&bi==Math.floor(NX/2)&&bj==NY-1&&li==0&&lj==1,H=tour?62:ville?(5+r*r*12+centre*centre*r*36*(bj==NY-1?1:.55)):(4+r*7),L2=tour?13:10+A(u+k*5)*3,W2=tour?13:8.5+A(u*3+k)*2.5,col=tour?ACC:BL[Math.floor(A(u*5+k*11)*BL.length)];
-     (H>15?imm[0]:mais).push([x,z,an,L2*M,H*M,W2*M,col]);if(!tour&&A(u*13+k)<.22)cap.push([x,z,an,L2*1.01*M,H*M,W2*1.01*M,'#5c5f64']);
+     const tour=ville&&bi==Math.floor(NX/2)&&bj==NY-1&&li==0&&lj==1,H=tour?62:ville?(18+r*r*14+centre*centre*r*30*(bj==NY-1?1:.55)):(16+r*10),L2=tour?13:10+A(u+k*5)*3,W2=tour?13:8.5+A(u*3+k)*2.5,col=tour?ACC:BL[Math.floor(A(u*5+k*11)*BL.length)];
+     imm[0].push([x,z,an,L2*M,H*M,W2*M,col]);if(!tour&&A(u*13+k)<.22)cap.push([x,z,an,L2*1.01*M,H*M,W2*1.01*M,'#5c5f64']);
      if(A(u*29+k)<.35){const[c2,wx,wz]=ici(av+L2/2+2),o2=o+cv*7;arbre.push([c2[0]-wz*o2*M,c2[1]+wx*o2*M,0,2.2*M,2.2*M,2.2*M,'#f1f0ec'])}}}});
   const Q=new THREE.Quaternion,E=new THREE.Euler,v=new THREE.Vector3,S=new THREE.Vector3,m4=new THREE.Matrix4;
   const coul=new THREE.Color,pose=(g,mat,l,f)=>{if(!l.length)return;const im=new THREE.InstancedMesh(g,mat,l.length);l.forEach((q,j)=>{const[x,z,a,L2,H,W2]=q,[y,h,c]=f(q);E.set(0,a,0);Q.setFromEuler(E);m4.compose(v.set(x,y,z),Q,S.set(L2,h,W2));im.setMatrixAt(j,m4);im.setColorAt(j,coul.set(c))});im.frustumCulled=false;im.renderOrder=19;FAUX.add(im)};
