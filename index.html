@@ -905,10 +905,10 @@ html.jc{--zD:#1e88e5;--zA:#43a047}
 html.op{--zD:#2b5797;--zA:#6b8e23}
 .D{--zb:var(--zD)}.A{--zb:var(--zA)}
 /* deux nuances par colonne : bleu pour les départs, vert pour les arrivées */
-.list>li:not(.j){background-color:color-mix(in srgb,var(--card,var(--fond)) 90%,var(--zb,#0077be))!important}
-.list>li:not(.j):nth-child(even){background-color:color-mix(in srgb,var(--card,var(--fond)) 78%,var(--zb,#0077be))!important}
-.nuit .list>li:not(.j){background-color:color-mix(in srgb,var(--card,var(--fond)) 76%,var(--zb,#0077be))!important}
-.nuit .list>li:not(.j):nth-child(even){background-color:color-mix(in srgb,color-mix(in srgb,var(--card,var(--fond)) 76%,var(--zb,#0077be)) 72%,#000)!important}
+.list>li:not(.j){background-color:color-mix(in srgb,color-mix(in srgb,var(--card,var(--fond)) 90%,var(--zb,#0077be)) 80%,transparent)!important}
+.list>li:not(.j):nth-child(even){background-color:color-mix(in srgb,color-mix(in srgb,var(--card,var(--fond)) 78%,var(--zb,#0077be)) 82%,transparent)!important}
+.nuit .list>li:not(.j){background-color:color-mix(in srgb,color-mix(in srgb,var(--card,var(--fond)) 76%,var(--zb,#0077be)) 80%,transparent)!important}
+.nuit .list>li:not(.j):nth-child(even){background-color:color-mix(in srgb,color-mix(in srgb,color-mix(in srgb,var(--card,var(--fond)) 76%,var(--zb,#0077be)) 72%,#000) 82%,transparent)!important}
 .list>li+li:not(.j){border-top:0}
 /* numéros de voie : bleu pour les départs, vert pour les arrivées, dans tous les modes */
 .D .list .q.o,.A .list .q.o{background:var(--zb)!important;color:#fff!important}
@@ -925,6 +925,13 @@ html body #pt #ptS{box-shadow:inset 0 1px 0 rgb(255 255 255/.35),0 6px 18px rgb(
 html body #pt .ong::before{box-shadow:inset 0 1px 0 rgb(255 255 255/.4)}
 @media(prefers-reduced-transparency:reduce){html body :is(#pt .rond,#pt .ong,#pt #ar,#pt #rame,#pt #rameV,.barre){background:var(--card)!important}html body #pt :is(.fi,#ptN){background:var(--fb,var(--t))!important}}
 #z3d>button:first-child{display:none!important} /* la vue 3D suit toujours le train : pas de bouton Suivi */
+/* ---- « liquid glass » sur tout le site : fond aux lueurs douces du mode, surfaces translucides et floutées ---- */
+body::before{content:'';position:fixed;inset:-10vmax;z-index:-1;pointer-events:none;background:radial-gradient(40vmax 34vmax at 12% 8%,color-mix(in srgb,var(--zD,#0077be) 20%,transparent),transparent 70%),radial-gradient(44vmax 36vmax at 92% 30%,color-mix(in srgb,var(--zA,#5a8f00) 16%,transparent),transparent 70%),radial-gradient(50vmax 40vmax at 40% 100%,color-mix(in srgb,var(--t,#9b2743) 14%,transparent),transparent 70%)}
+html body :is(.bvn,.rechH input,#suivi,.list,.fOp button,.modes>[role=radio],#reg section,.aut button,#favs>*,#favsA>*,.tete .rond){-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);border:.5px solid var(--verreB);box-shadow:inset 0 1px 0 var(--verreL),0 8px 24px rgb(0 0 0/.12)!important}
+html body :is(.bvn,.rechH input,.fOp button:not([aria-pressed=true]),.modes>[role=radio]:not([aria-checked=true]),#reg section,.aut button,.tete .rond){background-color:color-mix(in srgb,var(--card) 70%,transparent)!important}
+html body .list{background:none}
+html body .col h2{background:color-mix(in srgb,var(--bg) 55%,transparent)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+@media(prefers-reduced-transparency:reduce){body::before{display:none}html body :is(.bvn,.rechH input,.fOp button,.modes>[role=radio],#reg section,.aut button,.tete .rond){background-color:var(--card)!important}}
 </style>
 </head>
 <body>
@@ -1620,7 +1627,7 @@ function roule(l,fin,R,HK){cancelAnimationFrame(image);const d=[0];for(let i=1;i
 /* ---------- vue 3D (dossier 3d/), chargée seulement si on la demande ---------- */
 const V3D='q2'; // à changer à chaque modification de 3d/scene.js : évite de mélanger deux versions en mémoire
 const N3={ouigo:'ouigo',duplex:'inoui',reseau:'reseau'};
-let veut3=ONG=='di',suit3=true,scene3=null,charge3=null,rame3=null; // veut3 : onglet « 3D » choisi (voir onglet())
+let veut3=ONG=='di',suit3=false,scene3=null,charge3=null,rame3=null; // veut3 : onglet « 3D » choisi (voir onglet())
 let faible='';const AVEC3D=true; // vue 3D (carte simplifiée) : onglet « 3D » de la page d'un train
 const en3D=()=>AVEC3D&&veut3&&!!rame3&&!faible;
 function affaibli(r){if(faible||!veut3)return;faible=r;if(dernier)carte(...dernier);signal()}
