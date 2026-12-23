@@ -24,6 +24,17 @@ GARES = {
 VERS = {u: g for g, (_, uics) in GARES.items() for u in uics}
 DIRECT = "https://proxy.transport.data.gouv.fr/resource/sncf-siri-lite-estimated-timetable"
 HORAIRES = "https://eu.ftp.opendatasoft.com/sncf/plandata/Export_OpenData_SNCF_GTFS_NewTripId.zip"
+# autres compagnies (horaires théoriques ouverts, transport.data.gouv.fr, Licence Ouverte 2.0)
+AUTRES = [
+    ("https://integration-storage.dm.eurostar.com/gtfs-prod/gtfs_static_commercial_v2.zip", "Eurostar"),
+    ("https://thello.axelor.com/public/gtfs/gtfs.zip", "Trenitalia"),
+    ("https://ssl.renfe.com/gtransit/Fichero_AV_INT/Renfe_AVE_Int.zip", "Renfe AVE"),
+    ("https://jbb.ghsq.de/gtfs/eu-es.gtfs.zip", "European Sleeper"),  # flux communautaire (Transitous)
+    # Suisse (opentransportdata.swiss) : très gros fichier, on ne garde que les trains qui passent en France
+    (["https://data.opentransportdata.swiss/dataset/timetable-2027-gtfs2020/permalink",
+      "https://data.opentransportdata.swiss/dataset/timetable-2026-gtfs2020/permalink"], "CFF"),
+]
+# GoVolta (Amsterdam – Paris Nord) : pas encore de données ouvertes connues
 JOURS_GARDES = 60
 RETARD = 10  # à partir de combien de minutes un train compte comme « en retard »
 PARIS = ZoneInfo("Europe/Paris")
@@ -227,6 +238,94 @@ def lire_horaires(z, debut, nb=3):
     return out, noms, marques, trajets
 
 
+def lire_autre(z, debut, marque_, noms_sncf, nb=2, france=False):
+    """Horaires d'une autre compagnie : trajet de chaque train (aujourd'hui et demain), noms des gares, marque."""
+    z = zipfile.ZipFile(io.BytesIO(z))
+    fichiers = set(z.namelist())
+
+    def table(f):
+        return csv.DictReader(io.TextIOWrapper(z.open(f), "utf-8-sig")) if f in fichiers else iter(())
+
+    jours = [debut + timedelta(days=i) for i in range(nb)]
+    cles = {d.strftime("%Y%m%d"): d for d in jours}
+    actifs = defaultdict(set)
+    semaine = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")
+    for r in table("calendar.txt"):
+        for k, d in cles.items():
+            if r["start_date"] <= k <= r["end_date"] and r.get(semaine[d.weekday()]) == "1":
+                actifs[r["service_id"]].add(d)
+    for r in table("calendar_dates.txt"):
+        if r["date"] in cles:
+            (actifs[r["service_id"]].add if r["exception_type"] == "1" else actifs[r["service_id"]].discard)(cles[r["date"]])
+    # gares : on reprend le code UIC quand il y en a un (mêmes noms et positions que la SNCF), sinon un code à part
+    par7 = {k[:7]: k for k in noms_sncf}
+    plat_ = lambda x: re.sub(r"[^a-z0-9]", "", x.lower())
+    par_nom = {plat_(v[0]): k for k, v in noms_sncf.items() if v}
+    ids, noms = {}, {}
+    for r in table("stops.txt"):
+        sid = r["stop_id"]
+        u = None
+        for c in re.findall(r"\d{7,8}", sid + " " + r.get("stop_code", "")):
+            if len(c) == 8 and c in noms_sncf:
+                u = c
+            elif len(c) >= 7 and c[:7] in par7:
+                u = par7[c[:7]]
+            if u:
+                break
+        u = u or par_nom.get(plat_(nom(r.get("stop_name", ""))))
+        if not u:
+            u = "x" + re.sub(r"[^A-Za-z0-9]", "", marque_)[:3].lower() + re.sub(r"[^A-Za-z0-9]", "", sid)[-10:]
+            try:
+                noms[u] = [nom(r.get("stop_name", "")), round(float(r["stop_lat"]), 4), round(float(r["stop_lon"]), 4)]
+            except (KeyError, ValueError):
+                noms[u] = [nom(r.get("stop_name", ""))]
+        ids[sid] = u
+    parents = {}
+    for r in table("stops.txt"):
+        if r.get("parent_station"):
+            parents[r["stop_id"]] = r["parent_station"]
+    for c, pa in parents.items():  # un quai prend le code de sa gare
+        if pa in ids:
+            ids[c] = ids[pa]
+    # trains seulement (pas les bus ni les cars de remplacement)
+    def est_train(rt):
+        return rt == "2" or (rt.isdigit() and 100 <= int(rt) <= 117)
+    rail = {r["route_id"] for r in table("routes.txt") if est_train(r.get("route_type", "2"))}
+    garde = None
+    if france:  # premier passage : les courses qui touchent une gare française (code UIC 87…)
+        fr = {sid for sid in ids if re.match(r"(\D*)87\d{5}", sid) or ids[sid] in noms_sncf}
+        garde = set()
+        for r in table("stop_times.txt"):
+            if r["stop_id"] in fr or r["stop_id"].split(":")[0] in fr:
+                garde.add(r["trip_id"])
+    courses = {}
+    for r in table("trips.txt"):
+        if actifs.get(r["service_id"]) and (not rail or r.get("route_id") in rail) and (garde is None or r["trip_id"] in garde):
+            num = (r.get("trip_short_name") or "").strip() or (r.get("trip_headsign") or "").strip()
+            m = re.search(r"\d{3,6}", num)
+            if m:
+                courses[r["trip_id"]] = (r["service_id"], m.group(0))
+    suites = defaultdict(list)
+    for r in table("stop_times.txt"):
+        if r["trip_id"] in courses:
+            sid = r["stop_id"]
+            suites[r["trip_id"]].append((int(r["stop_sequence"]), ids.get(sid) or ids.get(parents.get(sid, "")) or sid, r.get("arrival_time"), r.get("departure_time")))
+    mn = lambda h: int(h.split(":")[0]) * 60 + int(h.split(":")[1]) if h else None
+    trajets, marques = {}, {}
+    for tid, st in suites.items():
+        st.sort()
+        service, num = courses[tid]
+        arr = [[x[1], mn(x[2]), mn(x[3])] for x in st]
+        if len(arr) < 2:
+            continue
+        marques[num] = marque_
+        for d in actifs[service]:
+            jour = trajets.setdefault(d.isoformat(), {})
+            if len(arr) > len(jour.get(num, [])):
+                jour[num] = arr
+    return trajets, noms, marques
+
+
 # ---------- estimation ----------
 def estime(train, histo, aujourdhui, en_retard=False, prises=()):
     """Voie probable : le même train les jours passés, puis les trains de même destination.
@@ -365,6 +464,33 @@ def main(dossier):
             trains, noms, marques, trajets = lire_horaires(telecharge(HORAIRES), auj)
             if not trains:
                 raise ValueError("aucun train trouvé")
+            # trains des autres compagnies : seulement les numéros que la SNCF n'utilise pas ce jour-là
+            for url, m in AUTRES:
+                try:
+                    z2 = None
+                    for u in ([url] if isinstance(url, str) else url):
+                        try:
+                            z2 = telecharge(u)
+                            break
+                        except Exception as e2:
+                            print("::warning::", m, u, repr(e2))
+                    if z2 is None:
+                        continue
+                    tr2, noms2, marques2 = lire_autre(z2, auj, m, noms, france=(m == "CFF"))
+                    del z2
+                    ajout = 0
+                    for jour, tt in tr2.items():
+                        dj = trajets.setdefault(jour, {})
+                        for n, arr in tt.items():
+                            if n not in dj:
+                                dj[n] = arr
+                                marques.setdefault(n, marques2[n])
+                                ajout += 1
+                    for k, v in noms2.items():
+                        noms.setdefault(k, v)
+                    print(m, ":", ajout, "trains ajoutés")
+                except Exception as e:  # une compagnie qui ne répond pas ne bloque rien
+                    print("::warning::", m, "non lu :", repr(e))
             plan = {"fait": demi, "trains": trains}
             ecrire(dossier / "horaires.json", plan)
             ecrire(dossier / "noms.json", noms)
