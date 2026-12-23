@@ -3,7 +3,7 @@ self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('notificationclick', e => {
   e.notification.close();
-  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(l => l[0] ? l[0].focus() : self.clients.openWindow('./')));
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(l => { const u = e.notification.data?.url; if (l[0]) { if (u && l[0].navigate) l[0].navigate(u).catch(() => {}); return l[0].focus(); } return self.clients.openWindow(u || './'); }));
 });
 // Vue 3D, dessins des rames, polices et dessins de la carte (carte.js) : gardés sur le téléphone après la première ouverture, puis vérifiés en arrière-plan
 // Page et petites données : le réseau d'abord, la mémoire s'il ne répond pas
@@ -27,4 +27,10 @@ self.addEventListener('fetch', e => {
     e.waitUntil(neuf.catch(() => {}));
     return vieux;
   })());
+});
+// alertes envoyées par le serveur pour le train suivi (même site fermé)
+self.addEventListener('push', e => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch { d = { title: 'Wagon', body: e.data ? e.data.text() : '' }; }
+  e.waitUntil(self.registration.showNotification(d.title || 'Wagon', { body: d.body || '', tag: d.tag || 'trajet', renotify: true, icon: 'icon-192.png', badge: 'icon-192.png', data: { url: d.url || './' } }));
 });

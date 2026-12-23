@@ -1357,7 +1357,20 @@ document.querySelector('.modes [data-mode=expert]').onkeydown=document.querySele
 document.querySelector('.modes').onclick=e=>{const b=e.target.closest('[data-mode]');if(!b)return;if(!e.doux){const e2={target:e.target,doux:1,stopPropagation(){}};return doux(()=>document.querySelector('.modes').onclick(e2))}MODE=b.dataset.mode;try{localStorage.setItem('voies.mode',MODE)}catch{}majModes();if(suis){suis.mode=MODE;garde();dessine?.()}};majModes();
 let suis=null,noms=null;try{suis=JSON.parse(localStorage.getItem('voies.suivi'))}catch{}
 if(suis){const el=$('suivi');el.hidden=false;el.className='fi att ter';el.innerHTML='<p class="g">Chargement du trajet</p>'}
-const garde=()=>{try{suis?localStorage.setItem('voies.suivi',JSON.stringify(suis)):localStorage.removeItem('voies.suivi')}catch{}if(typeof majBarre=='function')majBarre()};
+const garde=()=>{try{suis?localStorage.setItem('voies.suivi',JSON.stringify(suis)):localStorage.removeItem('voies.suivi')}catch{}if(typeof majBarre=='function')majBarre();if(typeof aboSync=='function')aboSync()};
+// alertes envoyées par le serveur (Firebase) : marchent site fermé, y compris sur iPhone quand Wagon est ajouté à l'écran d'accueil
+const VAPID='BHQY__pudJK2BO11j5A0aWWMUVtosTw90QAP1QiT16h5veV2kgO_UlIXsgjd5g1mBK3zwlr-s1wCotqDIJbH8Ys';
+let aboT=0;function aboSync(){clearTimeout(aboT);aboT=setTimeout(aboEnvoie,800)}
+async function aboEnvoie(){if(!FB_CONFIG||!('serviceWorker'in navigator)||!('PushManager'in window))return;
+ let id='';try{id=localStorage.getItem('voies.abo')||'';if(!id){id=crypto.randomUUID();localStorage.setItem('voies.abo',id)}}catch{return}
+ const veut=suis&&suis.notif&&typeof Notification!='undefined'&&Notification.permission=='granted',cle=veut?[suis.n,suis.j,suis.mo||'',suis.de||''].join('|'):'';
+ let vu='';try{vu=localStorage.getItem('voies.abo.vu')||''}catch{}if(cle==vu)return;
+ try{const f=await fbPret();if(!f.auth.currentUser)await f.U.signInAnonymously(f.auth);const r=f.F.doc(f.db,'abos',id);
+  if(!veut)await f.F.deleteDoc(r);else{const sw=await navigator.serviceWorker.ready;let sub=await sw.pushManager.getSubscription();
+   if(!sub){const k=Uint8Array.from(atob(VAPID.replace(/-/g,'+').replace(/_/g,'/')+'='),c=>c.charCodeAt(0));sub=await sw.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:k})}
+   await f.F.setDoc(r,{sub:JSON.parse(JSON.stringify(sub)),n:String(suis.n),j:suis.j||'',mo:suis.mo?String(suis.mo):'',de:suis.de?String(suis.de):'',maj:f.F.serverTimestamp()})}
+  try{localStorage.setItem('voies.abo.vu',cle)}catch{}}catch(e){console.warn('alertes',e)}}
+setTimeout(aboSync,3000);
 const nomGare=(u,t)=>GARES[u]?.n||noms?.[u]?.[0]||(u==t.o?nom(t.on):u==t.de?nom(t.dn):null)||'Arrêt suivant';
 const dans=m=>m<1?'Maintenant':m<60?`${m} min`:`${Math.floor(m/60)} h ${String(m%60).padStart(2,'0')}`;
 const TRAIN='<svg viewBox="0 0 44 34" aria-hidden="true"><path d="M6 5h18c9 0 14 10 14 16 0 4-2 6-6 6H6z" fill="#fff" style="stroke:var(--t)" stroke-width="4" stroke-linejoin="round" paint-order="stroke"/><path d="M10 10h6v6h-6zM19 10h5c4 0 6 3 7.500 6H19z" style="fill:var(--t)"/><path d="M6 21h31" style="stroke:var(--t)" stroke-width="2"/></svg>';
