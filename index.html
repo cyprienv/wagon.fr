@@ -1593,7 +1593,7 @@ function carte(t,e,k){
  if(!$('c2d'))ca.innerHTML='<div id="vc"></div><div id="c2d"></div>';
  // vraie carte (satellite + train en 3D) par-dessus la carte dessinée, dès qu'elle est prête
  if(ONG=='ra'&&!lente())vraieCarte({cle:T+'|'+t.jt,tout,f:fait.length<2?0:long(fait)/long(tout),mv:a==b||!e.parti?null:(()=>{const Lt=long(tout),fa=long(et.slice(0,ia).flatMap(x=>x.l))/Lt,fb=Math.min(1,long(et.slice(0,ia+1).flatMap(x=>x.l))/Lt);return{fa,fb,d:sa.d,a:sb.a,n:e.n,t:Date.now()}})(),pts:pts.map(p=>({c:p.c,gros:p==prem||p==der,nom:nomCourt(nomGare(e.st[p.q].u,t))})),
-  k3:N3[R]||(/^(TGV|OUIGO$)/.test(type(T,t.p))?(/OUIGO/.test(type(T,t.p))?'ouigo':'inoui'):''), // TGV sans modèle 3D à lui (M, Sud-Est…) : le Duplex INOUI
+  k3:'', // suivi satellite : pas de train en 3D, juste le repère de position
 col:PQC[teinte(type(T,t.p))]||'#0077be',
   suivi:true,vue3:true,pad:{top:zy[0]+10,bottom:Math.max(10,(ca.clientHeight||Hh)-zy[1]+10),left:zx[0]+10,right:Math.max(10,W-zx[1]+10)}});
  if(!(ONG=='ra'&&!lente()))$('carte').classList.remove('vraie');
@@ -1617,7 +1617,7 @@ function roule(l,fin,R,HK){cancelAnimationFrame(image);const d=[0];for(let i=1;i
   el.style.transform=`translate(${p[0].toFixed(1)}px,${p[1].toFixed(1)}px) rotate(${rot.toFixed(1)}deg)`;if(x<1)image=requestAnimationFrame(pas)};
  pas(t0)}
 /* ---------- vue 3D (dossier 3d/), chargée seulement si on la demande ---------- */
-const V3D='q1'; // à changer à chaque modification de 3d/scene.js : évite de mélanger deux versions en mémoire
+const V3D='q2'; // à changer à chaque modification de 3d/scene.js : évite de mélanger deux versions en mémoire
 const N3={ouigo:'ouigo',duplex:'inoui',reseau:'reseau'};
 let veut3=ONG=='di',suit3=true,scene3=null,charge3=null,rame3=null; // veut3 : onglet « 3D » choisi (voir onglet())
 let faible='';const AVEC3D=true; // vue 3D (carte simplifiée) : onglet « 3D » de la page d'un train
