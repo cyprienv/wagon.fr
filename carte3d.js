@@ -215,16 +215,7 @@
   // en suivi : la caméra reste derrière le train et tourne doucement avec la voie
   function suit() {
     cancelAnimationFrame(boucle);
-    const pas = () => {
-      if (!suivi) return;
-      const p = tete();
-      if (p && !map.isEasing()) {
-        const b = capCam(p), cur = map.getBearing(), dB = ((b - cur + 540) % 360) - 180;
-        map.jumpTo({ center: p.ll, bearing: cur + dB * .05 });
-      }
-      boucle = requestAnimationFrame(pas);
-    };
-    boucle = requestAnimationFrame(pas);
+    // la caméra est recalée dans la même image que le train (voir maj) : pas de décalage d'une image à l'autre
   }
 
   // d = { cle, tout:[[x,y]…], f, pts:[{c,nom,gros}], k3 (rame 3D ou rien), col, pad:{…}, suivi }
@@ -258,7 +249,8 @@
       const t = Date.now(), cible = posA(t), x = deF == null ? 1 : Math.min(1, (t - t0) / 1000), f = deF == null ? cible : deF + (cible - deF) * (1 - (1 - x) ** 3);
       etat = { cle: d.cle, f, ch, L, lat: L[0][1] };
       const s = ch.tot * f, p = ch.en(s), ll = new maplibregl.MercatorCoordinate(p.x, p.y, 0).toLngLat();
-      if (t - dernierFait > 200) { dernierFait = t; const i = ch.d.findIndex((v) => v > s); map.getSource('fait').setData(ligne([...L.slice(0, i < 0 ? L.length : Math.max(1, i)), [ll.lng, ll.lat]])); }
+      if (suivi && !map.isEasing()) { const b = capCam({ cap: ch.cap(s, 80) }), cur = map.getBearing(), dB = ((b - cur + 540) % 360) - 180; map.jumpTo({ center: [ll.lng, ll.lat], bearing: Math.abs(dB) < .05 ? b : cur + dB * .05 }); }
+      if (t - dernierFait > 1000) { dernierFait = t; const i = ch.d.findIndex((v) => v > s); map.getSource('fait').setData(ligne([...L.slice(0, i < 0 ? L.length : Math.max(1, i)), [ll.lng, ll.lat]])); }
       repere?.setLngLat([ll.lng, ll.lat]).setRotation(90 - ch.cap(s, 80) * 180 / Math.PI);
       map.triggerRepaint();
     };

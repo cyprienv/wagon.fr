@@ -345,11 +345,12 @@ ${RZ?`
  new MutationObserver(()=>{if(T)teinte()}).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
  const haut=()=>cam.aspect<.85,v3=new THREE.Vector3,M4=new THREE.Matrix4,Q=new THREE.Quaternion,E=new THREE.Euler,SC=new THREE.Vector3,alea=n=>{const x=Math.sin(n*127.1)*43758.5453;return x-Math.floor(x)};
  const proj=(x,y,z)=>{v3.set(x,y,z).project(cam);return v3.z<1?[(v3.x+1)/2*LA(),(1-v3.y)/2*HA()]:null};
+ let FOC=0,TL={t:0,a:0};
  const image=dt=>{
   m=horloge();
   const e=etat(T,m);xv=xv===null||Math.abs(e.x-xv)>60?e.x:mix(xv,e.x,1-Math.exp(-dt*1.2));e.x=xv;const p0=at(T,e.x),der=T.g.length-1;
   // on cadre l'avant de la rame
-  const p=vue=='3d'?at(T,e.x+(sans()||suivi?0:10.7)*LV*mix(.46,haut()?.42:.34,cl((C.d-.12)/.25,0,1))*cl((7-C.d)/4,0,1),e.x):p0;
+  /* point visé : motrice de tête (FOC 0), milieu (.5) ou motrice de queue (1) de la rame */const p=vue=='3d'?at(T,e.x+(TL.t/2-TL.a/2)*(1-2*FOC),e.x):p0;
   // caméra : même scène pour les deux vues, seule l'inclinaison change
   const lg=suivi?.45:.25,a=at(T,e.x-lg,e.x),b=at(T,e.x+lg,e.x),cap=Math.atan2(b[0]-a[0],b[1]-a[1]),k=P?1-Math.exp(-dt*3.2):1;
   const tr=vue=='3d',cy=tr?cap+Math.PI+B.y:B.cy,cd=tr?B.d:B.dc,cp=tr?B.p:1.5699;
@@ -367,7 +368,7 @@ ${RZ?`
   w('riv',Math.max(.07,pr*.0009)*(1-vilA));w('front',pr*.0012);quais(T);const vil=villes(T,e,dt),ef=cl((C.d-1)/3,0,1)*(1-vil);vilA=vil;w('rue',Math.max(.0085,pr*.00045));w('voies',Math.max(1.25*L/MT,pr*.0006));w('railsG',Math.max(.05*L/MT,pr*.00035));w('railsD',Math.max(.05*L/MT,pr*.00035));W.railsG.uniforms.uO.value=.7535*L/MT;W.railsD.uniforms.uO.value=-.7535*L/MT;{const R1=suivi?cl(C.d*.8,1.5,4.2):cl(C.d*1.1,1.5,4.2);CE.uCe.value.set(p0[0],p0[1]);CE.uRa.value.set(R1*.62,R1);CE.uTe.value.set(mats.terre.uniforms.uC.value);RAY=R1}w('lig',pr*mix(.0014,.0024,pres)*ef);w('lgv',pr*mix(.0021,.0034,pres)*ef);w('lgvc',pr*mix(.0008,.0015,pres)*ef);w('casse',pr*.0052*(1-pres));w('route',pr*.0034*(1-pres));
   const me=L/MT,rl=Math.max(.06*me,pr*.0007)*pres,vo=.7535*me;w('bal',2.05*me*pres);w('trav',1.3*me*pres);W.trav.uniforms.uP.value=.6*me;w('railG',rl);w('railD',rl);W.railG.uniforms.uO.value=vo;W.railD.uniforms.uO.value=-vo;W.fil.uniforms.uY.value=L*.29;w('fil',Math.max(L*.0018,pr*.0007)*pres);VOIE.forEach((v,i)=>v.visible=i<2?pres<1:pres>0&&(i<6||tr));
   // rame : chaque wagon posé sur deux points de la voie, ses deux bogies
-  const tous=voitures(T.type),GX=mix(1,Math.max(1,C.d*1.05),sv),GL=mix(1,Math.max(1,C.d/7),sv),cars=tous,LG=L*GL,tl=cars.reduce((z,q)=>z+q.L,0)*LG,vis=tr&&(C.d<7||suivi);let x=e.x+tl/2;
+  const tous=voitures(T.type),GX=mix(1,Math.max(1,C.d*1.05),sv),GL=mix(1,Math.max(1,C.d/7),sv),cars=tous,LG=L*GL,tl=cars.reduce((z,q)=>z+q.L,0)*LG,_tl=(TL={t:tl,a:(cars[0]?.L||0)*LG}),vis=tr&&(C.d<7||suivi);let x=e.x+tl/2;
   for(const q of cars){const l=q.L*LG,f=at(T,x-l*.14,e.x),g=at(T,x-l*.86,e.x);q.g.visible=vis;q.g.position.set((f[0]+g[0])/2,L*.004,(f[1]+g[1])/2);q.g.rotation.y=Math.atan2(f[1]-g[1],-(f[0]-g[0]));q.g.scale.set(LG,L*GX,L*GX);x-=l}
   arbres.visible=pres>.3;if(arbres.visible){const pas=L*1.1,n0=Math.floor(e.x/pas)-NA/2|0;E.set(0,C.y,0);Q.setFromEuler(E);for(let i=0;i<NA;i++){const n=n0+i,z=n*pas,u=at(T,z,e.x),r=at(T,z+.4,e.x),dx=r[0]-u[0],dz=r[1]-u[1],h=Math.hypot(dx,dz)||1,o=(alea(n)<.5?-1:1)*L*(.75+alea(n+.3)*alea(n+.7)*9),t0=z<bo||z>fi?0:L*(.28+alea(n+.5)*.3),nd=(-dz*s+dx*c)/h*Math.sign(o),lb=occupe(u[0]-dz/h*o,u[1]+dx/h*o),t=lb?0:nd>.25?t0*cl((Math.abs(o)*Math.tan(C.p)/nd-t0*.8)/(t0*.25+1e-9),0,1):t0;M4.compose(v3.set(u[0]-dz/h*o,0,u[1]+dx/h*o),Q,SC.set(t,t,t));arbres.setMatrixAt(i,M4)}arbres.instanceMatrix.needsUpdate=true}
   poteaux.visible=tr&&pres>.3;if(poteaux.visible){const pas=L*2.4,n0=Math.round(e.x/pas)-NP/2;for(let i=0;i<NP;i++){const z=(n0+i)*pas,u=at(T,z-.05*L,e.x),r=at(T,z+.05*L,e.x),an=Math.atan2(r[0]-u[0],r[1]-u[1]),t=z<bo||z>fi?0:L;E.set(0,an-Math.PI/2,0);Q.setFromEuler(E);M4.compose(v3.set((u[0]+r[0])/2-Math.cos(an)*L*.17,0,(u[1]+r[1])/2+Math.sin(an)*L*.17),Q,SC.set(t,t,t));poteaux.setMatrixAt(i,M4)}poteaux.instanceMatrix.needsUpdate=true}
@@ -392,6 +393,7 @@ ${RZ?`
   zone(z){Z=z},
   marche(on){if(on==tourne)return;tourne=on;cancelAnimationFrame(boucleId);if(on){taille();t0=performance.now();boucleId=requestAnimationFrame(boucle)}},
   // type de rame, arrêts {n,a,d} en minutes, tracé [longitude, latitude] et rang de chaque arrêt dans le tracé
+  focus(f){FOC=Math.max(0,Math.min(1,+f||0));P=null},
   async train(k,nom,arrets,trace,rangs,gares,tgv){await prepare(k);await chargeGares().catch(()=>{});const voies=arrets.map(a=>a.v||'').join('|'),c=k+nom+trace.length+rangs.join()+voies,cib=listeCibles(arrets);
    if(c!=cle){cle=c;const neuf=!T||T.nom!=nom,x={nom,type:k,g:arrets.map(a=>a.n),i:rangs,p:trace.flatMap(p=>plan(p[0],p[1]))};{const t=detaille(x.p,rangs,gares,tgv,cib);if(t){x.p=t.p;x.i=t.i}}if(T)T.geo.dispose();T=voie3(x);T.cib=cib;for(const[k,t]of TU)oublie(k,t);VOIE.forEach(v=>{v.geometry=T.geo;v.position.set(0,0,0);v.updateMatrixWorld()});ORI=null;for(const R of[RAME,RAME2])for(const j in R)R[j].forEach(q=>q.g.visible=false);for(const[j,e]of lab)if(j[0]=='a'){e.remove();lab.delete(j)}P=null;xv=null;if(neuf){B.d=DV();B.p=PV();B.y=LA3();C.d=B.d*6}taille();teinte()}
    T.h=arrets.map((a,i)=>[i?a.a:null,i<arrets.length-1?a.d:null])}}

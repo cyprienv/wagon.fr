@@ -881,7 +881,7 @@ html.t-res.t-res.t-res.t-res.t-res :is(.act .ac .pr,#ptS:not([aria-pressed=true]
 .sch .vc.mot{padding-bottom:36px}
 :root .ouigoc{--t:#e3006a;--a:#028f9b;--l:#e3006a;--s:#fbd3e4;--cl:#fff0f7;--cb:#ffd6ea;--cd:#4a0026}.nuit .ouigoc{--t:#7a1240;--l:#ff6aa8}
 /* page d'un train : une seule couleur, celle du train, pour tout (onglets, boutons, schéma, fiche) */
-#pt{--bleu:var(--t);--tA:var(--t);--tAT:#fff;--jcAcc:var(--t)}.nuit #pt{--bleu:var(--l);--tA:var(--l);--jcAcc:var(--l)}.nuit #pt .ong::before,.nuit #pt .act .ac .pr:not([aria-pressed=true]),.nuit #pt #ptS:not([aria-pressed=true]){background:var(--l)!important}#pt .ong::before{background:var(--t)!important}#pt .act .ac .pr:not([aria-pressed=true]),#pt #ptS:not([aria-pressed=true]){background:var(--t)!important}
+#pt{--bleu:var(--t);--tA:var(--t);--tAT:#fff;--jcAcc:var(--t)}.nuit #pt{--bleu:var(--t);--tA:var(--t);--jcAcc:var(--t)}.nuit #pt .ong::before,.nuit #pt .act .ac .pr:not([aria-pressed=true]),.nuit #pt #ptS:not([aria-pressed=true]){background:var(--t)!important}#pt .ong::before{background:var(--t)!important}#pt .act .ac .pr:not([aria-pressed=true]),#pt #ptS:not([aria-pressed=true]){background:var(--t)!important}
 #rame img.pix{max-width:none}
 :root .eurostar{--cl:#eef2fb;--cb:#d9e2f6;--cd:#0b1f45}.eurostar{--t:#1d3f99;--a:#ffd400;--l:#1d3f99;--s:#dfe6f6}.nuit .eurostar{--t:#16295a;--l:#7f9cff}
 :root .trenitalia{--cl:#fdeeee;--cb:#f8d5d8;--cd:#4d0a0d}.trenitalia{--t:#c8102e;--a:#00843d;--l:#c8102e;--s:#f7d9dc}.nuit .trenitalia{--t:#5e1015;--l:#ff6b7a}
@@ -932,6 +932,7 @@ html body :is(.bvn,.rechH input,.fOp button:not([aria-pressed=true]),.modes>[rol
 html body .list{background:none}
 html body .col h2{background:color-mix(in srgb,var(--bg) 55%,transparent)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 @media(prefers-reduced-transparency:reduce){body::before{display:none}html body :is(.bvn,.rechH input,.fOp button,.modes>[role=radio],#reg section,.aut button,.tete .rond){background-color:var(--card)!important}}
+#foc3{position:fixed;left:50%;top:84px;z-index:20;transform:translate(-50%,-8px);opacity:0;pointer-events:none;margin:0;padding:9px 16px;border-radius:20px;font-size:14px;font-weight:600;color:#fff;background:#14181ccc;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);transition:opacity .25s,transform .25s}#foc3.vu{opacity:1;transform:translate(-50%,0)}
 </style>
 </head>
 <body>
@@ -1486,7 +1487,14 @@ function choisirTrajet(pre){const t=tous.trains[T],e=t&&etat(t);if(!e)return sui
  dessin();d.onclose=()=>{if(d.returnValue=='ok'){suivre(st[mo].u,st[de].u);dessine();$('fi').querySelector('[data-a=suivre]')?.focus()}};d.showModal();
  (d.querySelector('.mo')||d.querySelector('ol button:not(:disabled)'))?.scrollIntoView({block:'center'})}
 // suivre : le train apparaît sur l'accueil ; un seul train suivi à la fois
-document.querySelector('.ong').onclick=e=>{const b=e.target.closest('[data-o]');if(b)onglet(b.dataset.o)};setTimeout(()=>onglet(ONG));
+document.querySelector('.ong').onclick=e=>{const b=e.target.closest('[data-o]');if(b)onglet(b.dataset.o)};
+// vue 3D : appui long sur l'onglet 3D pour viser la motrice de tête, le milieu ou la motrice de queue
+let FOC3=(()=>{try{return+(localStorage.getItem('voies.3d.focus')||0)}catch{return 0}})();
+{const b3=document.querySelector('.ong [data-o=di]');let h=0,long=false;const NOMS={0:'Vue sur la motrice de tête',.5:'Vue sur le milieu de la rame',1:'Vue sur la motrice de queue'};
+ b3.addEventListener('pointerdown',()=>{long=false;clearTimeout(h);h=setTimeout(()=>{long=true;FOC3=FOC3==0?.5:FOC3==.5?1:0;try{localStorage.setItem('voies.3d.focus',FOC3)}catch{}scene3?.focus?.(FOC3);navigator.vibrate?.(15);
+  let t=$('foc3');if(!t){t=document.createElement('p');t.id='foc3';t.setAttribute('role','status');document.body.append(t)}t.textContent=NOMS[FOC3];t.classList.add('vu');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('vu'),1600);if(ONG!='di')onglet('di')},500)});
+ for(const ev of['pointerup','pointerleave','pointercancel'])b3.addEventListener(ev,()=>clearTimeout(h));
+ b3.addEventListener('click',e=>{if(long){e.stopPropagation();long=false}},true);b3.addEventListener('contextmenu',e=>e.preventDefault())}setTimeout(()=>onglet(ONG));
 $('fi').onclick=$('suivi').onclick=$('act').onclick=$('ptS').onclick=async e=>{const a=e.target.closest('button')?.dataset.a;if(!a)return;if(a=='voir')return va('train-'+suis.n);
  if(a=='partage'){const u=location.origin+location.pathname+'#train-'+T;try{if(navigator.share)await navigator.share({title:'Train '+T,url:u});else{await navigator.clipboard.writeText(u);e.target.closest('button').classList.add('ok');setTimeout(()=>e.target.closest('button')?.classList.remove('ok'),1500)}}catch{}return}
  if(a=='stop'){suis=null;garde();return majSuivi()}
@@ -1611,7 +1619,7 @@ col:PQC[teinte(type(T,t.p))]||'#0077be',
 // vraie carte : script chargé à la première ouverture d'un train ; en cas d'échec, la carte dessinée reste
 let vcCharge=null;function vraieCarte(d){if(window.VraieCarte?.ko)return;
  const go=()=>window.VraieCarte.montre($('vc'),d).then(()=>$('carte').classList.add('vraie')).catch(e=>{console.warn('carte',e);$('carte').classList.remove('vraie')});
- if(window.VraieCarte)return go();vcCharge??=new Promise((ok,ko)=>{const s=document.createElement('script');s.src='carte3d.js?v=23';s.onload=ok;s.onerror=ko;document.head.appendChild(s)});vcCharge.then(go,()=>{})}
+ if(window.VraieCarte)return go();vcCharge??=new Promise((ok,ko)=>{const s=document.createElement('script');s.src='carte3d.js?v=24';s.onload=ok;s.onerror=ko;document.head.appendChild(s)});vcCharge.then(go,()=>{})}
 // le train glisse sur son trajet : depuis le départ à l'ouverture, puis d'une position à la suivante
 const long=l=>l.reduce((s,p,i)=>i?s+Math.hypot(p[0]-l[i-1][0],p[1]-l[i-1][1]):0,0);
 let ou={t:null,f:0},image=0;
@@ -1625,7 +1633,7 @@ function roule(l,fin,R,HK){cancelAnimationFrame(image);const d=[0];for(let i=1;i
   el.style.transform=`translate(${p[0].toFixed(1)}px,${p[1].toFixed(1)}px) rotate(${rot.toFixed(1)}deg)`;if(x<1)image=requestAnimationFrame(pas)};
  pas(t0)}
 /* ---------- vue 3D (dossier 3d/), chargée seulement si on la demande ---------- */
-const V3D='q3'; // à changer à chaque modification de 3d/scene.js : évite de mélanger deux versions en mémoire
+const V3D='q4'; // à changer à chaque modification de 3d/scene.js : évite de mélanger deux versions en mémoire
 const N3={ouigo:'ouigo',duplex:'inoui',reseau:'reseau'};
 let veut3=ONG=='di',suit3=false,scene3=null,charge3=null,rame3=null; // veut3 : onglet « 3D » choisi (voir onglet())
 let faible='';const AVEC3D=true; // vue 3D (carte simplifiée) : onglet « 3D » de la page d'un train
@@ -1645,7 +1653,7 @@ async function ouvre3(){if(scene3)return scene3;return charge3??=(async()=>{cons
   const z=document.createElement('div');z.style.cssText='position:absolute;inset:0;visibility:hidden';b.append(z);
   scene3=await window.Wagon3D(z,ecart3(),x=>{const r=$('z3d').querySelector('[data-z=r]');if(r.hidden==x)r.hidden=!x},lente);scene3.boite=z;window.wagonScene=scene3;z.addEventListener('wagon-faible',()=>affaibli('Téléphone ralenti : carte simple'));z.addEventListener('wagon-libre',()=>{suit3=false;try{localStorage.setItem('voies.3d.suivi','0')}catch{}$('z3d').firstChild.setAttribute('aria-pressed',false)});return scene3})().finally(()=>charge3=null)}
 async function montre3D(R,e,t,pts,et,zone){rame3=N3[R]||'sans';if(!AVEC3D){vues();return}if(veut3&&!faible&&lente())faible=navigator.onLine?'Connexion faible : carte simple':'Sans réseau : carte simple';if((N3[R]||veut3)&&passeT)finPasse();vues();if(!en3D())return;const moi=T;
- try{const delai=q=>{let h;return Promise.race([q,new Promise((_,ko)=>h=setTimeout(()=>ko('lent'),15e3))]).finally(()=>clearTimeout(h))};const s=await delai(ouvre3());if(T!=moi||!en3D())return;s.zone(zone);s.suivre(suit3);$('z3d').firstChild.setAttribute('aria-pressed',suit3);
+ try{const delai=q=>{let h;return Promise.race([q,new Promise((_,ko)=>h=setTimeout(()=>ko('lent'),15e3))]).finally(()=>clearTimeout(h))};const s=await delai(ouvre3());if(T!=moi||!en3D())return;s.zone(zone);s.suivre(suit3);s.focus?.(FOC3);$('z3d').firstChild.setAttribute('aria-pressed',suit3);
   // tracé continu : en gare, on garde la voie et pas le point de la gare, et on retire les petits allers-retours
   let l=[],rangs=[0];et.forEach((x,i)=>{let q=x.l.length>2?x.l.slice(1,-1):x.l;if(l.length){let b=null;for(let a=Math.max(1,l.length-30);a<l.length;a++)for(let c=0;c<Math.min(30,q.length-1);c++)if(l[a][0]==q[c][0]&&l[a][1]==q[c][1]&&(!b||l.length-a+c>b[0]))b=[l.length-a+c,a,c];
     const g=b&&long(l.slice(b[1]))+long(q.slice(0,b[2]+1));if(b&&g<2){l=l.slice(0,b[1]);q=q.slice(b[2])}rangs[i]=l.length}l=l.concat(q)});rangs.push(l.length-1);
