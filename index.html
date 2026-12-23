@@ -949,8 +949,10 @@ html body .col h2{background:color-mix(in srgb,var(--bg) 55%,transparent)!import
 #z2d{position:absolute;right:12px;bottom:100%;margin-bottom:12px;z-index:4;display:flex;gap:8px}#z2d button{height:44px;min-width:44px;border:0;border-radius:22px;background:var(--card);color:var(--ink);font:inherit;font-size:22px;line-height:1;display:grid;place-items:center;box-shadow:0 3px 14px #14161c24;cursor:pointer}#z2d button[hidden]{display:none}#z2d[hidden]{display:none}
 #maq{position:absolute;inset:0;display:none;overflow:hidden;pointer-events:none}.carte.maq #maq{display:block}.carte.maq #c2d,.carte.maq #vc{visibility:hidden}
 #maq .mqB{position:absolute;left:50%;top:52%;width:760px;height:520px;transform-origin:50% 50%}#maq img{position:absolute;max-width:none;height:auto}#maq .mqD{left:0;top:0;width:760px}
-#maq .mqT{transform:translate(-138px,69px);transition:transform .6s}#maq .mqT.roule{animation:mqRoule 3s linear infinite}
-@keyframes mqRoule{from{transform:translate(560px,-280px)}to{transform:translate(-840px,420px)}}
+#maq .mqT{transform:translate(-138px,69px)}#maq .mqT.roule{animation:mqVib .18s linear infinite}
+@keyframes mqVib{0%,100%{transform:translate(-138px,69px)}50%{transform:translate(-138px,69.6px)}}
+#maq .mqP{position:absolute;left:0;top:0;width:760px;height:520px;overflow:visible;-webkit-mask-image:linear-gradient(to right,transparent 6%,#000 16%,#000 82%,transparent 92%);mask-image:linear-gradient(to right,transparent 6%,#000 16%,#000 82%,transparent 92%)}#maq .mqP g{stroke:#8a929c;stroke-width:3;stroke-linecap:round;fill:none}#maq .mqP .fil{stroke-width:1.4;stroke:#6f7780}.nuit #maq .mqP g{stroke:#5d6672}
+#maq .mqP g.roule{animation:mqDef 1s linear infinite}@keyframes mqDef{from{transform:translate(0,0)}to{transform:translate(var(--dx),var(--dy))}}
 </style>
 </head>
 <body>
@@ -1624,7 +1626,7 @@ function carte(t,e,k){
  const R0=rameDe2(t,T),HT=teteK(t),HK=HT.k&&VIS[HT.k]?HT.k:'',R=HT.choisi&&HK?'':R0,sp=pts.map(p=>S(p.c));troncon=a==b?null:{km:et[ia].d.at(-1)*1.112,d:sa.d,a:sb.a,max:tgv?320:200};montre3D(R,e,t,pts,et,[large?0:0,large?W-460:W,large?84:70,large?Hh:haut]);z2bout();$('z2d').hidden=en3D();if(en3D())return;
  const prem=pts[0],der=pts.at(-1),pr=pts.find(p=>p.q==k);
  const r=Math.max(2,Math.min(3.500,60/pts.length));
- if(!$('c2d'))ca.innerHTML='<div id="vc"></div><div id="c2d"></div>';if(!$('maq'))ca.insertAdjacentHTML('beforeend','<div id="maq" aria-hidden="true"><div class="mqB"><img class="mqD" alt=""><img class="mqT" alt=""><img class="mqD mqV" alt=""></div></div>');ca.classList.toggle('maq',ONG=='mq');if(ONG=='mq'){$('z2d').hidden=true;maqu(R0,zx,zy);return}
+ if(!$('c2d'))ca.innerHTML='<div id="vc"></div><div id="c2d"></div>';if(!$('maq'))ca.insertAdjacentHTML('beforeend','<div id="maq" aria-hidden="true"><div class="mqB"><img class="mqD" alt=""><svg class="mqP" viewBox="0 0 760 520"><g></g></svg><img class="mqT" alt=""><img class="mqD mqV" alt=""></div></div>');ca.classList.toggle('maq',ONG=='mq');if(ONG=='mq'){$('z2d').hidden=true;maqu(R0,zx,zy);return}
  // vraie carte (satellite + train en 3D) par-dessus la carte dessinée, dès qu'elle est prête
  if(ONG=='ra'&&!lente())vraieCarte((()=>{
   // tracé continu par les voies : sans le point de chaque gare (souvent à côté des voies), qui faisait faire des allers-retours au repère
@@ -1639,12 +1641,16 @@ col:PQC[teinte(type(T,t.p))]||'#0077be',
  roule(tout.map(S),fait.length<2?0:long(fait)/long(tout),R,R?'':HK)}
 // vue maquette : le décor isométrique de l'accueil, avec la rame du train suivi ; elle roule entre deux gares, elle est à quai à l'arrêt
 const MQ={inoui:[600,11,307],lego:[600,11,307],record:[600,11,307],m:[545.5,11,282.5],ouigo:[601.5,11,308],reseau:[581,11,297.5]};
-function maqu(R,zx,zy){const h=document.documentElement,k=h.classList.contains('jc')?(h.classList.contains('jcSup')?'record':'lego'):({reseau:'reseau',ouigo:'ouigo',m:'m',tgvm:'m'}[R]||'inoui'),[w,ax,ay]=MQ[k],n=h.classList.contains('nuit')?'-nuit':'',b=$('maq').querySelector('.mqB'),[d1,tr,d2]=b.children;
+function maqu(R,zx,zy){const h=document.documentElement,k=h.classList.contains('jc')?(h.classList.contains('jcSup')?'record':'lego'):({reseau:'reseau',ouigo:'ouigo',m:'m',tgvm:'m'}[R]||'inoui'),[w,ax,ay]=MQ[k],n=h.classList.contains('nuit')?'-nuit':'',b=$('maq').querySelector('.mqB'),[d1,,tr,d2]=b.children;
  const src=(i,u)=>{if(i.getAttribute('src')!=u)i.src=u};src(d1,`rames/iso/decor-arriere${n}.png`);src(d2,`rames/iso/decor-avant${n}.png`);src(tr,`rames/iso/train-${k}.png`);
  tr.style.width=w+'px';tr.style.left=(380-ax)+'px';tr.style.top=(260-ay)+'px';
  const sc=Math.max(.5,Math.min((zx[1]-zx[0])/760,(zy[1]-zy[0])/520)*1.05);b.style.left=((zx[0]+zx[1])/2)+'px';b.style.top=((zy[0]+zy[1])/2)+'px';b.style.transform=`translate(-50%,-50%) scale(${sc.toFixed(3)})`;
  const o=troncon,u=o?(Date.now()/6e4+now()-Math.floor(Date.now()/6e4)-o.d)/Math.max(1,o.a-o.d):-1,roule=u>0&&u<1;tr.classList.toggle('roule',roule);
- if(roule){const v=Math.max(40,o.km/Math.max(1,o.a-o.d)*60);tr.style.animationDuration=(Math.max(1.4,Math.min(9,500/v))).toFixed(2)+'s'}}
+ /* le train reste au milieu ; les poteaux de caténaire et le fil défilent, plus ou moins vite selon la vitesse */
+ const g=$('maq').querySelector('.mqP g'),S=118,ux=2/Math.sqrt(5),uy=-1/Math.sqrt(5),X0=262,Y0=356;
+ if(!g.dataset.ok){g.dataset.ok=1;let h='';for(let i=-9;i<=9;i++){const x=X0+ux*S*i-18,y=Y0+uy*S*i-9;h+=`<path d="M${x.toFixed(1)} ${y.toFixed(1)}v-96M${x.toFixed(1)} ${(y-88).toFixed(1)}l24 12M${x.toFixed(1)} ${(y-78).toFixed(1)}l18 9"/>`}
+  const a=[X0-ux*S*10+6,Y0-uy*S*10-85],b=[X0+ux*S*10+6,Y0+uy*S*10-85];h+=`<path class="fil" d="M${a[0].toFixed(1)} ${a[1].toFixed(1)}L${b[0].toFixed(1)} ${b[1].toFixed(1)}"/>`;g.innerHTML=h;g.style.setProperty('--dx',(ux*S).toFixed(2)+'px');g.style.setProperty('--dy',(uy*S).toFixed(2)+'px')}
+ const v=roule?Math.max(20,Math.min(o.max,o.km/Math.max(1,o.a-o.d)*60)):0;g.classList.toggle('roule',roule);if(roule)g.style.animationDuration=Math.max(.12,Math.min(3,36/v)).toFixed(2)+'s'}
 // zoom de la carte 2D : molette, pincement, glisser, double-clic pour revenir à la vue d'ensemble
 const Z2={k:1,x:0,y:0};let z2raf=0;const z2maj=()=>{z2raf||=requestAnimationFrame(()=>{z2raf=0;dernier&&carte(...dernier)});$('z2d')&&($('z2d').querySelector('[data-k=r]').hidden=Z2.k==1&&!Z2.x&&!Z2.y)};
 function z2zoom(f,px,py){const c=$('carte').getBoundingClientRect(),k=Math.max(1,Math.min(14,Z2.k*f)),r=k/Z2.k;if(r==1)return;
@@ -1681,7 +1687,7 @@ function roule(l,fin,R,HK){cancelAnimationFrame(image);const d=[0];for(let i=1;i
   el.style.transform=`translate(${p[0].toFixed(1)}px,${p[1].toFixed(1)}px) rotate(${rot.toFixed(1)}deg)`;if(x<1)image=requestAnimationFrame(pas)};
  pas(t0)}
 /* ---------- vue 3D (dossier 3d/), chargée seulement si on la demande ---------- */
-const V3D='q19'; // à changer à chaque modification de 3d/scene.js : évite de mélanger deux versions en mémoire
+const V3D='q20'; // à changer à chaque modification de 3d/scene.js : évite de mélanger deux versions en mémoire
 const N3={ouigo:'ouigo',duplex:'inoui',reseau:'reseau'};
 let veut3=ONG=='di',suit3=false,scene3=null,charge3=null,rame3=null; // veut3 : onglet « 3D » choisi (voir onglet())
 let faible='';const AVEC3D=true; // vue 3D (carte simplifiée) : onglet « 3D » de la page d'un train

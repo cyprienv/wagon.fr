@@ -18,7 +18,7 @@ const cree=async(racine,horloge,surBouge,eco=()=>false)=>{
  const CE={uCe:{value:new THREE.Vector2},uRa:{value:new THREE.Vector2(1e8,2e8)},uTe:{value:new THREE.Color}},DEC=/^(bois|parc|eau|rue|voies|rails[GD])$/,cerV='varying vec2 vW;',cerF='uniform vec2 uCe,uRa;uniform vec3 uTe;varying vec2 vW;';
  let PONT=null,MAQ=false;const PL=[0,1,2,3].map(()=>new THREE.Plane());
  /* terre arrondie façon globe : chaque point s'abaisse avec le carré de sa distance au centre de la vue (là où la caméra regarde le sol) ; le rayon suit la distance de la caméra, donc l'effet reste le même à tous les zooms */
- const GLC='vec4 courbeW(vec4 w){vec3 f=-vec3(viewMatrix[0][2],viewMatrix[1][2],viewMatrix[2][2]),cp=-vec3(dot(viewMatrix[0].xyz,viewMatrix[3].xyz),dot(viewMatrix[1].xyz,viewMatrix[3].xyz),dot(viewMatrix[2].xyz,viewMatrix[3].xyz));float t=cp.y/max(-f.y,.05);vec2 fh=normalize(f.xz+vec2(1e-6)),d=w.xz-(cp.xz+f.xz*t);float a=dot(d,fh);vec2 l=d-a*fh;a=max(a,0.);w.y-=(a*a+dot(l,l))/(2.*t*3.2);return viewMatrix*w;}',COURBE=v=>v.includes('courbeW')?v:v.replace('void main()',GLC+'void main()').replace(/modelViewMatrix\*vec4\(([^()]*)\)/g,'courbeW(modelMatrix*vec4($1))');
+ const GLC='vec4 courbeW(vec4 w){return viewMatrix*w;}',COURBE=v=>v.includes('courbeW')?v:v.replace('void main()',GLC+'void main()').replace(/modelViewMatrix\*vec4\(([^()]*)\)/g,'courbeW(modelMatrix*vec4($1))');
  if(!THREE.ShaderChunk.__courbe){THREE.ShaderChunk.__courbe=1;THREE.ShaderChunk.common+='\n#ifndef COURBE_W\n#define COURBE_W\n'+GLC+'\n#endif\n';THREE.ShaderChunk.project_vertex=THREE.ShaderChunk.project_vertex.replace('mvPosition = modelViewMatrix * mvPosition;','mvPosition = courbeW( modelMatrix * mvPosition );')}
 const U={fog:{value:new THREE.Color},fa:{value:100},fb:{value:1000}},mats={};
  const FOG='vec4 c=vec4(mix(uC,fog,smoothstep(fa,fb,vD)),uA);gl_FragColor=c;';
@@ -237,7 +237,7 @@ ${RZ?`
    for(let x=0;x<fin;x+=140*M){k++;if(!loin(x))continue;
     if(A(k*3.1)<.38){const cot=A(k*5.7)<.5?-1:1,o0=cot*(45+A(k*7.3)*320),n=4+Math.floor(A(k*9.1)*(A(k*2.3)<.25?26:10)),R0=18+n*3.2,pin=A(k*4.4)<.5;
      for(let j=0;j<n;j++){const r=Math.sqrt(A(k*13+j))*R0,t=A(k*17+j*3)*6.283,o=o0+Math.sin(t)*r;if(Math.abs(o)<32)continue;const[px,pz]=ou(x+Math.cos(t)*r*M,o),hs=7+A(k*19+j)*9;(pin||A(j*7+k)<.3?sap:ron).push([px,pz,A(j+k)*6,hs*.55*M,hs*M,hs*.55*M,VS[(k+j)%VS.length]])}}
-    if(A(k*6.9)<.12){const cot=A(k*8.3)<.5?-1:1,o=cot*(140+A(k*2.9)*500),R=50+A(k*3.7)*120,[px,pz]=ou(x,o);col.push([px,pz,A(k)*6,R*M,(6+A(k*1.3)*22)*M,R*(.7+A(k*5.1)*.5)*M,A(k*7.7)<.5?'#b9cf95':'#a9c486'])}}
+    for(const z of[0,1])if(A(k*6.9+z*31)<(z?.5:.32)){const cot=A(k*8.3+z)<.5?-1:1,o=cot*(z?60+A(k*2.1)*120:180+A(k*2.9)*650),R=z?40+A(k*4.1)*70:110+A(k*3.7)*260,[px,pz]=ou(x,o);col.push([px,pz,A(k+z)*6,R*M,(z?5+A(k*1.7)*10:18+A(k*1.3)*55)*M,R*(.6+A(k*5.1)*.6)*M,['#b9cf95','#a9c486','#c4d8a0','#9fbd7c'][(k+z)%4]])}}
    const gS=new THREE.ConeGeometry(1,1,6).translate(0,.62,0),gR=new THREE.IcosahedronGeometry(.62,0).translate(0,.75,0),gT=new THREE.CylinderGeometry(.08,.1,.35,5).translate(0,.17,0),gC=new THREE.SphereGeometry(1,8,3,0,6.2832,0,1.5708);
    mNat.flatShading=true;mCol.flatShading=true;
    pose(gS,mNat,sap,q=>[0,q[4],q[6]]);pose(gR,mNat,ron,q=>[0,q[4],q[6]]);pose(gT,mNat,sap.concat(ron).map(q=>[q[0],q[1],0,q[3],q[4],q[5],'#6b4f36']),q=>[0,q[4],q[6]]);pose(gC,mCol,col,q=>[0,q[4],q[6]])}
