@@ -1360,15 +1360,15 @@ if(suis){const el=$('suivi');el.hidden=false;el.className='fi att ter';el.innerH
 const garde=()=>{try{suis?localStorage.setItem('voies.suivi',JSON.stringify(suis)):localStorage.removeItem('voies.suivi')}catch{}if(typeof majBarre=='function')majBarre();if(typeof aboSync=='function')aboSync()};
 // alertes envoyées par le serveur (Firebase) : marchent site fermé, y compris sur iPhone quand Wagon est ajouté à l'écran d'accueil
 const VAPID='BHQY__pudJK2BO11j5A0aWWMUVtosTw90QAP1QiT16h5veV2kgO_UlIXsgjd5g1mBK3zwlr-s1wCotqDIJbH8Ys';
-let aboT=0;function aboSync(){clearTimeout(aboT);aboT=setTimeout(aboEnvoie,800)}
+const aboActif=()=>{try{return!!localStorage.getItem('voies.abo.vu')&&!!suis}catch{return false}};let aboT=0;function aboSync(){clearTimeout(aboT);aboT=setTimeout(aboEnvoie,800)}
 async function aboEnvoie(){if(!FB_CONFIG||!('serviceWorker'in navigator)||!('PushManager'in window))return;
  let id='';try{id=localStorage.getItem('voies.abo')||'';if(!id){id=crypto.randomUUID();localStorage.setItem('voies.abo',id)}}catch{return}
- const veut=suis&&suis.notif&&typeof Notification!='undefined'&&Notification.permission=='granted',cle=veut?[suis.n,suis.j,suis.mo||'',suis.de||''].join('|'):'';
+ const veut=suis&&suis.notif&&typeof Notification!='undefined'&&Notification.permission=='granted',cle=veut?[suis.n,suis.j,suis.mo||'',suis.de||'',suis.mode||MODE].join('|'):'';
  let vu='';try{vu=localStorage.getItem('voies.abo.vu')||''}catch{}if(cle==vu)return;
  try{const f=await fbPret();if(!f.auth.currentUser)await f.U.signInAnonymously(f.auth);const r=f.F.doc(f.db,'abos',id);
   if(!veut)await f.F.deleteDoc(r);else{const sw=await navigator.serviceWorker.ready;let sub=await sw.pushManager.getSubscription();
    if(!sub){const k=Uint8Array.from(atob(VAPID.replace(/-/g,'+').replace(/_/g,'/')+'='),c=>c.charCodeAt(0));sub=await sw.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:k})}
-   await f.F.setDoc(r,{sub:JSON.parse(JSON.stringify(sub)),n:String(suis.n),j:suis.j||'',mo:suis.mo?String(suis.mo):'',de:suis.de?String(suis.de):'',maj:f.F.serverTimestamp()})}
+   await f.F.setDoc(r,{sub:JSON.parse(JSON.stringify(sub)),n:String(suis.n),j:suis.j||'',mo:suis.mo?String(suis.mo):'',de:suis.de?String(suis.de):'',mode:suis.mode||MODE,maj:f.F.serverTimestamp()})}
   try{localStorage.setItem('voies.abo.vu',cle)}catch{}}catch(e){console.warn('alertes',e)}}
 setTimeout(aboSync,3000);
 const nomGare=(u,t)=>GARES[u]?.n||noms?.[u]?.[0]||(u==t.o?nom(t.on):u==t.de?nom(t.dn):null)||'Arrêt suivant';
@@ -1416,7 +1416,7 @@ function barre(e){ // image de la barre, pour la notification
  e.st.forEach((_,i)=>{c.fillStyle=fond;c.beginPath();c.arc(L+18+(W-36)*i/(e.st.length-1),y+18,7,0,7);c.fill()});
  const x=L+W*e.f;c.fillStyle='#fff';c.strokeStyle=fond;c.lineWidth=12;c.beginPath();c.roundRect(x-50,y-24,100,84,[10,50,18,10]);c.stroke();c.fill();c.fillStyle=fond;c.fillRect(x-36,y-8,26,24);c.fillRect(x-2,y-8,30,24);c.fillRect(x-50,y+32,100,6);
  return k.toDataURL('image/png')}
-async function previens(t,e,m,g,voie,c,h){try{const r=await navigator.serviceWorker.ready;
+async function previens(t,e,m,g,voie,c,h){if(aboActif())return;try{const r=await navigator.serviceWorker.ready;
  await r.showNotification(`${g} dans ${dans(m)}`,{body:`Arrivée à ${h}${voie?`, voie ${voie}`:''}${c?`, quai ${c=='2'?'des deux côtés':c=='G'?'à gauche':'à droite'}`:''}. ${nom(t.on)} – ${nom(t.dn)}`,tag:'trajet',renotify:true,icon:c?(PQF[teinte(type(t.n||suis?.n,t.p))]&&c!='2'?`quais/${PQF[teinte(type(t.n||suis?.n,t.p))]}_${c}.png`:pictoPng(c,PQC[teinte(type(t.n||suis?.n,t.p))]||'#9b2743')):'icon-192.png',badge:'icon-192.png',image:barre(e),vibrate:[200,100,200]})}catch{}}
 // alertes du train suivi, selon le mode (le mode, la montée et la descente sont aussi gardés dans voies.suivi pour l'appli)
 function texteAlertes(){if((suis?.mode||MODE)=='voyageur'){const t=trainSuivi(),st=t?.ar||[],nm=u=>nomGare(u,t||{}),mo=suis.mo||st[0]?.s,de=suis.de||st.at(-1)?.s;return`Alerte 10 min avant le départ de ${esc(nm(mo))} et avant l’arrivée à ${esc(nm(de))}, avec la voie et le côté du quai.`}
@@ -1444,7 +1444,7 @@ function changeVoie(t,e){if(!suis)return;const{st,n}=e,vu=suis.vu||={},chg=suis.
  if(m)garde()}
 const cote2txt=c=>c=='2'?'des deux côtés':c=='G'?'à gauche':'à droite';
 const iconeQuai=(t,c)=>{const k=teinte(type(t.n||suis?.n,t.p));return c?(PQF[k]&&c!='2'?`quais/${PQF[k]}_${c}.png`:pictoPng(c,PQC[k]||'#9b2743')):'icon-192.png'};
-async function notifie(titre,corps,t,e,c){try{const r=await navigator.serviceWorker.ready;await r.showNotification(titre,{body:corps,tag:'trajet',renotify:true,icon:iconeQuai(t,c),badge:'icon-192.png',image:barre(e),vibrate:[200,100,200]})}catch{}}
+async function notifie(titre,corps,t,e,c){if(aboActif())return;try{const r=await navigator.serviceWorker.ready;await r.showNotification(titre,{body:corps,tag:'trajet',renotify:true,icon:iconeQuai(t,c),badge:'icon-192.png',image:barre(e),vibrate:[200,100,200]})}catch{}}
 // suivre : alertes activées d'office si le navigateur les permet (sans message d'erreur : l'appli a les siennes)
 function suivre(mo,de){const t=tous.trains[T];suis={n:T,j:t?.jt||tous.jour,dit:[],notif:false,mode:MODE,...(mo?{mo,de}:{})};garde();
  if('Notification'in window&&navigator.serviceWorker){if(Notification.permission=='granted')suis.notif=true;else if(Notification.permission=='default')Notification.requestPermission().then(r=>{if(r=='granted'&&suis){suis.notif=true;garde();dessine()}})}garde()}

@@ -1,6 +1,10 @@
 // Alertes du train suivi, envoyées au téléphone même site fermé (iPhone : site ajouté à l'écran d'accueil).
 // Chaque minute : lit les abonnements (collection « abos »), regarde le train dans les données Train Nomade
-// et envoie une notification si la voie s'affiche, si elle change, si le train prend du retard ou est supprimé.
+// et envoie les mêmes alertes que le site et l'appli Android, selon le mode choisi au moment de suivre :
+//  - Voyageur : départ de la gare de montée 10 min avant (redit quand la voie est annoncée), arrivée à la gare de descente 10 min avant ;
+//  - Junior & Cie et Cheminot : réveil 1 h avant le départ, puis chaque gare 20 min avant ;
+//  - Expert : chaque gare 20 min avant, sans réveil ;
+//  - tous : changement de voie, et train supprimé.
 const { onSchedule } = require('firebase-functions/v2/scheduler');
 const { defineSecret } = require('firebase-functions/params');
 const admin = require('firebase-admin');
@@ -25,7 +29,9 @@ function maintenant() {
   return { jour: `${p.year}-${p.month}-${p.day}`, min: +p.hour * 60 + +p.minute };
 }
 const H = (m) => { m = ((Math.round(m) % 1440) + 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
-const nomType = (t) => ({ highSpeedRail: 'TGV', longDistance: 'Intercités', regionalRail: 'TER' }[t.p] || 'Train');
+const dans = (m) => (m < 1 ? 'Maintenant' : m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}`);
+const nom = (s) => String(s || '').replace(/\s*-?\s*Hall.*$/, '').replace(/^Paris - /, 'Paris ').trim();
+const AVANT = 20; // Expert, Junior & Cie, Cheminot : alerte 20 min avant chaque gare
 
 exports.alertes = onSchedule({ schedule: 'every 1 minutes', region: 'europe-west1', timeZone: 'Europe/Paris', secrets: [VAPID_PRIVE], memory: '256MiB', timeoutSeconds: 50 }, async () => {
   const abos = await db.collection('abos').get();
@@ -37,8 +43,7 @@ exports.alertes = onSchedule({ schedule: 'every 1 minutes', region: 'europe-west
   await chargeNoms();
   const ici = maintenant();
   const jourFlux = tous.jour || ici.jour;
-  // minutes écoulées depuis le minuit du jour du flux (le flux peut déborder après minuit)
-  const n = ici.min + (ici.jour > jourFlux ? 1440 : 0);
+  const n = ici.min + (ici.jour > jourFlux ? 1440 : 0); // minutes depuis le minuit du jour des données
 
   await Promise.all(abos.docs.map(async (doc) => {
     const a = doc.data();
@@ -47,43 +52,54 @@ exports.alertes = onSchedule({ schedule: 'every 1 minutes', region: 'europe-west
     const t = tous.trains?.[a.n];
     if (!t || (t.jt ? t.jt !== a.j : a.j && a.j !== jourFlux)) return; // pas encore dans les données
     const ar = t.ar || [];
-    const tous_sup = ar.length > 0 && ar.every((x) => x.x);
-    const st = ar.filter((x) => !x.x);
-    if (!st.length && !tous_sup) return;
-    // gares à surveiller : montée et descente choisies, sinon départ et terminus
-    const im = a.mo ? st.findIndex((x) => String(x.s) == String(a.mo)) : 0;
-    const id = a.de ? st.findIndex((x) => String(x.s) == String(a.de)) : st.length - 1;
-    const mo = st[im >= 0 ? im : 0], de = st[id >= 0 ? id : st.length - 1];
-    const minute = (x, cle) => Math.floor(((x[cle] ?? x.a ?? x.d) + ((cle == 'd' ? x.rd ?? x.ra : x.ra ?? x.rd) ?? 0)) / 60);
-    const retard = (x) => (x?.ra != null || x?.rd != null ? Math.round(Math.max(x.ra ?? -1e9, x.rd ?? -1e9) / 60) : 0);
-    const titreT = `${nomType(t)} ${a.n}`, vers = t.dn ? ` vers ${t.dn}` : '';
-    const e0 = a.etat || {}, e = { v: { ...(e0.v || {}) }, r: e0.r || 0, sup: !!e0.sup };
-    const msgs = [];
-
-    if (tous_sup && !e.sup) { msgs.push({ title: `❌ ${titreT} supprimé`, body: `Le train${vers} ne circule pas.` }); e.sup = true; }
-    if (!tous_sup) {
-      for (const [x, quoi] of [[mo, 'départ'], [de, 'arrivée']]) {
-        if (!x || (quoi == 'arrivée' && x === mo)) continue;
-        if (quoi == 'arrivée' && n < minute(mo, 'd')) continue; // la voie d'arrivée seulement une fois parti
-        const u = String(x.s), v = x.v ? String(x.v) : '', avant = e.v[u] || '';
-        const h = H(minute(x, quoi == 'départ' ? 'd' : 'a')), g = nomGare(u);
-        if (v && !avant) msgs.push({ title: `${titreT} : voie ${v}`, body: `${g}, ${quoi} à ${h}${vers}.` });
-        else if (v && avant && v !== avant) msgs.push({ title: `⚠️ Changement de voie : voie ${v}`, body: `${titreT}, ${g} : ${quoi} à ${h}, voie ${v} (au lieu de la voie ${avant}).` });
-        if (v) e.v[u] = v;
+    const e0 = a.etat || {}, e = { dit: [...(e0.dit || [])], vu: { ...(e0.vu || {}) }, sup: !!e0.sup };
+    const msgs = [], dit = (k) => e.dit.includes(k) || (e.dit.push(k), false);
+    const ligne = `${nom(t.on)} – ${nom(t.dn)}`;
+    if (ar.length && ar.every((x) => x.x)) {
+      if (!e.sup) msgs.push({ title: `❌ Train ${a.n} supprimé`, body: `${ligne} : le train ne circule pas.` });
+      e.sup = true;
+    } else {
+      // arrêts desservis, heures en minutes avec le retard prévu (comme etat() sur le site)
+      const st = ar.filter((x) => !x.x).map((x) => ({ u: String(x.s), v: x.v ? String(x.v) : '', p: x.p,
+        a: Math.floor(((x.a ?? x.d) + (x.ra ?? (x.a == null ? x.rd : 0) ?? 0)) / 60),
+        d: Math.floor(((x.d ?? x.a) + (x.rd ?? x.ra ?? 0)) / 60) }));
+      if (st.length < 2) return;
+      const gare = (u) => { const p = noms?.[u]; return (Array.isArray(p) ? p[0] : null) || (u == String(t.o) ? nom(t.on) : u == String(t.de) ? nom(t.dn) : 'Arrêt suivant'); };
+      let i = st.findIndex((x) => x.a > n && !x.p); if (i < 0) i = st.length;
+      const mode = a.mode || 'voyageur', voy = mode == 'voyageur';
+      const im = Math.max(0, st.findIndex((x) => x.u == (a.mo || st[0].u)));
+      const ide = (() => { const k = st.findIndex((x) => x.u == (a.de || st.at(-1).u)); return k < 0 ? st.length - 1 : k; })();
+      const arrivee = (x, m) => ({ title: `${gare(x.u)} dans ${dans(m)}`, body: `Arrivée à ${H(x.a)}${x.v ? `, voie ${x.v}` : ''}. ${ligne}` });
+      if (!voy) {
+        const d = st[0].d - n;
+        if (mode != 'expert' && d <= 60 && d > AVANT && !dit('reveil')) msgs.push({ title: `Réveil : départ dans ${dans(Math.ceil(d))}`, body: `${ligne}, départ à ${H(st[0].d)}${st[0].v ? `, voie ${st[0].v}` : ''}.` });
+        const x = st[i], reste = x ? Math.max(0, Math.ceil(x.a - n)) : 0;
+        if (x && i > 0 && reste <= AVANT && !dit(x.u)) msgs.push(arrivee(x, reste));
+      } else {
+        const M = st[im], rr = M.d - n, kM = M.v ? 'mov' : 'mo';
+        if (rr > 0 && rr <= 10 && !e.dit.includes(kM) && (dit(kM), M.v && dit('mo'), true))
+          msgs.push({ title: `Départ de ${gare(M.u)} dans ${dans(Math.ceil(rr))}`, body: `${M.v ? `Voie ${M.v}` : 'Voie pas encore annoncée'}, départ à ${H(M.d)}. ${ligne}` });
+        if (ide > im && n > M.d) { const D = st[ide], ad = D.a - n; if (ad <= 10 && ad > -2 && !dit('de')) msgs.push(arrivee(D, Math.max(0, Math.ceil(ad)))); }
       }
-      const rt = retard(n < minute(mo, 'd') ? mo : de);
-      if ((rt >= 5 && Math.abs(rt - e.r) >= 5) || (rt < 5 && e.r >= 5)) {
-        msgs.push(rt >= 5 ? { title: `⏱️ ${titreT} : retard de ${rt} min`, body: `${nomGare(String((n < minute(mo, 'd') ? mo : de).s))} : ${n < minute(mo, 'd') ? 'départ' : 'arrivée'} prévu à ${H(minute(n < minute(mo, 'd') ? mo : de, n < minute(mo, 'd') ? 'd' : 'a'))}.` } : { title: `✅ ${titreT} : retard résorbé`, body: `Le train${vers} roule de nouveau à l'heure.` });
-        e.r = rt;
-      }
+      // changement de voie : la première voie annoncée est gardée ; si elle change ensuite, alerte
+      st.forEach((x, j) => {
+        if (!x.v) return;
+        const fin = j == st.length - 1 ? x.a : x.d;
+        if (n > fin) return;
+        if (voy && j != im && j != ide) return;
+        if (e.vu[x.u] == null) { e.vu[x.u] = x.v; return; }
+        if (e.vu[x.u] == x.v) return;
+        const dep = j == 0 || (voy && j == im), h = dep ? x.d : x.a;
+        msgs.push({ title: `⚠️ Attention, changement de voie${fin - n <= 30 ? ' de dernière minute' : ''}`, body: `${gare(x.u)} dans ${dans(Math.max(0, Math.ceil(h - n)))} : ${dep ? 'départ' : 'arrivée'} à ${H(h)}, voie ${x.v} (au lieu de la voie ${e.vu[x.u]}). ${ligne}` });
+        e.vu[x.u] = x.v;
+      });
+      var fini = n > (voy ? st[ide].a : st.at(-1).a) + 10;
     }
-    // fini : supprimé, ou arrivé à la gare de descente depuis 10 min
-    const fini = tous_sup || (de && n > minute(de, 'a') + 10);
     for (const m of msgs) {
-      try { await webpush.sendNotification(a.sub, JSON.stringify({ ...m, tag: 'train-' + a.n, url: './#train-' + a.n }), { TTL: 600, urgency: 'high' }); }
+      try { await webpush.sendNotification(a.sub, JSON.stringify({ ...m, tag: 'trajet', url: './#train-' + a.n }), { TTL: 600, urgency: 'high' }); }
       catch (err) { if (err.statusCode == 404 || err.statusCode == 410) return doc.ref.delete(); console.warn('envoi', a.n, err.statusCode, err.body); }
     }
-    if (fini) return doc.ref.delete();
+    if (e.sup || fini) return doc.ref.delete();
     if (JSON.stringify(e) !== JSON.stringify(e0)) await doc.ref.update({ etat: e });
   }));
 });
