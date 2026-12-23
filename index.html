@@ -881,13 +881,17 @@ html.t-res.t-res.t-res.t-res.t-res :is(.act .ac .pr,#ptS:not([aria-pressed=true]
 .sch .vc.mot{padding-bottom:36px}
 .ouigoc{--t:#a8004f;--a:#009aa6;--l:#e0005f;--s:#fbd3e4}.nuit .ouigoc{--t:#7a1240;--l:#ff6aa8}
 /* page d'un train : une seule couleur, celle du train, pour tout (onglets, boutons, schéma, fiche) */
-#pt{--bleu:var(--l);--tA:var(--l);--tAT:#fff;--jcAcc:var(--l)}#pt .act .ac .pr:not([aria-pressed=true]),#pt #ptS:not([aria-pressed=true]){background:var(--l)!important}
+#pt{--bleu:var(--l);--tA:var(--l);--tAT:#fff;--jcAcc:var(--l)}#pt .ong::before{background:var(--l)!important}#pt .act .ac .pr:not([aria-pressed=true]),#pt #ptS:not([aria-pressed=true]){background:var(--l)!important}
 #rame img.pix{image-rendering:auto;zoom:.62}
 .eurostar{--t:#0b1f45;--a:#ffd400;--l:#1d3f99;--s:#dfe6f6}.nuit .eurostar{--t:#16295a;--l:#7f9cff}
 .trenitalia{--t:#8a0f14;--a:#00843d;--l:#c8102e;--s:#f7d9dc}.nuit .trenitalia{--t:#5e1015;--l:#ff6b7a}
 .renfe{--t:#4f1c5e;--a:#e30613;--l:#7a2a8c;--s:#ecdcf0}.nuit .renfe{--t:#3a1645;--l:#c58ad6}
 .esleeper{--t:#1b2540;--a:#c9a24a;--l:#2c3e70;--s:#e0e4ef}.nuit .esleeper{--t:#141b30;--l:#93a8e0}
 .cff{--t:#9e0000;--a:#2d327d;--l:#eb0000;--s:#fbdada}.nuit .cff{--t:#6b0000;--l:#ff7070}
+.outils{flex-wrap:wrap}.fOp{flex:1 1 100%;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-top:10px;padding:2px}.fOp::-webkit-scrollbar{display:none}
+.fOp button{flex:none;padding:8px 14px;border-radius:18px;font-size:14px;font-weight:500;background:var(--card);color:var(--ink);box-shadow:var(--ombre,none);white-space:nowrap}
+.fOp [aria-pressed=true]{background:var(--bleu);color:#fff;font-weight:600}
+html.vo .fOp{display:none}
 </style>
 </head>
 <body>
@@ -935,7 +939,7 @@ html.t-res.t-res.t-res.t-res.t-res :is(.act .ac .pr,#ptS:not([aria-pressed=true]
   <button type="button" role="radio" data-mode="voyageur"><b>Voyageurs</b><span>L’application vous prévient pour votre montée et votre descente en gare.</span></button>
   <div role="radio" tabindex="0" data-mode="expert"><b>Expert du train</b><span>Vous n’avez qu’à entrer le numéro du train : le reste, vous connaissez.</span><small class="rameL">Mettez Wagon aux couleurs de votre rame :</small><div class="rameS" role="group" aria-label="Couleurs de la rame"><button type="button" data-rame="m" aria-pressed="false"><i style="background:#8c1d40"></i>TGV INOUI M</button><button type="button" data-rame="sud" aria-pressed="false"><i style="background:#fd6c0f"></i>TGV Sud-Est</button><button type="button" data-rame="poste" aria-pressed="false"><i style="background:#f7d44c"></i>TGV La Poste</button><button type="button" data-rame="ouigo" aria-pressed="false"><i style="background:#0096d6"></i>TGV OUIGO</button></div></div>
   <div role="radio" tabindex="0" data-mode="junior"><b>Junior &amp; Cie</b><span>Réveil 1 h avant le train, alerte à chaque arrivée à quai.</span><div class="roleS" role="group" aria-label="Rôle chez Junior &amp; Cie"><button type="button" data-sous="animateur" title="Suivez votre train du début jusqu’à la fin" aria-pressed="false">Animateur</button><button type="button" data-sous="superviseur" title="Suivez vos différents trains de la journée" aria-pressed="false">Superviseur</button></div><small class="roleD"></small></div>
-  <div role="radio" tabindex="0" data-mode="operateur"><b>Opérateur</b><span class="opD">Renseignez la composition des trains : type de rame, sens des voitures, rames attelées et leurs numéros.</span></div>
+  <div role="radio" tabindex="0" data-mode="operateur"><b>Cheminot</b><span class="opD">Renseignez la composition des trains : type de rame, sens des voitures, rames attelées et leurs numéros.</span></div>
  </div>
  <h2 class="regT">Couleurs</h2>
  <div class="modes couleurs" role="radiogroup" aria-label="Couleurs">
@@ -963,6 +967,7 @@ html.t-res.t-res.t-res.t-res.t-res :is(.act .ac .pr,#ptS:not([aria-pressed=true]
 <main class="w vD" id="gare" hidden>
  <div class="tete"><button class="rond ret0" id="retour" type="button" aria-label="Retour"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M13.500 4.500L7 11l6.500 6.500"/></svg></button><h1 id="nom"></h1><div class="trc"><button class="fav" id="favG" type="button" aria-pressed="false" aria-label="Ajouter aux favoris"></button><div id="clock"></div></div></div>
  <div class="outils"><div class="seg"><button id="bD" type="button" aria-pressed="true">Départs</button><button id="bA" type="button" aria-pressed="false">Arrivées</button></div>
+ <div class="fOp" role="group" aria-label="Filtrer par opérateur"><button type="button" data-f="" aria-pressed="true">Tous</button><button type="button" data-f="inoui" aria-pressed="false">TGV INOUI</button><button type="button" data-f="ouigo" aria-pressed="false">OUIGO</button><button type="button" data-f="ic" aria-pressed="false">Intercités</button><button type="button" data-f="ter" aria-pressed="false">TER</button></div>
  </div>
  <p id="info" role="status" hidden></p>
  <div class="cols"><section class="col D"><h2>Départs</h2><ul class="list" id="lD"></ul></section><section class="col A"><h2>Arrivées</h2><ul class="list" id="lA"></ul></section></div>
@@ -1600,7 +1605,7 @@ function rameDe(t,n=T){if(SECRET)return'pse';const g=type(n,t.p);if(g=='OUIGO')r
  if(/paris est/.test(v)&&!/strasbourg|metz|luxembourg|colmar/.test(v))return'reseau';return'duplex'}
 // rame choisie à la main pour un numéro (la SNCF ne publie pas la rame du jour) : gardée sur l'appareil
 let RAMEMAIN={};try{RAMEMAIN=JSON.parse(localStorage.getItem('voies.rames'))||{}}catch{}
-// composition saisie en mode Opérateur : type de rame, sens des voitures, rames attelées et numéros (gardée sur l'appareil)
+// composition saisie en mode Cheminot : type de rame, sens des voitures, rames attelées et numéros (gardée sur l'appareil)
 const jourP=()=>paris(new Date()).slice(0,10); // la composition vaut pour la journée
 let COMPO={};try{COMPO=JSON.parse(localStorage.getItem('voies.compo'))||{};for(const k in COMPO)if(COMPO[k]?.d!=jourP())delete COMPO[k]}catch{}
 // dessins voiture par voiture (MLG Traffic) : rames/mlg/<série>_<M|R1…R8>_<L|R>.gif ; L = train vers la gauche
@@ -1724,13 +1729,17 @@ function rendu(){for(const s of'DA')liste(s);
 function carteTrain(t,g,rang){const k=key(t),late=reel(t)-min(t.j+'T'+t.h),gros=late>=RETARD,p=gros?t.pr||t.p:t.p,is=open==k,voie=t.sup?null:t.v;
   const jour=!t.sup,quai=voie?`<b class="q o" aria-label="Voie ${esc(voie)}">${esc(voie)}</b>`:t.sup?'':'<b class="q n" aria-label="Voie pas encore connue">–</b>';
   return`<li style="--k:${rang}" class="${teinte(t.t)} ${t.sup?'sup':late>0?'late':''}"><div class="r">${jour?`<button class="go" type="button" data-n="${esc(t.n)}" data-j="${t.j}" aria-label="Suivre en direct le ${esc(t.t)} ${esc(t.n)} ${t.s=='D'?'vers':'depuis'} ${esc(t.d)}"></button>`:''}<span class="l1">${late>0&&!t.sup?`<s>${t.h}</s>`:''}<span class="h">${t.sup?t.h:t.hr||t.h}</span><span class="d">${esc(t.d)}</span></span><span class="l2"><em class="ty">${esc(t.t)} ${esc(t.n)}</em>${t.sup?'<b class="an">Supprimé</b>':t.v?coteTxt(cote(g,t,t.v),teinte(t.t)):''}${quai}</span></div></li>`}
+// filtre par opérateur (tous les modes sauf Voyageurs)
+let FOP='';try{FOP=localStorage.getItem('voies.fop')||''}catch{}
+const majFop=()=>document.querySelectorAll('.fOp [data-f]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f==FOP));
+document.querySelector('.fOp').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;FOP=b.dataset.f;try{localStorage.setItem('voies.fop',FOP)}catch{}majFop();for(const x of'DA')$('l'+x).dataset.h='';rendu()};majFop();
 function liste(sens){
  const n=now();
- const l=[...trains.values()].filter(t=>t.s==sens&&reel(t)>=n-1).sort((a,b)=>min(a.j+'T'+a.h)-min(b.j+'T'+b.h));
+ const fo=voyageur()?'':FOP,l=[...trains.values()].filter(t=>t.s==sens&&reel(t)>=n-1&&(!fo||(fo=='ouigo'?/^ouigo/.test(teinte(t.t)):teinte(t.t)==fo))).sort((a,b)=>min(a.j+'T'+a.h)-min(b.j+'T'+b.h));
  let j=paris(new Date()).slice(0,10),o='',rang=0;
  for(const t of l){if(t.j!=j){j=t.j;o+=`<li class="j">${new Date(j+'T12:00Z').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'}).replace(/^./,c=>c.toUpperCase())}</li>`}
   o+=carteTrain(t,G,rang++)}
- const html=o||`<li class="v">${!liveAt&&!panne?'Chargement des trains':panne&&!data?'Aucun train reçu pour le moment.':'Aucun train à venir pour le moment.'}</li>`;const L=$('l'+sens);if(L.dataset.h!=html){L.innerHTML=html;L.dataset.h=html}}
+ const html=o||`<li class="v">${fo&&l.length==0&&trains.size?'Aucun train de cet opérateur pour le moment.':!liveAt&&!panne?'Chargement des trains':panne&&!data?'Aucun train reçu pour le moment.':'Aucun train à venir pour le moment.'}</li>`;const L=$('l'+sens);if(L.dataset.h!=html){L.innerHTML=html;L.dataset.h=html}}
 // un train pas encore dans le direct : on bâtit son trajet prévu avec les horaires de la gare (arrêts avant et après)
 // trajet complet prévu (horaires SNCF publiés par le relevé, rangés par les deux derniers chiffres du numéro)
 const paquets={};const trajetPrevu=n=>{const k=String(+n%100).padStart(2,'0'),j=paris(new Date()).slice(0,10);return paquets[k]??=(async()=>{ // horaires théoriques : un téléchargement par jour, gardé dans le téléphone
