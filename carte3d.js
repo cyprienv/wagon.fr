@@ -10,7 +10,7 @@
   const css = (u) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = u; document.head.appendChild(l); };
   let avec3D = false, repere = null, pret = null, map = null, hote = null, etat = null, couche = null, marqueurs = [], dernier = null, cadre = '', bouton = null;
   const vue3 = true; // cette carte est la vue « En direct » : toujours en 3D, la vue à plat est la carte dessinée de l'onglet Trajet
-  let suivi = false, choixMain = null, boucle = 0; // vue suivi ; choixMain : choix fait au doigt pour ce train
+  let suivi = false, choixMain = null, boucle = 0, roule = 0; // vue suivi ; choixMain : choix fait au doigt pour ce train
 
   // le train en 3D à partir du zoom Z3D (de loin : le repère) ; longueur réelle, section grossie (EXA) comme la voie
   const Z3D = 9.5, LMIN = 150, EXA = 2.2, ZSUIVI = 16.8, PSUIVI = 62, BIAIS = 32;
@@ -243,18 +243,21 @@
         // repère de navigation : posé à plat sur la carte, cercle en pointillés et pastille dépolie, flèche dans le sens de la marche
         e.innerHTML = '<i></i><b><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3.5 19 19.5 12 15.6 5 19.5z" fill="#fff"/></svg></b>';
         repere = new maplibregl.Marker({ element: e, anchor: 'center', rotationAlignment: 'map', pitchAlignment: 'map' }).setLngLat([0, 0]).addTo(map); } repere.getElement().style.setProperty('--c', d.col || '#0077be'); avec3D = !!d.k3; vuRepere(); }
-    // le train glisse de sa position précédente à la nouvelle
-    const de = etat && etat.cle === d.cle ? etat.f : d.f, t0 = performance.now(), duree = Math.abs(d.f - de) < 1e-5 ? 0 : 900 + 1900 * Math.abs(d.f - de);
-    const pas = (h) => {
-      const x = duree ? Math.min(1, (h - t0) / duree) : 1, f = de + (d.f - de) * (x < .5 ? 2 * x * x : 1 - (2 - 2 * x) ** 2 / 2);
+    // position du train : calculée en continu d'après l'horaire (entre le départ du dernier arrêt et l'arrivée au suivant),
+    // pas seulement à chaque relevé ; quand un relevé corrige la position, on y glisse en une seconde
+    const posA = (t) => { const m = d.mv; if (!m) return d.f; const n = m.n + (t - m.t) / 6e4, u = Math.max(0, Math.min(1, (n - m.d) / Math.max(1e-3, m.a - m.d))); return m.fa + (m.fb - m.fa) * u; };
+    const deF = etat && etat.cle === d.cle ? etat.f : null, t0 = Date.now();
+    let dernierFait = 0;
+    const pas = () => {
+      const t = Date.now(), cible = posA(t), x = deF == null ? 1 : Math.min(1, (t - t0) / 1000), f = deF == null ? cible : deF + (cible - deF) * (1 - (1 - x) ** 3);
       etat = { cle: d.cle, f, ch, L, lat: L[0][1] };
-      const s = ch.tot * f, p = ch.en(s), ll = new maplibregl.MercatorCoordinate(p.x, p.y, 0).toLngLat(), i = ch.d.findIndex((v) => v > s);
-      map.getSource('fait').setData(ligne([...L.slice(0, i < 0 ? L.length : Math.max(1, i)), [ll.lng, ll.lat]]));
+      const s = ch.tot * f, p = ch.en(s), ll = new maplibregl.MercatorCoordinate(p.x, p.y, 0).toLngLat();
+      if (t - dernierFait > 200) { dernierFait = t; const i = ch.d.findIndex((v) => v > s); map.getSource('fait').setData(ligne([...L.slice(0, i < 0 ? L.length : Math.max(1, i)), [ll.lng, ll.lat]])); }
       repere?.setLngLat([ll.lng, ll.lat]).setRotation(90 - ch.cap(s, 80) * 180 / Math.PI);
       map.triggerRepaint();
-      if (x < 1) requestAnimationFrame(pas);
     };
-    pas(t0); eclaire();
+    cancelAnimationFrame(roule); const boucleT = () => { if (dernier !== d) return; if (!document.hidden) pas(); roule = requestAnimationFrame(boucleT); };
+    pas(); roule = requestAnimationFrame(boucleT); eclaire();
     // vue : le choix fait au doigt l'emporte, sinon suivi quand on suit ce train
     const veut = choixMain ?? !!d.suivi;
     if (neuf || veut !== suivi) {
