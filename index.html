@@ -895,6 +895,9 @@ html.vo .fOp{display:none}
 /* changements dans la page : simple fondu */
 html.vtI::view-transition-old(root){animation:sort .12s ease-out both}html.vtI::view-transition-new(root){animation:fondu .2s ease-out both}
 @keyframes fondu{from{opacity:0}}
+/* gare : une ligne sur deux d'une nuance un peu différente, comme les écrans en gare (tous les modes) */
+.list>li:nth-child(even){background-image:linear-gradient(#0d1b3a0d,#0d1b3a0d)!important}
+.nuit .list>li:nth-child(even){background-image:linear-gradient(#ffffff12,#ffffff12)!important}
 </style>
 </head>
 <body>
