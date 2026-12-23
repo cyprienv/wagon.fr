@@ -104,6 +104,7 @@ h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
 .carte svg{position:absolute;inset:0;width:100%;height:100%}
 .carte .ma{position:absolute;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:8px;background:var(--t);display:grid;place-items:center;box-shadow:0 0 0 2.500px #fff,0 2px 8px #14161c4d}
 .carte .tg{position:absolute;left:0;top:0;width:88px;height:17px;margin:-9px 0 0 -44px;will-change:transform}.carte .tg img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 1.500px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 2px 3px #0005)}
+.carte .eti{position:absolute;z-index:1;transform:translate(-50%,14px);background:var(--ink);color:var(--card);font-size:13px;font-weight:500;line-height:1;padding:7px 12px;border-radius:14px;white-space:nowrap;pointer-events:none;box-shadow:0 2px 8px #14161c40}.carte .eti:not(.bas){transform:translate(-50%,calc(-100% - 14px))}.carte .eti i{font-style:normal}
 .carte .ma{left:0;top:0}.carte .ma svg{position:static;width:15px;height:15px}
 #pt .tete{position:fixed;top:0;left:0;right:0;z-index:3;padding:16px 16px 0;grid-template-columns:48px 1fr auto;pointer-events:none}#pt .tete>*{pointer-events:auto}
 #pt .rond,#pt h1{box-shadow:0 3px 14px #14161c24}
@@ -137,6 +138,28 @@ h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
 .fi .bt{display:flex;justify-content:space-between;gap:14px;font-size:15px;color:var(--s);margin-top:12px}.fi .bt span:nth-child(2){font-weight:500;text-align:center}
 .fi .ac{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:32px}.fi .ac button{min-height:46px;border-radius:23px;padding:0 8px;text-align:center;white-space:nowrap;background:var(--vo,#ffffff26);font-weight:500}.fi .ac [aria-pressed=true]{background:var(--pl,#fff);color:var(--pt,var(--t))}
 .fi .no{font-size:15px;color:var(--s);margin-top:11px}
+/* page train façon suivi de vol : en-tête, onglets, départ/arrivée, actions */
+#pt h1{text-align:center;justify-self:center!important;background:var(--card)!important;box-shadow:0 3px 14px #14161c24!important;border-radius:24px;padding:7px 22px 8px!important;line-height:1.2!important}
+#pt h1 b{display:block;font-size:16px;font-weight:500;letter-spacing:-.01em}#pt h1 span{display:block;font-size:12px;color:var(--gris);font-weight:450;max-width:62vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#pt h1 i,.odN i{font-style:normal}
+.ong{position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);border-radius:28px;padding:5px;box-shadow:var(--ombre,none)}.ong button{height:44px;border-radius:23px;font-size:16px;font-weight:500;color:var(--ink);text-align:center}.ong::before{content:'';position:absolute;z-index:-1;top:5px;bottom:5px;left:5px;width:calc((100% - 10px)/3);border-radius:23px;background:var(--t);transition:transform .42s cubic-bezier(.3,1.25,.4,1)}.nuit .ong::before{background:var(--l)}
+#vt[data-o=di] .ong::before{transform:translateX(100%)}#vt[data-o=ra] .ong::before{transform:translateX(200%)}
+.ong button{transition:color .3s}.ong [aria-selected=true]{color:#fff}
+@keyframes ongIn{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+#vt[data-o=tr] :is(#od,#ar),#vt[data-o=di] #fi,#vt[data-o=ra] :is(#rame,#rameV){animation:ongIn .38s cubic-bezier(.2,.8,.2,1) both}#vt[data-o=tr] #ar{animation-delay:.05s}
+@media (prefers-reduced-motion:reduce){.ong::before{transition:none}#vt .dr2>*{animation:none!important}}
+#vt:not([data-o=tr]) :is(#od,#ar){display:none}#vt:not([data-o=di]) #fi{display:none}#vt:not([data-o=ra]) :is(#rame,#rameV){display:none!important}#vt[data-o=ra] #rame:not([hidden])~#rameV{display:none}
+#vt #rame:not([hidden]){background:var(--card);border-radius:28px;padding:18px 0 18px 20px;margin:0;box-shadow:var(--ombre,none);gap:12px}#vt #rame h2{background:none;padding:0;font-size:17px;font-weight:500;flex:1 1 100%;color:var(--ink)}#vt #rame .voie{flex:1 1 100%;padding:4px 20px 4px 0}#vt #rame .umI,#vt #rame .rameC{margin-right:20px}#vt #rame .rameC select{background:var(--bg)}
+.nuit #vt #rame:not([hidden]){background:var(--cd)}.nuit #vt #rame h2{color:#fff}.nuit #vt #rame :is(.umI,.rameC){color:var(--cb)}
+.rameV{background:var(--card);border-radius:24px;padding:20px 22px;color:var(--gris);font-size:15px}
+.od{display:grid;gap:3px;border-radius:28px;overflow:hidden}.odH{display:grid;grid-template-columns:1fr 1fr;gap:3px;position:relative}.odH>.odN,.odC{background:var(--card)}
+.odN{padding:22px 26px 20px;text-align:center;display:grid;gap:4px;align-content:center}.odN b{font-size:21px;line-height:1.1;font-weight:450;letter-spacing:-.02em;text-wrap:balance}.odN span{font-size:14px;color:var(--gris)}
+.odI{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:var(--t);color:#fff;display:grid;place-items:center;box-shadow:0 0 0 4px var(--bg)}.odI svg{width:22px;height:22px}.nuit .odI{background:var(--l)}
+.odG{display:grid;grid-template-columns:1fr 1fr;gap:3px}.odC{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:16px 16px;font-size:15px}.odC span{color:var(--gris)}.odC b{font-weight:500;display:flex;align-items:center;gap:7px;font-variant-numeric:tabular-nums}
+.odC .pt{width:8px;height:8px;border-radius:50%;background:#2fbf71}.odC .pt.tard{background:#ffb612}
+.act .ac{display:grid;grid-template-columns:1fr 1.25fr;gap:10px}.act .ac button{height:54px;border-radius:27px;background:var(--card);color:var(--ink);font-size:16px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;box-shadow:var(--ombre,none)}
+.act .ac .part{padding:0}.act .ac .part.ok{color:#2fbf71}.act .ac .pr{background:linear-gradient(100deg,var(--l),color-mix(in srgb,var(--a) 70%,var(--l)));color:#fff}.act .ac [data-a=suivre][aria-pressed=true]{background:var(--t);color:#fff}.act .ac .pr[aria-pressed=true]{background:var(--t)}
+.act .no{font-size:14px;color:var(--gris);margin:10px 6px 0}
+.nuit :is(.ong,.odH>.odN,.odC,.rameV,.act .ac button:not(.pr):not([aria-pressed=true])){background:var(--cd);color:#fff}.nuit :is(.odN span,.odC span,.rameV){color:var(--cb)}.nuit .odI{box-shadow:0 0 0 4px var(--cd)}.nuit #pt h1{background:var(--cd)!important;color:#fff}.nuit #pt h1 span{color:var(--cb)}
 .dr2{display:grid;gap:16px}
 .ar li{display:grid;grid-template-columns:1fr auto 34px;gap:4px 14px;align-items:center;padding:20px 0;border-top:1px solid var(--bg)}.ar li:first-child{border:0}
 .ar b{font-weight:500}.ar span{font-size:15px;color:var(--gris)}.ar .hr{text-align:right;font-size:16px;color:var(--ink)}
@@ -206,7 +229,21 @@ s{text-decoration-thickness:1.5px;opacity:.75}.rt{font-style:normal;color:var(--
 .bvn{position:relative;background:var(--bvnF);border-radius:32px;padding:26px 0 0 26px;overflow:hidden;min-height:221px}
 .bvn p{font-size:20px;line-height:1.2;font-weight:400;color:var(--ink)}.nuit .bvn p{color:#fff}
 .bvn h1{font-size:50px;line-height:1.05;font-weight:600;letter-spacing:-.03em;color:var(--bvnT);margin-top:4px}
-.bvn .tv{position:absolute;left:44px;right:0;bottom:21px;margin:0;border:0}.bvn .tv img{height:54px}
+.bvn .tv{position:absolute;left:44px;right:0;bottom:21px;margin:0;border:0}.bvn .tv img{height:54px} 
+/* accueil sans suivi : petite scène en 3D isométrique (rendus des modèles 3D de Wagon ; TGV M : motrice Duplex raccourcie aux couleurs du TGV M) : le train arrive, s'arrête puis repart */
+.iso{display:none;position:absolute;inset:0;pointer-events:none;z-index:0}.bvn>:not(.iso){position:relative;z-index:1}.bvn>.tv{position:absolute}
+body:not(:has(#suivi:not([hidden]))) .bvn{min-height:330px}body:not(:has(#suivi:not([hidden]))) .bvn .iso{display:block}body:not(:has(#suivi:not([hidden]))) .bvn .tv{display:none}
+.iso img{position:absolute;max-width:none;height:auto}.iso .isoD{width:760px;left:calc(56% - 380px);top:calc(100% - 92px - 260px);-webkit-mask-image:linear-gradient(to bottom,transparent 120px,#000 170px);mask-image:linear-gradient(to bottom,transparent 120px,#000 170px)}
+.iso .isoT{--w:600.0px;--ax:11.0px;--ay:307.0px;width:var(--w);left:calc(56% - var(--ax));top:calc(100% - 92px - var(--ay));animation:isoT 11s infinite;will-change:transform}
+@keyframes isoT{0%{transform:translate(409px,-204px);animation-timing-function:cubic-bezier(.15,.6,.3,1)}38%,58%{transform:translate(-138px,69px)}38%{animation-timing-function:linear}58%{animation-timing-function:cubic-bezier(.6,0,.9,.5)}86%,100%{transform:translate(-986px,493px)}}
+@media (prefers-reduced-motion:reduce){.iso .isoT{animation:none;transform:translate(-138px,69px)}}
+.nuit .iso .isoD:not(.isoV){content:url(rames/iso/decor-arriere-nuit.png)}.nuit .iso .isoV{content:url(rames/iso/decor-avant-nuit.png)}
+html.jc .iso .isoT{content:url(rames/iso/train-lego.png);--w:600.0px;--ax:11.0px;--ay:307.0px} /* Junior & Cie : la rame TGV INOUI aux couleurs LEGO */
+html.jc.jcSup .iso .isoT{content:url(rames/iso/train-record.png)} /* Junior & Cie superviseur : la rame Record */
+html.t-m.t-m.t-m.t-m.t-m .iso .isoT{content:url(rames/iso/train-m.png);--w:545.5px;--ax:11.0px;--ay:282.5px}
+html.t-ouigo.t-ouigo.t-ouigo.t-ouigo.t-ouigo .iso .isoT{content:url(rames/iso/train-ouigo.png);--w:601.5px;--ax:11.0px;--ay:308.0px}
+html.t-sud.t-sud.t-sud.t-sud.t-sud .iso .isoT{content:url(rames/iso/train-pse.png);--w:581.0px;--ax:11.0px;--ay:297.5px}
+html.t-poste.t-poste.t-poste.t-poste.t-poste .iso .isoT{content:url(rames/iso/train-poste.png);--w:581.0px;--ax:11.0px;--ay:297.5px}
 #suivi{margin:18px 0 0}#favs{display:grid;gap:18px;margin-top:0}
 .nte{color:var(--ink);cursor:pointer}
 .nh{display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -476,6 +513,7 @@ body:has(#suivi:not([hidden])) #hrH{position:absolute;right:28px;top:22px;font-s
 .lienReg{display:none}
 
 /* Voyageurs : choix de la montée et de la descente */
+.traj .valide.pas{opacity:.45;font-size:15px;white-space:nowrap}
 .traj{border:0;border-radius:30px;padding:0;width:min(440px,calc(100% - 32px));background:var(--card);color:var(--ink)}
 .traj::backdrop{background:rgba(24,45,61,.45);backdrop-filter:blur(4px)}
 .traj form{display:grid;gap:14px;padding:24px 22px 20px}.traj h2{font-size:24px;font-weight:600}.traj .so{color:var(--gris);font-size:15px;margin-top:-8px}
@@ -526,7 +564,34 @@ body:has(#suivi:not([hidden])) #hrH{position:absolute;right:28px;top:22px;font-s
 /* Votre train, mode Voyageurs : barre de recherche classique en haut, résultats dessous */
 .odV,.aideV{display:none}
 :root.vo #num .odV{display:grid}
-:root.vo #num .aideV:not([hidden]){display:block;color:var(--gris);font-size:15px;line-height:1.4;margin:14px 8px 0}
+:root.vo #num .aideV{display:none!important}
+/* Voyageurs : recherche façon billetterie */
+.rV,.rvL{display:none}:root.vo #num:not(.vL) .rV{display:block}:root.vo #num.vL .rvL{display:block}:root.vo #num .tete{display:none}
+:root.vo #num:not(.vL) .pave,:root.vo #num[data-r=od] .pave{display:none}:root.vo #num.vL[data-r=n] .pave{display:flex;flex:none}:root.vo #num[data-r=n] :is(.rvF,.rvR){display:none}
+.rV{padding:22px 4px 0}.rvB{margin:0;color:var(--gris);font-size:16px}.rvT{margin:4px 0 20px;font-size:32px;line-height:1.12;font-weight:450;letter-spacing:-.03em;text-wrap:balance}
+.rvO{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}.rvO button{height:46px;border-radius:23px;background:var(--card);color:var(--ink);font-size:16px;font-weight:500;text-align:center;box-shadow:var(--ombre,none)}.rvO [aria-selected=true]{background:var(--ink);color:var(--bg)}
+:root.vo #num[data-r=n] .odV,:root.vo #num[data-r=n] .rvJ,.rvN{display:none!important}:root.vo #num[data-r=n] .rvN{display:grid!important}
+.rV .odV{display:grid;grid-template-columns:1fr;gap:8px;background:none;box-shadow:none;padding:0;margin:0}
+.rV .odV .champ{background:var(--card);border-radius:22px;padding:14px 70px 14px 20px;box-shadow:var(--ombre,none)}.rV .odV .champ+.inverse+.champ{border:0;padding-top:14px}
+.rV .odV .champ span,.rvN span,.rvJ>span{font-size:13px;font-weight:450;color:var(--gris);text-transform:none;letter-spacing:0}.rV .odV input,.rvN input{font-size:22px;padding:4px 0 2px}
+.rV .odV .inverse{position:absolute;right:18px;top:50%;margin-top:-24px;width:48px;height:48px;border-radius:50%;z-index:2;background:var(--card);color:var(--ink);box-shadow:0 0 0 5px var(--bg),0 2px 10px #14161c22}
+.rvJ{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--card);border-radius:22px;padding:10px 10px 10px 20px;margin-top:8px;box-shadow:var(--ombre,none)}.rvJ div{display:flex;gap:6px}.rvJ button{height:40px;padding:0 16px;border-radius:20px;background:var(--bg);color:var(--ink);font-size:15px;font-weight:500}.rvJ [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.rvN{gap:2px;background:var(--card);border-radius:22px;padding:14px 20px;box-shadow:var(--ombre,none)}.rvN input{border:0;background:none;font:inherit;font-size:22px;color:var(--ink);outline:none;width:100%}
+.rvT .nw{white-space:nowrap}
+.nuit .rV .odV .inverse{background:var(--card)!important;color:var(--ink)!important}
+.rvE{margin:12px 8px 0;color:var(--ko,#c62828);font-size:15px}
+.rvGo{display:block;width:100%;height:58px;margin-top:18px;border-radius:29px;background:var(--ink);color:var(--bg);font-size:18px;font-weight:500;text-align:center;box-shadow:0 6px 18px #14161c33}
+.rvH{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;gap:8px;padding:14px 0 10px}.rvH>div{text-align:center;display:grid;gap:2px}.rvH b{font-size:20px;font-weight:500;letter-spacing:-.02em;text-wrap:balance}.rvH b i{font-style:normal}.rvH>div span{font-size:13px;color:var(--gris)}.rvH .rond{background:var(--card);box-shadow:var(--ombre,0 2px 10px #0001)}
+.rvF{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:4px 2px 12px;margin:0 -2px}.rvF::-webkit-scrollbar{display:none}.rvF button{flex:none;height:40px;padding:0 18px;border-radius:20px;background:var(--card);color:var(--ink);font-size:15px;font-weight:500;white-space:nowrap}.rvF [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#rvR{list-style:none;margin:0;padding:0;background:var(--card);border-radius:26px;overflow:hidden;box-shadow:var(--ombre,none)}#rvR li{border-top:1px solid var(--bg)}#rvR li:first-child{border-top:0}#rvR li.vide{background:none;border-radius:0}
+#rvR button:not(.lien){display:grid;grid-template-columns:1fr auto;gap:2px 14px;padding:13px 22px;width:100%;text-align:left}#rvR button:not(.lien):hover{background:var(--bg)}#rvR b{font-weight:500}#rvR span{color:var(--gris);font-size:15px}#rvR .e{font-weight:500;text-align:right}#rvR .ok{color:var(--ok)}#rvR .ko{color:var(--ko)}#rvR em{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--t);margin-right:7px}.nuit #rvR em{background:var(--l)}.rvR .vide{background:var(--card);border-radius:26px;padding:20px 22px;color:var(--gris);font-size:15px}.rvR .lien{color:var(--ink);text-decoration:underline;font-weight:500}
+.rvK{background:var(--card);border-radius:28px;padding:16px 20px 14px;box-shadow:var(--ombre,none)}
+.rvK .kH{display:flex;align-items:center;gap:10px;font-size:14px}.rvK .kTy{font-weight:600;display:flex;align-items:center;gap:7px}.rvK .kTy em{width:11px;height:11px;border-radius:50%;background:var(--pg,var(--t))}.rvK .kNo{flex:1;text-align:center;color:var(--pg,var(--t))}.nuit .rvK .kNo{color:var(--l)}
+.rvK .kE{padding:5px 12px;border-radius:14px;background:var(--bg);font-size:13px;font-weight:500}.rvK .kE.ok{color:var(--ok)}.rvK .kE.ko{background:#ffb612;color:#2c2824}
+.rvK .kG{display:flex;justify-content:space-between;gap:16px;margin-top:14px}.rvK .kG b{font-size:23px;font-weight:450;line-height:1.1;letter-spacing:-.02em;max-width:48%}.rvK .kG b i{font-style:normal}.rvK .kG b:last-child{text-align:right}
+.rvK .kT{display:grid;grid-template-columns:auto 1fr auto;align-items:end;gap:12px;margin-top:12px;padding-bottom:14px;border-bottom:1px dashed color-mix(in srgb,var(--ink) 18%,transparent)}.rvK .kT>div{display:grid;gap:2px}.rvK .kT>div:last-child{text-align:right}.rvK .kT span{font-size:12px;color:var(--gris)}.rvK .kT b{font-size:17px;font-weight:500;font-variant-numeric:tabular-nums}
+.rvK .kM{text-align:center;justify-items:center}.rvK .kM b{display:none}.rvK .kL{position:relative;width:100%;height:18px;display:block;color:var(--ink)}.rvK .kL::before{content:'';position:absolute;left:8%;right:8%;top:50%;border-top:3px dotted color-mix(in srgb,var(--ink) 45%,transparent)}.rvK .kL svg{position:relative;width:18px;height:18px;background:var(--card);padding:0 3px;box-sizing:content-box;color:var(--pg,var(--t))}.nuit .rvK .kL svg{color:var(--l)}.rvK .kM span{font-size:14px!important;color:var(--ink)!important;font-weight:500}
+.rvK .kA{display:flex;align-items:center;gap:8px;margin-top:12px}.rvK .kA>span{flex:1;font-size:15px;font-weight:500}.rvK .kA button{height:42px;padding:0 18px;border-radius:21px;font-size:15px;font-weight:500}.rvK .kD{background:var(--bg);color:var(--ink)}.rvK .kS{background:var(--ink);color:var(--bg)}
 :root.vo #num .aff,:root.vo #num .tou{display:none}
 :root.vo #num #numR{order:0;margin:12px 0 0;max-height:none;overflow:clip;overscroll-behavior:auto}
 :root.vo #num:not([hidden]){height:auto;min-height:100dvh}
@@ -719,19 +784,20 @@ a.recharge{color:inherit;text-decoration:none}
 
 /* superviseur : une carte par train (maquette ; sombre = la maquette, clair = la même en couleurs claires) */
 .supCartes{display:grid;gap:16px}
-.supK{--kF:var(--cb);--kT:var(--tx);--kH:var(--tx);--kM:#fff;--kE:var(--pg);--kEt:#fff;--kB:#fff;background:var(--kF);color:var(--kH);border-radius:32px;padding:22px 20px 20px;box-shadow:var(--ombre,none)}
-.nuit .supK{--kF:var(--cd);--kT:var(--cb);--kH:#fff;--kM:var(--cb);--kE:var(--cd);--kEt:var(--cb);--kB:var(--cb)}
+.supK{background:var(--card);color:var(--ink);border-radius:30px;padding:18px 20px 16px;box-shadow:var(--ombre,none)}
 .supK.passe{opacity:.6}
-.supK .kH{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding:0 6px}
-.supK .kH p{margin:0;color:var(--kT);font-size:17px;line-height:1.3}.supK .kH p span{display:block}
-.supK .kH h3{margin:0;font-size:26px;font-weight:500;line-height:1.1;text-align:right;max-width:55%;color:var(--kH)}
-.supK .kM{display:flex;align-items:center;gap:14px;background:var(--kM);color:var(--tx);border-radius:28px;padding:12px;margin-top:18px}
-.supK .kV{flex:none;width:68px;height:68px;border-radius:20px;display:grid;place-content:center;justify-items:center;background:var(--pg);color:#fff;font-weight:500;line-height:1}.supK .kV span{font-size:32px}.supK .kV small{font-size:12px;font-weight:400;margin-top:3px;opacity:.9}
-.supK .kV.n{background:color-mix(in srgb,var(--pg) 25%,transparent);color:var(--pg)}
-.supK .kT{flex:1;min-width:0;display:grid}.supK .kT b{font-size:28px;font-weight:500;color:#000;line-height:1.1}.supK .kT span{font-size:14px;color:var(--pg);line-height:1.3}
-.supK .kE{flex:none;background:var(--kE);color:var(--kEt);border-radius:18px;padding:7px 13px;font-size:15px;white-space:nowrap}
-.supK .kA{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
-.supK .kA button{text-align:center;min-height:50px;border-radius:25px;background:var(--kB);color:var(--pg);font-size:18px;font-weight:500}
+/* le premier train à arriver : fond bleuté */
+.supCartes>.supK:first-child:not(.passe){background:#e3effb}.nuit .supCartes>.supK:first-child:not(.passe){background:#1f3a5c}.supCartes>.supK:first-child:not(.passe) .kLi i{background:#e3effb}.nuit .supCartes>.supK:first-child:not(.passe) .kLi i{background:#1f3a5c}
+.supK .kH{display:flex;align-items:center;gap:12px}.supK .kH b{flex:1;font-size:18px;font-weight:500;letter-spacing:-.01em}
+.supK .kL{width:44px;height:44px;flex:none;border-radius:50%;background:var(--pg);color:#fff;display:grid;place-items:center}.supK .kL svg{width:22px;height:22px}
+.supK .kE{flex:none;background:var(--pg);color:#fff;border-radius:16px;padding:6px 12px;font-size:14px;white-space:nowrap}
+.supK .kR{display:grid;grid-template-columns:minmax(0,1fr) minmax(64px,.8fr) minmax(0,1fr);align-items:center;gap:12px;margin-top:20px}.supK .kR>div:not(.kLi){display:grid;gap:2px}.supK .kR>div:last-child{text-align:right}
+.supK .kR b{font-size:19px;font-weight:500;line-height:1.15;letter-spacing:-.02em}.supK .kR b i{font-style:normal}.supK .kR span{font-size:13px;color:var(--gris)}
+.supK .kLi{position:relative;height:22px;margin:0 6px}.supK .kLi::before{content:'';position:absolute;left:0;right:0;top:50%;border-top:2px dashed color-mix(in srgb,var(--ink) 35%,transparent)}.supK .kLi::after{content:'';position:absolute;left:-4px;right:-4px;top:50%;height:8px;margin-top:-3px;background:radial-gradient(circle,var(--ink) 3px,transparent 3.500px) left/8px 8px no-repeat,radial-gradient(circle,var(--ink) 3px,transparent 3.500px) right/8px 8px no-repeat}
+.supK .kLi i{position:absolute;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;background:var(--card);color:var(--pg);z-index:1}.supK .kLi svg{width:22px;height:22px}
+.supK .kM{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-top:20px}.supK .kM>div{display:grid;gap:3px}.supK .kM b{font-size:26px;font-weight:500;line-height:1.1;letter-spacing:-.02em}.supK .kM span{font-size:13px;color:var(--gris)}.supK .kQ{text-align:right}.supK .kQ b{color:var(--pg)}.nuit .supK .kQ b,.nuit .supK .kLi i{color:var(--l)}
+.supK .kA{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:16px;padding-top:12px;border-top:1px solid color-mix(in srgb,var(--ink) 10%,transparent)}
+.supK .kA button{font-size:16px;font-weight:500;color:var(--gris);padding:8px 4px}.supK .kA .kV{background:var(--ink);color:var(--card);border-radius:20px;padding:9px 18px}
 
 /* Paramètres : crédits */
 .credits{display:grid;gap:10px;background:var(--card);border-radius:26px;padding:18px 22px;font-size:14px;line-height:1.45;color:var(--gris);box-shadow:var(--ombre,none)}
@@ -750,7 +816,7 @@ a.recharge{color:inherit;text-decoration:none}
 <body>
 <main class="w" id="home">
  <div>
-  <section class="bvn"><p><span id="salut">Bonjour</span>, bienvenue sur</p><img class="logoJC" src="logo-jc.png" width="221" height="120" alt="Junior & Cie"><div class="ligneT"><h1>Wag<span class="o">o</span>n.fr</h1><time id="hrH" aria-label="Heure"></time></div><span class="tv"><img src="rames/accueil.png" width="1900" height="150" alt=""></span></section>
+  <section class="bvn"><p><span id="salut">Bonjour</span>, bienvenue sur</p><img class="logoJC" src="logo-jc.png" width="221" height="120" alt="Junior & Cie"><div class="ligneT"><h1>Wag<span class="o">o</span>n.fr</h1><time id="hrH" aria-label="Heure"></time></div><span class="tv"><img src="rames/accueil.png" width="1900" height="150" alt=""></span><div class="iso" aria-hidden="true"><img class="isoD" src="rames/iso/decor-arriere.png" width="760" height="520" alt=""><img class="isoT" src="rames/iso/train-inoui.png" alt=""><img class="isoD isoV" src="rames/iso/decor-avant.png" width="760" height="520" alt=""></div></section>
   <div class="rech rechH"><input id="trainH" type="search" inputmode="search" autocomplete="off" placeholder="Une gare ? Un train ?" aria-label="Chercher une gare ou un numéro de train"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></div><ul id="trouveH" aria-live="polite" hidden></ul>
   <section id="suivi" class="ter" aria-label="Trajet en cours" hidden></section>
 </div>
@@ -764,13 +830,21 @@ a.recharge{color:inherit;text-decoration:none}
  <div class="tete"><button class="rond ret0" type="button" aria-label="Retour"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M13.500 4.500L7 11l6.500 6.500"/></svg></button><h1>Votre train</h1><span></span></div>
  <div class="numIn"><input id="numI" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="N° du train à ajouter" aria-label="Numéro du train à ajouter" enterkeyhint="go" autocomplete="off"></div>
  <section id="supL" hidden aria-live="polite"></section>
+ <section class="rV" aria-label="Recherche de train"><p class="rvB">Bonjour !</p><h2 class="rvT">Où <span class="nw">allez-vous</span> aujourd’hui&nbsp;?</h2>
+ <div class="rvO" role="tablist" aria-label="Type de recherche"><button type="button" role="tab" data-r="od" aria-selected="true">Destination</button><button type="button" role="tab" data-r="n" aria-selected="false">N° de train</button></div>
  <div class="odV">
   <label class="champ"><span>Départ</span><input id="deV" type="search" autocomplete="off" placeholder="Gare de départ" aria-label="Gare de départ"></label>
   <button type="button" class="inverse" aria-label="Inverser départ et arrivée"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4v15M4 8l4-4 4 4M16 20V5M12 16l4 4 4-4"/></svg></button>
   <label class="champ"><span>Arrivée</span><input id="arV" type="search" autocomplete="off" placeholder="Gare d’arrivée" aria-label="Gare d’arrivée"></label>
   <ul id="sugV" hidden></ul>
  </div>
- <p class="aideV">Choisis ta gare de départ et ta gare d’arrivée : les trains directs d’aujourd’hui et de demain s’affichent.</p>
+ <div class="rvJ" role="group" aria-label="Jour du voyage"><span>Quand</span><div><button type="button" data-j="0" aria-pressed="true">Aujourd’hui</button><button type="button" data-j="1" aria-pressed="false">Demain</button></div></div>
+ <label class="rvN"><span>Numéro du train</span><input id="rvNum" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="Par exemple 8804" autocomplete="off" enterkeyhint="search"></label>
+ <p class="rvE" id="rvE" role="alert" hidden></p>
+ <button type="button" class="rvGo" id="rvGo">Rechercher</button></section>
+ <section class="rvL" aria-label="Trains trouvés"><div class="rvH"><button class="rond" id="rvRet" type="button" aria-label="Retour à la recherche"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M13.500 4.500L7 11l6.500 6.500"/></svg></button><div><b id="rvT1"></b><span id="rvT2"></span></div><span></span></div>
+ <div class="rvF" id="rvF" role="group" aria-label="Filtrer par type de train"></div><ul class="rvR" id="rvR" aria-live="polite"></ul></section>
+ <p class="aideV" hidden></p>
  <div class="pave"><p class="aff" id="numA" aria-live="polite"><span class="ph">N° du train</span></p>
  <div class="tou" role="group" aria-label="Pavé numérique"><button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button><button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button><button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button><button type="button" data-k="x" aria-label="Effacer"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M8 5h12v14H8l-6-7z"/><path d="M11 9l6 6M17 9l-6 6"/></svg></button><button type="button" data-k="0">0</button><button type="button" data-k="ok" aria-label="Suivre ce train"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button></div>
  <ul id="numR" aria-live="polite"></ul></div>
@@ -806,7 +880,7 @@ a.recharge{color:inherit;text-decoration:none}
 <main class="w ter" id="pt" hidden>
  <div class="tete"><button class="rond ret0" type="button" aria-label="Retour"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M13.500 4.500L7 11l6.500 6.500"/></svg></button><h1 id="ptN"></h1><span class="b3"><button id="b3d" type="button" aria-pressed="false" hidden>3D</button></span></div>
  <div class="carte" id="carte" hidden></div><div id="s3d" aria-label="Le train sur la carte en relief" role="img" hidden></div><i id="svh"></i><p id="net" role="status" hidden></p>
- <div id="vt"><div id="passe" aria-hidden="true"></div><div id="cpt" role="img" hidden><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M21.700 78.300A40 40 0 1 1 78.300 78.300" pathLength="100"/><path id="cptA" d="M21.700 78.300A40 40 0 1 1 78.300 78.300" pathLength="100" stroke-dasharray="0 200"/></svg><b id="cptN">0</b><span id="cptU">km/h</span></div><div id="z3d" hidden><button type="button" data-z="s" aria-pressed="false">Suivi</button><button type="button" data-z="r" aria-label="Recentrer" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button><button type="button" data-z="+" aria-label="Se rapprocher">+</button><button type="button" data-z="-" aria-label="S’éloigner">−</button></div><div class="dr2"><section class="fi" id="fi"></section><section id="rame" aria-label="La rame" hidden></section><ul class="ar" id="ar" hidden></ul></div></div>
+ <div id="vt"><div id="passe" aria-hidden="true"></div><div id="cpt" role="img" hidden><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M21.700 78.300A40 40 0 1 1 78.300 78.300" pathLength="100"/><path id="cptA" d="M21.700 78.300A40 40 0 1 1 78.300 78.300" pathLength="100" stroke-dasharray="0 200"/></svg><b id="cptN">0</b><span id="cptU">km/h</span></div><div id="z3d" hidden><button type="button" data-z="s" aria-pressed="false">Suivi</button><button type="button" data-z="r" aria-label="Recentrer" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button><button type="button" data-z="+" aria-label="Se rapprocher">+</button><button type="button" data-z="-" aria-label="S’éloigner">−</button></div><div class="dr2"><div class="ong" role="tablist" aria-label="Infos du train"><button type="button" role="tab" data-o="tr" aria-selected="false">Trajet</button><button type="button" role="tab" data-o="di" aria-selected="true">En direct</button><button type="button" role="tab" data-o="ra" aria-selected="false">Rame</button></div><section class="od" id="od" aria-label="Départ et arrivée"></section><section class="fi" id="fi"></section><section id="rame" aria-label="La rame" hidden></section><p class="rameV" id="rameV">Wagon ne connaît pas encore la rame de ce train.</p><ul class="ar" id="ar" hidden></ul><div class="act" id="act"></div></div></div>
 </main>
 <main class="w vD" id="gare" hidden>
  <div class="tete"><button class="rond ret0" id="retour" type="button" aria-label="Retour"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M13.500 4.500L7 11l6.500 6.500"/></svg></button><h1 id="nom"></h1><div class="trc"><button class="fav" id="favG" type="button" aria-pressed="false" aria-label="Ajouter aux favoris"></button><div id="clock"></div></div></div>
@@ -971,14 +1045,14 @@ const odSel={deV:null,arV:null};let odChamp=null;
 try{const o=JSON.parse(localStorage.getItem('voies.od'));if(o?.deV&&o?.arV){Object.assign(odSel,o)}}catch{}
 const memeGare=u=>{const P=noms?.[u];if(!P)return[u];const b=plat(P[0]).replace(/\s+(tram[- ]?train|gare routiere|car)$/,'');return[u,...Object.entries(noms).filter(([k,v])=>k!=u&&/^87/.test(k)&&Math.hypot((v[1]-P[1])*111,(v[2]-P[2])*111*Math.cos(P[1]*Math.PI/180))<.8&&plat(v[0]).replace(/\s+(tram[- ]?train|gare routiere|car)$/,'')==b).map(([k])=>k)]};
 function odAffiche(){for(const k of['deV','arV']){const i=$(k);if(odSel[k]&&document.activeElement!=i)i.value=nom(noms?.[odSel[k]]?.[0]||'')}}
-async function odCherche(){const el=$('numR'),aide=document.querySelector('.aideV');if(!(odSel.deV&&odSel.arV)){el.hidden=true;aide.hidden=false;return}
+async function odCherche(){if(voyageur()){if($('num').classList.contains('vL')&&RV.r=='od')rvCherche();return}const el=$('numR'),aide=document.querySelector('.aideV');if(!(odSel.deV&&odSel.arV)){el.hidden=true;aide.hidden=false;return}
  aide.hidden=true;el.hidden=false;await chargeNoms().catch(()=>{});const nA=nom(noms?.[odSel.deV]?.[0]||''),nB=nom(noms?.[odSel.arV]?.[0]||'');
  try{localStorage.setItem('voies.od',JSON.stringify(odSel))}catch{}
  el.innerHTML=`<li><span>Trains de ${esc(nA)} à ${esc(nB)}…</span></li>`;try{await chargeTous()}catch{}
  const k=odSel.deV+'>'+odSel.arV,r=await trajetsEntre({A:new Set(memeGare(odSel.deV)),B:new Set(memeGare(odSel.arV)),nA,nB});if(k==odSel.deV+'>'+odSel.arV)el.innerHTML=r.html}
 async function odSuggere(k){odChamp=k;const q=$(k).value.trim(),ul=$('sugV');odSel[k]=null;if(q.length<2){ul.hidden=true;odCherche();return}
  await chargeNoms().catch(()=>{});if($(k).value.trim()!=q)return;const L=garesQ(q);
- ul.innerHTML=L.map(u=>`<li><button type="button" data-u="${u}"><b>${esc(nom(noms[u][0]))}</b></button></li>`).join('')||'<li><span>Aucune gare trouvée</span></li>';ul.dataset.pour=k;ul.hidden=false}
+ ul.innerHTML=L.map(u=>`<li><button type="button" data-u="${u}"><b>${esc(nom(noms[u][0]))}</b></button></li>`).join('')||'<li><span>Aucune gare trouvée</span></li>';ul.dataset.pour=k;{const c=$(k).closest('.champ');ul.style.top=(c.offsetTop+c.offsetHeight+6)+'px'}ul.hidden=false} // la liste s'ouvre sous le champ qu'on tape
 for(const k of['deV','arV']){let t=0;$(k).oninput=()=>{clearTimeout(t);t=setTimeout(()=>odSuggere(k),150)};$(k).onfocus=()=>{chargeNoms().catch(()=>{});chargeTous().catch(()=>{});if($(k).value.trim().length>=2&&!odSel[k])odSuggere(k)};
  $(k).onkeydown=e=>{if(e.key=='Enter'){$('sugV').querySelector('button')?.click()}}}
 $('sugV').onclick=e=>{const b=e.target.closest('button[data-u]');if(!b)return;const k=$('sugV').dataset.pour;odSel[k]=b.dataset.u;$('sugV').hidden=true;odAffiche();
@@ -1013,14 +1087,14 @@ async function trajetsEntre(od){const{A,B}=od,R=[],vus=new Set(),auj=paris(new D
  // en circulation : horaires en direct
  if(tous)for(const[n,t]of Object.entries(tous.trains)){if(t.an||t.prevu)continue;const a=t.ar||[],ia=a.findIndex(x=>A.has(String(x.s))&&!x.x),ib=a.findIndex((x,k)=>k>ia&&B.has(String(x.s))&&!x.x);if(ia<0||ib<0)continue;
   const d=((a[ia].d??a[ia].a)+(a[ia].rd??a[ia].ra??0))/60,ar=((a[ib].a??a[ib].d)+(a[ib].ra??a[ib].rd??0))/60,dec=(min(tous.jour+'T00:00')-min(auj+'T00:00'));if(d+dec<mn-1)continue;
-  vus.add(n+'@'+tous.jour);R.push({n,t:d+dec,html:`<li><button type="button" data-n="${esc(n)}" data-mo="${a[ia].s}" data-de="${a[ib].s}"><b>${esc(nom(noms?.[a[ia].s]?.[0]||''))} → ${esc(nom(noms?.[a[ib].s]?.[0]||''))}</b><span class="e ${t.r>0?'ko':'ok'}">${t.r>=60?`+${Math.round(t.r/60)} min`:'En direct'}</span><span class="${teinte(type(n,t.p))}"><em></em>${esc(type(n,t.p))} ${esc(n)}</span><span class="e">${HH(d)} – ${HH(ar)}</span></button></li>`})}
+  vus.add(n+'@'+tous.jour);R.push({n,t:d+dec,it:{n,j:tous.jour,mo:a[ia].s,de:a[ib].s,ty:type(n,t.p),d:d+dec,ar:ar+dec,live:1,ret:t.r||0,v:a[ia].v},html:`<li><button type="button" data-n="${esc(n)}" data-mo="${a[ia].s}" data-de="${a[ib].s}"><b>${esc(nom(noms?.[a[ia].s]?.[0]||''))} → ${esc(nom(noms?.[a[ib].s]?.[0]||''))}</b><span class="e ${t.r>0?'ko':'ok'}">${t.r>=60?`+${Math.round(t.r/60)} min`:'À l’heure'}</span><span class="${teinte(type(n,t.p))}"><em></em>${esc(type(n,t.p))} ${esc(n)}</span><span class="e">${HH(d)} – ${HH(ar)}</span></button></li>`})}
  // prévus : aujourd'hui (pas encore partis) et demain
  const P=await tousPrevus();
  for(const jr of Object.keys(P).sort()){if(jr<auj)continue;const dj=jr==auj?0:1440;
   for(const[n,a]of Object.entries(P[jr])){if(vus.has(n+'@'+jr)||jr==auj&&tous?.trains?.[n]&&!tous.trains[n].prevu)continue;const ia=a.findIndex(x=>A.has(x[0])),ib=a.findIndex((x,k)=>k>ia&&B.has(x[0]));if(ia<0||ib<0)continue;
    const d=a[ia][2]??a[ia][1],ar=a[ib][1]??a[ib][2];if(d+dj<mn)continue;const ty=type(n,n.length>=6?'regionalRail':'highSpeedRail');
-   R.push({n,t:d+dj,html:`<li><button type="button" data-n="${n}" data-j="${jr}" data-mo="${a[ia][0]}" data-de="${a[ib][0]}"><b>${esc(nom(noms?.[a[ia][0]]?.[0]||''))} → ${esc(nom(noms?.[a[ib][0]]?.[0]||''))}</b><span class="e">${jr==auj?'Aujourd’hui':'Demain'}</span><span class="${teinte(ty)}"><em></em>${esc(ty)} ${n}</span><span class="e">${HH(d)} – ${HH(ar)}</span></button></li>`})}}
- R.sort((x,y)=>x.t-y.t);return{od,html:R.slice(0,15).map(r=>r.html).join('')||`<li class="aucun"><span>Aucun train direct de ${esc(od.nA)} à ${esc(od.nB)} aujourd’hui ni demain.</span></li>`}}
+   R.push({n,t:d+dj,it:{n,j:jr,mo:a[ia][0],de:a[ib][0],ty,d:d+dj,ar:ar+dj,live:0,ret:0},html:`<li><button type="button" data-n="${n}" data-j="${jr}" data-mo="${a[ia][0]}" data-de="${a[ib][0]}"><b>${esc(nom(noms?.[a[ia][0]]?.[0]||''))} → ${esc(nom(noms?.[a[ib][0]]?.[0]||''))}</b><span class="e">Prévu</span><span class="${teinte(ty)}"><em></em>${esc(ty)} ${n}</span><span class="e">${HH(d)} – ${HH(ar)}</span></button></li>`})}}
+ R.sort((x,y)=>x.t-y.t);return{od,R,html:R.slice(0,15).map(r=>r.html).join('')||`<li class="aucun"><span>Aucun train direct de ${esc(od.nA)} à ${esc(od.nB)} aujourd’hui ni demain.</span></li>`}}
 // trains en circulation dont le numéro commence par q (ou dont le trajet contient q)
 function trainsPour(q){
  const s=(now()-min(tous.jour+'T00:00'))*60,num=/^\d+$/.test(q),R=[];
@@ -1059,6 +1133,39 @@ function numTouche(k){if(numMaj.part)return;if(k=='x')numV=numV.slice(0,-1);else
 $('numI').oninput=e=>{const v=e.target.value.replace(/\D/g,'').slice(0,6);if(e.target.value!=v)e.target.value=v;numV=v;numMaj()};
 $('numI').onkeydown=e=>{if(e.key=='Enter'){e.preventDefault();numTouche('ok')}};
 document.querySelector('#num .tou').onclick=e=>{const b=e.target.closest('button');if(b){navigator.vibrate?.(8);numTouche(b.dataset.k)}};
+// ---------- Voyageurs : page de recherche puis page des trains (onglets Destination / N° de train) ----------
+const RV={r:'od',j:0,f:'Tous'};try{Object.assign(RV,JSON.parse(localStorage.getItem('voies.rv'))||{})}catch{}
+function rvGarde(){try{localStorage.setItem('voies.rv',JSON.stringify({r:RV.r,j:RV.j}))}catch{}}
+function rvOnglets(){const n=$('num');n.dataset.r=RV.r;document.querySelectorAll('.rvO [data-r]').forEach(b=>b.setAttribute('aria-selected',b.dataset.r==RV.r));document.querySelectorAll('.rvJ [data-j]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.j==RV.j))}
+document.querySelector('.rvO').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;RV.r=b.dataset.r;rvGarde();rvOnglets();$('rvE').hidden=true;if(RV.r=='n')setTimeout(()=>$('rvNum').focus(),50)};
+document.querySelector('.rvJ').onclick=e=>{const b=e.target.closest('[data-j]');if(!b)return;RV.j=+b.dataset.j;rvGarde();rvOnglets()};
+function rvErreur(t){const p=$('rvE');p.textContent=t;p.hidden=false}
+$('rvGo').onclick=()=>{$('rvE').hidden=true;if(RV.r=='od'){if(!(odSel.deV&&odSel.arV))return rvErreur(!odSel.deV?'Choisis ta gare de départ dans la liste.':'Choisis ta gare d’arrivée dans la liste.')}else if(!$('rvNum').value)return rvErreur('Entre le numéro de ton train.');
+ RV.f='Tous';$('num').classList.add('vL');history.pushState({rv:1},'',location.href);scrollTo(0,0);rvCherche()};
+$('rvNum').oninput=e=>{const v=e.target.value.replace(/\D/g,'').slice(0,6);if(e.target.value!=v)e.target.value=v;$('rvE').hidden=true};
+$('rvNum').onkeydown=e=>{if(e.key=='Enter')$('rvGo').click()};
+const rvFerme=()=>{$('num').classList.remove('vL')};
+$('rvRet').onclick=()=>{if(history.state?.rv)history.back();else rvFerme()};
+addEventListener('popstate',()=>{if(!history.state?.rv)rvFerme()});
+let rvItems=[];
+async function rvCherche(){const R=$('rvR'),F=$('rvF');
+ if(RV.r=='n'){const q=$('rvNum').value,el=$('numR');$('rvT1').textContent='Train '+q;$('rvT2').textContent='Trains en circulation et prévus';F.innerHTML='';el.hidden=false;el.innerHTML='<li><span>Recherche des trains en cours</span></li>';
+  try{await chargeTous()}catch{if(!tous){el.innerHTML='<li><span>Le direct ne répond pas. Réessaie dans un instant.</span></li>';return}}el.innerHTML=trainsPour(q);ajoutePrevus(el,q,()=>$('rvNum').value==q&&RV.r=='n');return}
+ await chargeNoms().catch(()=>{});const nA=nom(noms?.[odSel.deV]?.[0]||''),nB=nom(noms?.[odSel.arV]?.[0]||'');$('rvT1').innerHTML=`${nomCourt(nA+'\u00a0–')} ${nomCourt(nB)}`;$('rvT2').textContent=(RV.j?'Demain':'Aujourd’hui')+' · recherche…';
+ if(!rvItems.length)R.innerHTML='<li class="vide">Recherche des trains en cours</li>';try{await chargeTous()}catch{}
+ const k=odSel.deV+'>'+odSel.arV,r=await trajetsEntre({A:new Set(memeGare(odSel.deV)),B:new Set(memeGare(odSel.arV)),nA,nB});if(k!=odSel.deV+'>'+odSel.arV)return;
+ rvItems=r.R.map(x=>({...x.it,html:x.html})).filter(it=>(it.d>=1440)==!!RV.j);rvDessine()}
+function rvDessine(){const R=$('rvR'),F=$('rvF'),types=[...new Set(rvItems.map(i=>i.ty))];if(!types.includes(RV.f))RV.f='Tous';
+ F.innerHTML=types.length>1?['Tous',...types].map(t=>`<button type="button" aria-pressed="${t==RV.f}" data-f="${esc(t)}">${esc(t)}</button>`).join(''):'';
+ const L=rvItems.filter(i=>RV.f=='Tous'||i.ty==RV.f);$('rvT2').textContent=`${RV.j?'Demain':'Aujourd’hui'} · ${L.length} train${L.length>1?'s':''} direct${L.length>1?'s':''}`;
+ const HH=m=>String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(Math.floor(m%60)).padStart(2,'0'),du=m=>{m=Math.round(m);return m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+String(m%60).padStart(2,'0'):'')};
+ const g=u=>nomCourt(nom(noms?.[u]?.[0]||''));
+ R.innerHTML=L.map(i=>i.html).join('')
+  ||`<li class="vide">Aucun train direct de ${esc(nom(noms?.[odSel.deV]?.[0]||''))} à ${esc(nom(noms?.[odSel.arV]?.[0]||''))} ${RV.j?'demain':'pour le reste de la journée'}.${RV.j?'':' <button type="button" class="lien" data-dem="1">Voir demain</button>'}</li>`}
+$('rvF').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;RV.f=b.dataset.f;rvDessine()};
+$('rvR').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.dem){RV.j=1;rvGarde();rvOnglets();rvCherche();return}const{n,j,mo,de}=b.dataset;if(!n)return;
+ if(b.dataset.x=='voir')return(j?prevoit(n,j).catch(()=>{}):pretTrain(n)).then(()=>va('train-'+n));ouvreTrain(n,j,mo,de)};
+rvOnglets();
 $('numR').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.g){va(b.dataset.g);return}const n=b.dataset.n;if(superviseur()&&n){ajouteSup(n,b.dataset.j);return}numV='';ouvreTrain(n,b.dataset.j,b.dataset.mo,b.dataset.de)};
 document.addEventListener('keydown',e=>{if($('num').hidden||e.target.closest('input')||e.metaKey||e.ctrlKey)return;if(/^\d$/.test(e.key))numTouche(e.key);else if(e.key=='Backspace')numTouche('x');else if(e.key=='Enter')numTouche('ok');else return;e.preventDefault()});
 
@@ -1082,9 +1189,12 @@ async function majSup(){const el=$('supL');if(!el)return;if(!superviseur()){el.h
  if(!tous){el.innerHTML=tete+'<p class="supVide">Le direct ne répond pas pour le moment. La liste réessaie toute seule.</p>';return}
  const ici=new Set((typeof memeGare=='function'?memeGare(g):[g]).map(String)),L=[],n0=now(),H=m=>iso(m).slice(11);
  // une carte par train (maquette « suivi superviseur ») : trajet, gare regardée, voie, temps restant, retard, puis Ne plus suivre / Voir trajet
- const carteS=({s,t,tt,trajet,voie,grand,sous,etatT,c,passe})=>`<article class="supK ${tt}${passe?' passe':''}"><div class="kH"><p>${trajet?`<span>${trajet}</span>`:`<span>Train ${esc(s.n)}</span>`}</p><h3>${esc(nomG)}</h3></div>
-  <div class="kM"><b class="kV${voie?'':' n'}" aria-label="${voie?'Voie '+esc(voie):'Voie pas encore connue'}"><span>${voie?esc(voie):'–'}</span><small>Quai</small></b><div class="kT"><b>${grand}</b><span>${sous}${c?` · quai ${c=='2'?'des deux côtés':c=='G'?'à gauche':'à droite'}`:''}</span></div>${etatT?`<span class="kE">${etatT}</span>`:''}</div>
-  <div class="kA"><button type="button" data-s="retire" data-n="${esc(s.n)}" data-j="${esc(s.j)}">Ne plus suivre</button><button type="button" data-s="voir" data-n="${esc(s.n)}" data-j="${esc(s.j)}">Voir trajet</button></div></article>`;
+ // carte façon billet : numéro et état, ligne départ → arrivée avec le train à sa place, puis l'heure et la voie à la gare regardée
+ const carteS=({s,t,tt,trajet,voie,grand,sous,etatT,c,passe,e})=>{const H=m=>iso(m).slice(11),o=t?.on?nomCourt(nom(t.on)):'',d=t?.dn?nomCourt(nom(t.dn)):'',f=e?Math.max(0,Math.min(1,e.f)):0;
+  return`<article class="supK ${tt}${passe?' passe':''}"><div class="kH"><i class="kL" aria-hidden="true"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="3" width="16" height="18" rx="5"/><path d="M6 13h16M9 25l3-4M19 25l-3-4"/></svg></i><b>${esc(t?type(s.n,t.p)+' '+s.n:'Train '+s.n)}</b>${etatT?`<span class="kE">${etatT}</span>`:''}</div>
+  ${o?`<div class="kR"><div><b>${o}</b><span>${e?H(e.st[0].d):''}</span></div><div class="kLi" aria-hidden="true"><i style="left:${f*100}%"><svg viewBox="0 0 28 28" fill="currentColor"><rect x="6" y="3" width="16" height="18" rx="5"/><path d="M8 24l3-4h2l-3 4zM20 24l-3-4h-2l3 4z"/></svg></i></div><div><b>${d}</b><span>${e?H(e.st.at(-1).a):''}</span></div></div>`:''}
+  <div class="kM"><div><b>${grand}</b><span>${sous} · ${esc(nomG)}</span></div><div class="kQ"><b>${voie?'Voie '+esc(voie):'Voie –'}</b><span>${c?`quai ${c=='2'?'des deux côtés':c=='G'?'à gauche':'à droite'}`:voie?'':'pas encore connue'}</span></div></div>
+  <div class="kA"><button type="button" data-s="retire" data-n="${esc(s.n)}" data-j="${esc(s.j)}">Ne plus suivre</button><button type="button" class="kV" data-s="voir" data-n="${esc(s.n)}" data-j="${esc(s.j)}">Voir trajet</button></div></article>`};
  for(const s of SUP){let t=tous.trains[s.n];if(t&&(t.jt?t.jt!=s.j:tous.jour!=s.j))t=null;
   if(!t){if(s.j<tous.jour)continue;const k=s.n+'@'+s.j;if(!(majSup.essai??={})[k]){majSup.essai[k]=1;prevoit(s.n,s.j).then(ok=>{if(ok)majSup()},()=>{})}L.push({s,o:3e9,h:carteS({s,tt:'trans',grand:'…',sous:'horaires en chargement'})});continue}
   const e=t.an?null:etat(t),tt=teinte(type(s.n,t.p)),trajet=`${esc(nom(t.on))} &gt; ${esc(nom(t.dn))}`;
@@ -1096,7 +1206,7 @@ async function majSup(){const el=$('supL');if(!el)return;if(!superviseur()){el.h
   const voie=x.v,c=voie&&!passe&&!dep?coteDe(t,e.st,q):'';
   const grand=passe?H(x.d):aQuai?'À quai':reste>180?H(m):dans(Math.max(0,reste)),sous=passe?(dep?'parti':'reparti'):aQuai?`départ à ${H(x.d)}`:reste>180?(dep?'départ':'arrivée'):dep?'avant départ':'avant arrivée';
   const etatT=t.prevu?'prévu':r>0?`+${r} min`:'à l’heure';
-  L.push({s,o:passe?1e9+m:m,h:carteS({s,t,tt,trajet,voie,grand,sous,etatT:etatT.replace(/^./,x=>x),c,passe,ret:r})})}
+  L.push({s,o:passe?1e9+m:m,h:carteS({s,t,tt,trajet,voie,grand,sous,etatT:etatT.replace(/^./,x=>x.toUpperCase()),c,passe,ret:r,e})})}
  if(L.length!=SUP.length){SUP=L.map(x=>x.s).filter(Boolean);gardeSup()}
  L.sort((a,b)=>a.o-b.o);
  if(!superviseur())return;
@@ -1224,18 +1334,23 @@ function suivre(mo,de){const t=tous.trains[T];suis={n:T,j:t?.jt||tous.jour,dit:[
 function choisirTrajet(pre){const t=tous.trains[T],e=t&&etat(t);if(!e)return suivre();const st=e.st,H=m=>iso(m).slice(11),dep=st.findIndex((x,k)=>k<st.length-1&&x.d>e.n);
  if(dep<0)return suivre();const ici=(depuis||'').slice(1),iIci=st.findIndex((x,k)=>k>=dep&&k<st.length-1&&x.u==ici),k0=iIci>=0?iIci:dep; // par défaut : la gare d'où l'on vient
  // les arrêts à toucher : d'abord la montée, puis la descente
- let mo=k0,de=st.length-1,etape='mo';if(pre){const a=st.findIndex((x,k)=>k>=dep&&x.u==pre.mo),b=st.findIndex((x,k)=>k>a&&x.u==pre.de);if(a>=0&&b>a){mo=a;de=b}}const d=$('traj');
- const dessin=()=>{d.querySelector('ol').innerHTML=st.map((x,k)=>{const avant=k<dep,role=k==mo?'Montée':k==de?'Descente':'',dans=k>mo&&k<de;
+ // d'abord la montée, puis la descente, puis Valider ; si l'on vient d'une gare, elle sert de montée
+ let mo=iIci>=0?iIci:null,de=null,etape=mo==null?'mo':'de';if(pre){const a=st.findIndex((x,k)=>k>=dep&&x.u==pre.mo),b=st.findIndex((x,k)=>k>a&&x.u==pre.de);if(a>=0&&b>a){mo=a;de=b;etape='ok'}}const d=$('traj');
+ const dessin=()=>{d.querySelector('ol').innerHTML=st.map((x,k)=>{const avant=k<dep,role=k==mo?'Montée':k==de?'Descente':'',dans=mo!=null&&de!=null&&k>mo&&k<de;
    return`<li><button type="button" data-k="${k}" class="${k==mo?'mo':k==de?'de':dans?'dans':''}"${avant?' disabled':''}><i></i><b>${esc(nomGare(x.u,t))}</b><span>${H(k==mo?x.d:x.a)}</span>${role?`<em>${role}</em>`:''}</button></li>`}).join('');
-  d.querySelector('.consigne').textContent=etape=='mo'?'Touche ta gare de montée':'Touche ta gare de descente'};
+  d.querySelector('.consigne').textContent=etape=='mo'?'1. Touche ta gare de montée':etape=='de'?'2. Touche ta gare de descente':`Ton trajet : ${nomGare(st[mo].u,t)} → ${nomGare(st[de].u,t)}`;
+  const v=d.querySelector('.valide');v.textContent=etape=='mo'?'Choisir la montée':etape=='de'?'Choisir la descente':'Valider';v.classList.toggle('pas',etape!='ok');v.setAttribute('aria-disabled',etape!='ok')};
  d.innerHTML=`<form method="dialog"><h2>Votre trajet</h2><p class="so">${esc(type(T,t.p))} ${esc(T)} · ${esc(nom(t.on))} – ${esc(nom(t.dn))}</p><p class="consigne"></p><ol class="arrets"></ol>
   <div class="ac"><button value="non" type="submit">Annuler</button><button value="ok" type="submit" class="valide">Suivre</button></div></form>`;
  d.querySelector('ol').onclick=e=>{const b=e.target.closest('button[data-k]');if(!b||b.disabled)return;const k=+b.dataset.k;
-  if(etape=='mo'||k<=mo){if(k>=st.length-1)return;mo=k;if(de<=mo)de=st.length-1;etape='de'}else{de=k;etape='mo'}dessin()};
+  if(etape=='mo'||k<=mo){if(k>=st.length-1)return;mo=k;de=null;etape='de'}else{de=k;etape='ok'}dessin()};
+ d.querySelector('.valide').onclick=e=>{if(etape!='ok'){e.preventDefault();d.querySelector('ol button:not(:disabled):not(.mo)')?.focus()}};
  dessin();d.onclose=()=>{if(d.returnValue=='ok'){suivre(st[mo].u,st[de].u);dessine();$('fi').querySelector('[data-a=suivre]')?.focus()}};d.showModal();
- d.querySelector('.mo')?.scrollIntoView({block:'center'})}
+ (d.querySelector('.mo')||d.querySelector('ol button:not(:disabled)'))?.scrollIntoView({block:'center'})}
 // suivre : le train apparaît sur l'accueil ; un seul train suivi à la fois
-$('fi').onclick=$('suivi').onclick=async e=>{const a=e.target.closest('button')?.dataset.a;if(!a)return;if(a=='voir')return va('train-'+suis.n);
+document.querySelector('.ong').onclick=e=>{const b=e.target.closest('[data-o]');if(b)onglet(b.dataset.o)};setTimeout(()=>onglet(ONG));
+$('fi').onclick=$('suivi').onclick=$('act').onclick=async e=>{const a=e.target.closest('button')?.dataset.a;if(!a)return;if(a=='voir')return va('train-'+suis.n);
+ if(a=='partage'){const u=location.origin+location.pathname+'#train-'+T;try{if(navigator.share)await navigator.share({title:'Train '+T,url:u});else{await navigator.clipboard.writeText(u);e.target.closest('button').classList.add('ok');setTimeout(()=>e.target.closest('button')?.classList.remove('ok'),1500)}}catch{}return}
  if(a=='stop'){suis=null;garde();return majSuivi()}
  if(a=='suivre'){if(suis?.n==T&&trainSuivi()){suis=null;garde()}else if(voyageur())return choisirTrajet();else suivre();dessine();$('fi').querySelector('[data-a=suivre]')?.focus();return}
  if(a=='notif'&&T&&!(suis?.n==T&&trainSuivi())){if(voyageur())return choisirTrajet();suivre()}
@@ -1269,15 +1384,28 @@ async function fiche(t,e,num,accueil){let dec=0;if(voyDe(num))({e,dec}=vueVoy(e)
  <div class="tps" role="progressbar" aria-label="Avancement du trajet" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(e.f*100)}"><div class="f" style="width:${e.f*100}%"></div>${st.slice(1,-1).map((_,q)=>`<i style="left:${(q+1)/der*100}%"></i>`).join('')}${R?`<img class="tgr" src="rames/${RAMES[R][1]}-d.png" alt="" style="left:calc((100% - 92px)*${e.f})">`:''}</div>
  <div class="bt"><span>${H(D)}</span><span>${av>=1?'Trajet terminé':parti||av>0?`Encore ${dans(Math.ceil(F-Math.max(n,D)))}`:`Trajet de ${dans(F-D)}`}</span><span>${H(F)}</span></div>`;
  return{h,x,k:k+dec}}
+// onglet Trajet : départ et arrivée, horaires prévus et réels (façon suivi de vol)
+function depArr(t,e){const{st,n}=e,M=min(tous.jour+'T00:00'),H=m=>iso(m).slice(11),th=t.ar.filter(s=>!s.x),V=voyDe(T);
+ let a=0,b=st.length-1;if(V){const i=st.findIndex(x=>x.u==suis.mo),j=st.findIndex(x=>x.u==suis.de);if(i>=0)a=i;if(j>a)b=j}
+ const A=st[a],B=st[b],pA=M+Math.floor((th[a]?.d??th[a]?.a)/60),pB=M+Math.floor((th[b]?.a??th[b]?.d)/60),rA=Math.round((A.d-pA)),rB=Math.round((B.a-pB));
+ const g=(x,q,mot)=>`<div class="odN"><b>${nomCourt(nomGare(x.u,t))}</b><span>${mot}${x.v?` · voie ${esc(x.v)}`:''}</span></div>`;
+ const h=(lab,m,r)=>`<div class="odC"><span>${lab}</span><b>${r!=null?`<i class="pt${r>0?' tard':''}"></i>`:''}${H(m)}</b></div>`;
+ return`<div class="odH">${g(A,a,V?'Montée':'Départ')}<i class="odI" aria-hidden="true"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="3" width="16" height="18" rx="5"/><path d="M6 13h16M9 25l3-4M19 25l-3-4"/></svg></i>${g(B,b,V?'Descente':'Arrivée')}</div>
+ <div class="odG">${h('Prévu',pA)}${h('Prévu',pB)}${h(n>=A.d?'Réel':'Estimé',A.d,rA)}${h(n>=B.a?'Réel':'Estimé',B.a,rB)}</div>`}
+let fiH=0;
+let ONG=(()=>{try{return localStorage.getItem('voies.onglet')||'di'}catch{return'di'}})();
+function onglet(o){ONG=o;$('vt').dataset.o=o;document.querySelectorAll('.ong [role=tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.o==o));try{localStorage.setItem('voies.onglet',o)}catch{}}
 async function pageTrain(){
  if(!T)return;const fi=$('fi'),ar=$('ar');
  if(!tous){fi.innerHTML=`<h2>${Date.now()-debut<8e3?'Recherche du train':'Le direct ne répond pas'}</h2><p class="so">${Date.now()-debut<8e3?'Un instant':'La page réessaie toute seule.'}</p>`;ar.hidden=true;cacheCarte();return}
  const t=tous.trains[T];if(!t&&!(pageTrain.essai??={})[T]){pageTrain.essai[T]=1;prevoit(T).then(ok=>{if(ok)pageTrain()},()=>{})}if(!t){rame();fi.innerHTML='<h2>Train introuvable</h2><p class="so">Un train apparaît environ une heure avant son départ et disparaît après son arrivée.</p>';ar.hidden=true;cacheCarte();entree();return}
- const moi=suis?.n==T&&trainSuivi()==t,genre=type(T,t.p);$('ptN').textContent=genre+' '+T;{const P=$('pt'),g=['attente','monte','entre'].filter(c=>P.classList.contains(c));P.className='w '+teinte(genre);P.classList.add(...g)}rame(t);attend(t);
+ const moi=suis?.n==T&&trainSuivi()==t,genre=type(T,t.p);$('ptN').innerHTML=`<b>${esc(genre+' '+T)}</b><span>${nomCourt(nom(t.on))} → ${nomCourt(nom(t.dn))}</span>`;{const P=$('pt'),g=['attente','monte','entre'].filter(c=>P.classList.contains(c));P.className='w '+teinte(genre);P.classList.add(...g)}rame(t);attend(t);
  const e=t.an?null:etat(t),trajet=`${nomCourt(nom(t.on)+'\u00a0–')} ${nomCourt(nom(t.dn))}`;
  if(!e){fi.innerHTML=`<div class="l1"><b>${trajet}</b><span class="ret">Supprimé</span></div>`;ar.hidden=true;cacheCarte();entree();return}
  const{st,i,quai}=e,H=m=>iso(m).slice(11),der=st.length-1,voulu=T,{h,x,k}=await fiche(t,e,T);if(T!=voulu)return;
- fi.innerHTML=(t.prevu?'<p class="prevu">Horaires prévus : le train n’est pas encore en circulation. Le direct commence environ 1 h avant son départ.</p>':'')+h+`${x?`<div class="ac"><button type="button" data-a="suivre" aria-pressed="${moi}">${moi?'Ne plus suivre':'Suivre'}</button><button type="button" data-a="notif" aria-label="Me prévenir avant les gares" aria-pressed="${moi&&!!suis.notif}">${moi&&suis.notif?'Alerte activée':'Me prévenir'}</button></div>`:''}${moi&&suis.msg?`<p class="no">${esc(suis.msg)}</p>`:moi&&suis.notif?`<p class="no">${texteAlertes()} Garde le site ouvert : téléphone verrouillé, elle peut ne pas arriver.</p>`:''}`;
+ fi.innerHTML=(t.prevu?'<p class="prevu">Horaires prévus : le train n’est pas encore en circulation. Le direct commence environ 1 h avant son départ.</p>':'')+h;
+ $('od').innerHTML=depArr(t,e);
+ $('act').innerHTML=`<div class="ac">${x?`<button type="button" data-a="suivre" aria-pressed="${moi}">${moi?'Ne plus suivre':'Suivre'}</button><button type="button" class="pr" data-a="notif" aria-label="Me prévenir avant les gares" aria-pressed="${moi&&!!suis.notif}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.500 2h-15zM10 21h4"/></svg>${moi&&suis.notif?'Alerte activée':'Me prévenir'}</button>`:''}</div>${moi&&suis.msg?`<p class="no">${esc(suis.msg)}</p>`:moi&&suis.notif?`<p class="no">${texteAlertes()} Garde le site ouvert : téléphone verrouillé, elle peut ne pas arriver.</p>`:''}`;
  const M=min(tous.jour+'T00:00');let q=-1;
  ar.hidden=false;const HP=(z,v)=>{const p=H(v),r=H(z);return p==r?r:`<s>${p}</s> <em class="rt">${r}</em>`};const V=voyDe(T);ar.innerHTML=t.ar.map(s=>{const b=s.x;if(!b)q++;if(V&&s.s!=suis.mo&&s.s!=suis.de)return'';const z=b?null:st[q],pa=!b&&(q<i&&q!=quai),A=z&&q>0?HP(z.a,M+Math.floor((s.a??s.d)/60)):'',d=z&&q<der?HP(z.d,M+Math.floor((s.d??s.a)/60)):'';
   return`<li class="${b?'ba':pa?'pa':q==k?'ici':''}"><div><b>${esc(nomGare(s.s,t))}</b>${b?'<br><span>Arrêt supprimé</span>':z&&A&&d&&z.d>z.a?`<br><span>${z.d-z.a} min d’arrêt</span>`:''}</div><div class="hr">${b?H(M+Math.floor((s.a??s.d)/60)):A&&d&&A!=d?`${A}<br>${d}`:A||d}</div>${z?.v?`<u>${esc(z.v)}</u>`:'<span></span>'}</li>`}).join('');
@@ -1312,7 +1440,7 @@ function carte(t,e,k){
  const tgv=t.p=='highSpeedRail',et=pts.slice(1).map((p,q)=>etape(pts[q].c,p.c,tgv)),ia=pts.indexOf(a),tout=et.flatMap(x=>x.l),fait=[...et.slice(0,ia).flatMap(x=>x.l),...(a==b?[a.c]:coupe(et[ia],u))],m=fait.at(-1);
  // zone libre de l'écran : entre l'en-tête et la fiche
  const W=innerWidth,large=W>=900,Hh=$('svh').offsetHeight||innerHeight,
-  haut=Math.round(en3D()?Hh*.62:Math.max(210,Math.min(Hh*.56,Hh-$('fi').offsetHeight-14))); // la fiche tient entière sous la carte, sans descendre
+  fh=(fiH=$('fi').offsetHeight||fiH||330),haut=Math.round(en3D()?Hh*.62:Math.max(210,Math.min(Hh*.56,Hh-fh-70-14))); // même hauteur de carte quel que soit l'onglet // la fiche tient entière sous la carte, sans descendre
  if(!large)$('vt').style.setProperty('--haut',haut+'px');
  const zx=[large?40:12,large?W-500:W-12],zy=[large?100:72,large?Hh-40:haut-($('passe').offsetHeight>0&&rameDe(t)=='ic'?34:16)];
  // cadrage : centré sur le trajet avec de la marge, jamais plus serré que 120 km environ
@@ -1322,7 +1450,7 @@ function carte(t,e,k){
  const prem=pts[0],der=pts.at(-1),pr=pts.find(p=>p.q==k);
  const r=Math.max(2,Math.min(3.500,60/pts.length));
  ca.innerHTML=`<svg aria-label="Carte de France avec la position approximative du train" role="img"><g transform="translate(${ox} ${oy}) scale(${z})" stroke-linejoin="round"><path d="${VO}" style="fill:var(--vois);stroke:var(--cote)" stroke-width="${1/z}"/><path d="${FR}" style="fill:var(--france);stroke:var(--bord)" stroke-width="${1.5/z}"/></g><path d="M${P(tout)}" fill="none" style="stroke:var(--france)" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/><path d="M${P(tout)}" fill="none" style="stroke:color-mix(in srgb,var(--l) 48%,var(--france))" stroke-width="4.500" stroke-linejoin="round" stroke-linecap="round"/><path id="fait" d="M${P(fait)}" fill="none" style="stroke:var(--l)" stroke-width="4.500" stroke-linejoin="round" stroke-linecap="round"/>${pts.map((p,q)=>{const s=sp[q],o=p==prem||p==der||p==pr;return`<circle cx="${s[0]}" cy="${s[1]}" r="${o?5.500:r}" style="fill:${p==pr?'var(--t)':o?'var(--l)':'#fff'};stroke:${o?'#fff':'var(--l)'}" stroke-width="${o?2:1.600}"/>`}).join('')}</svg>
- ${R?`<div class="tg" id="mob"><img alt="" draggable="false"></div>`:`<div class="ma" id="mob"><svg viewBox="0 0 28 28" fill="none" stroke="#fff" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="16" height="18" rx="5"/><path d="M6 13h16M9 25l3-4M19 25l-3-4"/><path d="M10.500 17h.01M17.500 17h.01" stroke-width="3"/></svg></div>`}`;
+ ${[prem,der].map((p,q)=>{const c=S(p.c),bas=c[1]<(q?S(prem.c):S(der.c))[1]+2?0:1;return`<span class="eti${bas?' bas':''}" style="left:${c[0].toFixed(1)}px;top:${c[1].toFixed(1)}px">${nomCourt(nomGare(e.st[p.q].u,t))}</span>`}).join('')} ${R?`<div class="tg" id="mob"><img alt="" draggable="false"></div>`:`<div class="ma" id="mob"><svg viewBox="0 0 28 28" fill="none" stroke="#fff" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="16" height="18" rx="5"/><path d="M6 13h16M9 25l3-4M19 25l-3-4"/><path d="M10.500 17h.01M17.500 17h.01" stroke-width="3"/></svg></div>`}`;
  roule(tout.map(S),fait.length<2?0:long(fait)/long(tout),R)}
 // le train glisse sur son trajet : depuis le départ à l'ouverture, puis d'une position à la suivante
 const long=l=>l.reduce((s,p,i)=>i?s+Math.hypot(p[0]-l[i-1][0],p[1]-l[i-1][1]):0,0);
