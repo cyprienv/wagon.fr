@@ -116,8 +116,8 @@
         if (!veh.length || !etat?.ch || map.getZoom() < Z3D) { rd.clear(); return; }
         try {
         const ch = etat.ch, z = map.getZoom(), mpp = 40075016.686 * Math.cos(etat.lat * Math.PI / 180) / (512 * 2 ** z), MT = R3.MT;
-        // de près : taille réelle (section grossie EXA) ; un peu plus loin, le train garde au moins LMIN px de long à l'écran
-        const reel = veh.reduce((a, v) => a + v.L, 0) * MT, kL = Math.max(1, LMIN * mpp / reel), kC = Math.max(EXA, kL * 3.5);
+        // de près : taille réelle ; plus loin, le train grandit (mêmes proportions) pour garder au moins LMIN px de long à l'écran
+        const reel = veh.reduce((a, v) => a + v.L, 0) * MT, kL = Math.max(1, LMIN * mpp / reel), kC = kL; // mêmes proportions que la vraie rame
         let s = ch.tot * etat.f;
         { const q = ch.en(s); O = { x: q.x, y: q.y }; }
         for (const v of veh) {
