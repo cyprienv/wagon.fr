@@ -10,7 +10,7 @@
   const css = (u) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = u; document.head.appendChild(l); };
   let avec3D = false, repere = null, pret = null, map = null, hote = null, etat = null, couche = null, marqueurs = [], dernier = null, cadre = '';
   let vue3 = true; // true : onglet « 3D » (caméra inclinée derrière le train) ; false : « Suivi satellite » (vue d'en haut, nord en haut)
-  let suivi = false, tour = 0, boucle = 0, roule = 0; // vue suivi ; tour : angle ajouté au doigt autour du train
+  let rot = null, suivi = false, tour = 0, boucle = 0, roule = 0; // vue suivi ; tour : angle ajouté au doigt autour du train
 
   // le train en 3D à partir du zoom Z3D (de loin : le repère) ; longueur réelle, section grossie (EXA) comme la voie
   const Z3D = 9.5, LMIN = 150, EXA = 2.2, ZSUIVI = 16.8, PSUIVI = 62, BIAIS = 32;
@@ -253,7 +253,7 @@
       const s = ch.tot * f, p = ch.en(s), ll = new maplibregl.MercatorCoordinate(p.x, p.y, 0).toLngLat();
       if (suivi && !map.isEasing()) { const b = capCam({ cap: ch.cap(s, 80) }), cur = map.getBearing(), dB = ((b - cur + 540) % 360) - 180; map.jumpTo({ center: [ll.lng, ll.lat], bearing: Math.abs(dB) < .05 ? b : cur + dB * .05 }); }
       if (t - dernierFait > 1000) { dernierFait = t; const i = ch.d.findIndex((v) => v > s); map.getSource('fait').setData(ligne([...L.slice(0, i < 0 ? L.length : Math.max(1, i)), [ll.lng, ll.lat]])); }
-      repere?.setLngLat([ll.lng, ll.lat]).setRotation(90 - ch.cap(s, 80) * 180 / Math.PI);
+      { const vise = 90 - ch.cap(s, 150) * 180 / Math.PI; rot = rot == null ? vise : rot + ((((vise - rot) % 360) + 540) % 360 - 180) * .12; repere?.setLngLat([ll.lng, ll.lat]).setRotation(rot); } // flèche lissée : pas de sautes
       map.triggerRepaint();
     };
     cancelAnimationFrame(roule); const boucleT = () => { if (dernier !== d) return; if (!document.hidden) pas(); roule = requestAnimationFrame(boucleT); };
