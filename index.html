@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Wagon">
 <link rel="preload" href="polices/outfit.woff2" as="font" type="font/woff2" crossorigin>
 <script>/* à l'ouverture on arrive toujours sur l'accueil (sauf après « Recharger Wagon » et quand l'appli ouvre un train depuis sa notification) */if(location.hash&&!/^#train-/.test(location.hash)&&!/[?&]maj=/.test(location.search)&&(performance.getEntriesByType?.('navigation')[0]?.type||'navigate')!='back_forward')history.replaceState(null,'',location.pathname+location.search);
-try{{const m=localStorage.getItem('voies.mode');document.documentElement.classList.add(m=='junior'?'jc':m=='expert'?'ex':'vo');if(m=='expert'){const r=localStorage.getItem('voies.rame');document.documentElement.classList.add('t-'+(/^(sud|poste|ouigo|m)$/.test(r)?r:'m'))}}if(localStorage.getItem('voies.theme')=='sombre')document.documentElement.classList.add('nuit')}catch{}</script>
+try{{const m=localStorage.getItem('voies.mode');document.documentElement.classList.add(m=='junior'?'jc':m=='expert'?'ex':m=='operateur'?'op':'vo');if(m=='operateur')document.documentElement.classList.add('t-res');if(m=='expert'){const r=localStorage.getItem('voies.rame');document.documentElement.classList.add('t-'+(/^(sud|poste|ouigo|m)$/.test(r)?r:'m'))}}if(localStorage.getItem('voies.theme')=='sombre')document.documentElement.classList.add('nuit')}catch{}</script>
 <style>
 @font-face{font-family:VT323;src:url(polices/vt323.woff2)format("woff2");font-display:swap}
 @font-face{font-family:Outfit;src:url(polices/outfit.woff2)format("woff2");font-display:swap;font-weight:100 900}
@@ -824,6 +824,48 @@ a.recharge{color:inherit;text-decoration:none}
 #ptS{height:44px;padding:0 13px;border-radius:22px;font-size:13px!important;background:linear-gradient(100deg,var(--l),color-mix(in srgb,var(--a) 70%,var(--l)));color:#fff;font-size:14px;font-weight:600;white-space:nowrap;box-shadow:0 3px 14px #14161c24}
 #ptS[aria-pressed=true]{background:var(--card);color:var(--ink);font-weight:500}
 #vt #act .ac{grid-template-columns:1fr}
+html.t-res.t-res.t-res.t-res.t-res{--bg:#e8e9eb;--card:#fff;--ink:#1c1c1e;--gris:#6a6a70;--bleu:#a8174f;--vert:#8e8e93;--bvnF:#fff;--bvnT:#1c1c1e;--fD:#fff;--fA:#f5f5f6;--sD:#7d1039;--sA:#56565b;--cD:#a8174f;--cA:#8e8e93;--sur:#fff;--favF:#e0e0e2;--favH:#a8174f;--favT:#fff;--favD:#a8174f;--favA:#5d5d62;--labD:#a8174f;--labA:#5d5d62;--favI:#1c1c1e;--jcAcc:#a8174f;--jcAccT:#fff;--jcPas:#f6dce6;--jcPasT:#a8174f;--jcPasA:#e3e3e5;--jcPasAT:#48484c;--jcO:#a8174f;--sBonj:#a8174f;--sBarre:#fff;--sAff:#f6dce6;--sAffT:#a8174f;--tA:#a8174f;--tAT:#fff;--tB:#8e8e93;--tBT:#fff;--tAF:#efeff0;--tAH:#cfcfd2;--tAFT:#48484c;--retard:#c0392b;--ombre:0 1px 3px rgba(0,0,0,.07),0 8px 24px rgba(0,0,0,.09)}
+html.t-res.t-res.t-res.t-res.t-res.nuit{color-scheme:dark;--bg:#151517;--card:#242427;--ink:#fff;--gris:#b0b0b6;--bleu:#d4396f;--vert:#a1a1a7;--bvnF:#242427;--bvnT:#fff;--fD:#2c2c30;--fA:#28282b;--sD:#ffc0d2;--sA:#dadadd;--cD:#d4396f;--cA:#8e8e93;--sur:#fff;--favF:#222225;--favH:#a8174f;--favT:#fff;--favD:#ff8fae;--favA:#d1d1d5;--labD:#ff9fbb;--labA:#d1d1d5;--favI:#fff;--jcAcc:#d4396f;--jcAccT:#fff;--jcPas:#4a1d2e;--jcPasT:#ff9fbb;--jcPasA:#333336;--jcPasAT:#e5e5e8;--jcO:#ff8fae;--sBonj:#fff;--sBarre:#0f0f10;--sAff:#4a1d2e;--sAffT:#ff9fbb;--tA:#d4396f;--tAT:#fff;--tB:#a1a1a7;--tBT:#151517;--tAF:#28282b;--tAH:#56565b;--tAFT:#fff;--retard:#ffb0c4;--ombre:0 1px 3px rgba(0,0,0,.3),0 10px 28px rgba(0,0,0,.35)}
+html.t-res.t-res.t-res.t-res.t-res .bvn p{color:var(--sBonj)}html.t-res.t-res.t-res.t-res.t-res .bvn h1 .o{color:var(--jcO)}
+html.t-res.t-res.t-res.t-res.t-res .nte .fav{color:var(--favT)}
+html.t-res.t-res.t-res.t-res.t-res #favsA .nte{--favF:var(--tAF);--favH:var(--tAH);--favT:var(--tAFT)}
+html.t-res.t-res.t-res.t-res.t-res .nte .li u,html.t-res.t-res.t-res.t-res.t-res #gare .D .q.o{background:var(--tA);color:var(--tAT)}html.t-res.t-res.t-res.t-res.t-res .nte .A .li u,html.t-res.t-res.t-res.t-res.t-res #gare .A .q.o{background:var(--tB);color:var(--tBT)}
+html.t-res.t-res.t-res.t-res.t-res .nte .D .li i{color:var(--favD)}html.t-res.t-res.t-res.t-res.t-res .nte .A .li i{color:var(--favA)}
+html.t-res.t-res.t-res.t-res.t-res .barre{background:var(--sBarre)}
+html.t-res.t-res.t-res.t-res.t-res .barre .pages button,html.t-res.t-res.t-res.t-res.t-res .barre .pages button.on{color:var(--ink)}html.t-res.t-res.t-res.t-res.t-res .barre .pages button.on{color:var(--jcPasT)}html.t-res.t-res.t-res.t-res.t-res .barre .pages [data-p="1"].A{color:var(--jcPasAT)}
+html.t-res.t-res.t-res.t-res.t-res .pastille{background:var(--jcPas)}html.t-res.t-res.t-res.t-res.t-res .pastille.A{background:var(--jcPasA)}
+html.t-res.t-res.t-res.t-res.t-res .barre .pages .loupe,html.t-res.t-res.t-res.t-res.t-res .barre .pages .loupe.on,html.t-res.t-res.t-res.t-res.t-res .barre #cherche,html.t-res.t-res.t-res.t-res.t-res .rechH svg,html.t-res.t-res.t-res.t-res.t-res .traj .ac button.valide{background:var(--tA);color:var(--tAT);box-shadow:none}
+html.t-res.t-res.t-res.t-res.t-res .rechH input:focus,html.t-res.t-res.t-res.t-res.t-res .rechH input:focus-visible,html.t-res.t-res.t-res.t-res.t-res .traj select:focus,html.t-res.t-res.t-res.t-res.t-res .traj button:focus-visible,html.t-res.t-res.t-res.t-res.t-res #numI:focus{box-shadow:0 0 0 2px var(--tA)}
+html.t-res.t-res.t-res.t-res.t-res .modes [aria-checked=true]{background:var(--jcPas);box-shadow:inset 0 0 0 2px var(--tA),var(--ombre)}html.t-res.t-res.t-res.t-res.t-res .modes [aria-checked=true] b::before{box-shadow:inset 0 0 0 6px var(--tA)}
+html.t-res.t-res.t-res.t-res.t-res .pave .aff{background:var(--sAff);color:var(--sAffT)}html.t-res.t-res.t-res.t-res.t-res .tou [data-k=ok]{background:var(--tA);color:var(--tAT)}html.t-res.t-res.t-res.t-res.t-res .tou [data-k=x]{color:var(--sAffT)}
+html.t-res.t-res.t-res.t-res.t-res #gare [aria-pressed=true]#bD{background:var(--tA);color:var(--tAT)}html.t-res.t-res.t-res.t-res.t-res #gare [aria-pressed=true]#bA{background:var(--tB);color:var(--tBT)}
+html.t-res.t-res.t-res.t-res.t-res .traj .arrets .mo,html.t-res.t-res.t-res.t-res.t-res .traj .arrets .de{background:var(--jcPas)}html.t-res.t-res.t-res.t-res.t-res .traj .arrets em{color:var(--sAffT)}
+html.t-res.t-res.t-res.t-res.t-res .bvn .tv img{content:url(rames/accueil-reseau.png)}html.t-res.t-res.t-res.t-res.t-res .barre .pages [data-p="0"] img{content:url(nav-accueil-reseau.png)}
+html.t-res.t-res.t-res.t-res.t-res .iso .isoT{content:url(rames/iso/train-reseau.png);--w:581.0px;--ax:11.0px;--ay:297.5px}
+/* Opérateur : choix TGV / TER / OUIGO et fiche de composition */
+.opS{display:flex;width:fit-content;margin-top:8px;padding:3px;border-radius:18px;background:color-mix(in srgb,var(--jcAcc,#057cc5) 12%,transparent)}
+.opS button{padding:7px 14px;border-radius:15px;font-size:14px;font-weight:600;color:var(--jcAcc,#057cc5);transition:background-color .2s,color .2s}
+.opS [aria-pressed=true]{background:var(--jcAcc,#057cc5);color:var(--jcAccT,#fff)}
+.modes [data-mode=operateur]:not([aria-checked=true]) .opS{display:none}
+.compo{display:grid;gap:14px;margin-top:16px;padding-top:16px;border-top:1px solid color-mix(in srgb,var(--gris) 22%,transparent)}
+.compo h2{font-size:17px;font-weight:600;margin:0}
+.compo .lg{display:grid;gap:6px}.compo .lg>span{font-size:13px;color:var(--gris);font-weight:500}
+.compo .ch{display:flex;flex-wrap:wrap;gap:6px}
+.compo .ch button{padding:9px 14px;border-radius:18px;font-size:14px;font-weight:500;background:color-mix(in srgb,var(--ink) 7%,transparent);color:var(--ink)}
+.compo .ch [aria-pressed=true]{background:var(--tA,var(--bleu));color:var(--tAT,#fff);font-weight:600}
+.compo input{height:44px;border-radius:14px;padding:0 14px;font-size:16px;background:color-mix(in srgb,var(--ink) 7%,transparent);color:var(--ink);border:0;width:100%;box-sizing:border-box;font-variant-numeric:tabular-nums}
+.compo .deux{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.compo .ok{font-size:13px;color:var(--gris)}.compo{min-width:0;max-width:100%}.compo .deux{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}.compo .nbR{display:grid;grid-template-columns:1fr 1fr;padding:3px;border-radius:20px;background:color-mix(in srgb,var(--ink) 7%,transparent);gap:3px}.compo .nbR button{background:none;padding:10px;text-align:center;justify-content:center}.compo .nbR [aria-pressed=true]{background:var(--tA,var(--bleu))}.compo .seH{font-size:13px;color:var(--gris);margin:0;line-height:1.4}.compo .seH.at{color:var(--retard,#c0392b)}.compo .rB{box-sizing:border-box;width:100%;border:0;margin:0;padding:14px;border-radius:18px;background:color-mix(in srgb,var(--ink) 4%,transparent);display:grid;gap:12px;min-width:0}.compo .rB legend{float:left;width:100%;padding:0;font-size:15px;font-weight:600}.compo .rB .deux label{min-width:0}
+#rame .nR{display:flex!important;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--gris);margin-top:6px}#rame .nR b{color:var(--ink)}
+#rame .rameI{font-size:14px;color:var(--gris);margin:2px 0 10px}#rame .sensI{font-size:13px;color:var(--gris);margin:6px 0 0}
+
+#rame :is(.nR,.rameI,.sensI,.compo){flex:1 1 100%;margin-right:12px}
+html.t-res.t-res.t-res.t-res.t-res :is(.act .ac .pr,#ptS:not([aria-pressed=true])){background:var(--tA);color:var(--tAT)}
+.compo .ok{color:var(--gris)!important}
+.compo .valC{display:flex;align-items:center;justify-content:center;text-align:center;height:52px;border-radius:26px;background:var(--tA,var(--bleu));color:var(--tAT,#fff);font-size:16px;font-weight:600;width:100%}
+.compo .glisse{--p:0;position:relative;height:56px;border-radius:28px;background:color-mix(in srgb,var(--tA,var(--bleu)) calc(14% + var(--p)*60%),var(--card));display:flex;align-items:center;justify-content:center;touch-action:none;user-select:none;overflow:hidden}
+.compo .glisse span{font-size:15px;font-weight:600;color:var(--tA,var(--bleu));opacity:calc(1 - var(--p)*1.4);padding-left:40px}
+.compo .glisse i{position:absolute;left:4px;top:4px;width:48px;height:48px;border-radius:24px;background:var(--tA,var(--bleu));color:var(--tAT,#fff);display:grid;place-items:center;cursor:grab;box-shadow:0 2px 8px #0003}
 </style>
 </head>
 <body>
@@ -871,6 +913,7 @@ a.recharge{color:inherit;text-decoration:none}
   <button type="button" role="radio" data-mode="voyageur"><b>Voyageurs</b><span>L’application vous prévient pour votre montée et votre descente en gare.</span></button>
   <div role="radio" tabindex="0" data-mode="expert"><b>Expert du train</b><span>Vous n’avez qu’à entrer le numéro du train : le reste, vous connaissez.</span><small class="rameL">Mettez Wagon aux couleurs de votre rame :</small><div class="rameS" role="group" aria-label="Couleurs de la rame"><button type="button" data-rame="m" aria-pressed="false"><i style="background:#8c1d40"></i>TGV INOUI M</button><button type="button" data-rame="sud" aria-pressed="false"><i style="background:#fd6c0f"></i>TGV Sud-Est</button><button type="button" data-rame="poste" aria-pressed="false"><i style="background:#f7d44c"></i>TGV La Poste</button><button type="button" data-rame="ouigo" aria-pressed="false"><i style="background:#0096d6"></i>TGV OUIGO</button></div></div>
   <div role="radio" tabindex="0" data-mode="junior"><b>Junior &amp; Cie</b><span>Réveil 1 h avant le train, alerte à chaque arrivée à quai.</span><div class="roleS" role="group" aria-label="Rôle chez Junior &amp; Cie"><button type="button" data-sous="animateur" title="Suivez votre train du début jusqu’à la fin" aria-pressed="false">Animateur</button><button type="button" data-sous="superviseur" title="Suivez vos différents trains de la journée" aria-pressed="false">Superviseur</button></div><small class="roleD"></small></div>
+  <div role="radio" tabindex="0" data-mode="operateur"><b>Opérateur</b><span class="opD">Renseignez la composition des trains : type de rame, sens des voitures, rames attelées et leurs numéros.</span></div>
  </div>
  <h2 class="regT">Couleurs</h2>
  <div class="modes couleurs" role="radiogroup" aria-label="Couleurs">
@@ -1239,8 +1282,8 @@ const AVANT=20; // minutes avant l'arrivée pour prévenir
 // mode : « junior » (Junior & Cie : toutes les gares, réveil 1 h avant, trains dès la veille) ou « voyageur » (montée et descente choisies)
 // « expert » (Expert du train : pavé du numéro, toutes les gares, alerte à chaque arrivée, sans réveil)
 let RAME='m';try{const r=localStorage.getItem('voies.rame');if(/^(sud|poste|ouigo|m)$/.test(r))RAME=r}catch{}
-let MODE='voyageur';try{const m=localStorage.getItem('voies.mode');MODE=m=='junior'||m=='expert'?m:'voyageur'}catch{} // Voyageurs par défaut
-const junior=()=>MODE=='junior',voyageur=()=>MODE=='voyageur';
+let MODE='voyageur';try{const m=localStorage.getItem('voies.mode');MODE=m=='junior'||m=='expert'||m=='operateur'?m:'voyageur'}catch{} // Voyageurs par défaut
+const junior=()=>MODE=='junior',voyageur=()=>MODE=='voyageur',operateur=()=>MODE=='operateur';let OPR='tgv';try{OPR=localStorage.getItem('voies.op')||'tgv'}catch{}
 // Junior & Cie : animateur (un train) ou superviseur (plusieurs trains, jusqu'à 10)
 let SOUS='animateur';try{if(localStorage.getItem('voies.role')=='superviseur')SOUS='superviseur'}catch{}
 const superviseur=()=>MODE=='junior'&&SOUS=='superviseur',SUP_MAX=10;
@@ -1255,13 +1298,13 @@ document.querySelector('.recharge').onclick=async e=>{const b=e.currentTarget;b.
  try{await fetch(location.pathname,{cache:'reload'})}catch{}
  location.replace(location.pathname+'?maj='+Date.now()+'#reglages')};
 if(/[?&]maj=/.test(location.search))history.replaceState(null,'',location.pathname+location.hash);
-function majModes(){document.querySelectorAll('.modes [data-mode]').forEach(b=>b.setAttribute('aria-checked',b.dataset.mode==MODE));const r=document.documentElement;r.classList.toggle('jc',MODE=='junior');r.classList.toggle('jcSup',superviseur());document.querySelectorAll('.roleS [data-sous]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sous==SOUS));{const d=document.querySelector('.roleD');if(d)d.textContent=SOUS=='superviseur'?'Suivez vos différents trains de la journée.':'Suivez votre train du début jusqu’à la fin.'}r.classList.toggle('vo',MODE=='voyageur');r.classList.toggle('ex',MODE=='expert');for(const k of['sud','poste','ouigo','m'])r.classList.toggle('t-'+k,MODE=='expert'&&RAME==k);document.querySelectorAll('.rameS [data-rame]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.rame==RAME))}
+function majModes(){document.querySelectorAll('.modes [data-mode]').forEach(b=>b.setAttribute('aria-checked',b.dataset.mode==MODE));const r=document.documentElement;r.classList.toggle('jc',MODE=='junior');r.classList.toggle('jcSup',superviseur());document.querySelectorAll('.roleS [data-sous]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sous==SOUS));{const d=document.querySelector('.roleD');if(d)d.textContent=SOUS=='superviseur'?'Suivez vos différents trains de la journée.':'Suivez votre train du début jusqu’à la fin.'}r.classList.toggle('vo',MODE=='voyageur');r.classList.toggle('ex',MODE=='expert');for(const k of['sud','poste','ouigo','m'])r.classList.toggle('t-'+k,MODE=='expert'&&RAME==k);r.classList.toggle('op',MODE=='operateur');r.classList.toggle('t-res',MODE=='operateur');document.querySelectorAll('.opS [data-op]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.op==OPR));document.querySelectorAll('.rameS [data-rame]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.rame==RAME))}
 // couleurs : automatique, clair ou sombre
 function majTheme(){let t='auto';try{t=localStorage.getItem('voies.theme')||'auto'}catch{}document.querySelectorAll('.couleurs [data-theme]').forEach(b=>b.setAttribute('aria-checked',b.dataset.theme==t))}
 document.querySelector('.couleurs').onclick=e=>{const b=e.target.closest('[data-theme]');if(!b)return;try{localStorage.setItem('voies.theme',b.dataset.theme)}catch{}majTheme();nuit()};majTheme();
 document.querySelector('.roleS').onclick=e=>{const b=e.target.closest('[data-sous]');if(!b)return;e.stopPropagation();SOUS=b.dataset.sous;MODE='junior';try{localStorage.setItem('voies.role',SOUS);localStorage.setItem('voies.mode',MODE)}catch{}majModes();if(suis){suis.mode=MODE;garde();dessine?.()}majSup?.()};
 document.querySelector('.rameS').onclick=e=>{const b=e.target.closest('[data-rame]');if(!b)return;e.stopPropagation();RAME=b.dataset.rame;MODE='expert';try{localStorage.setItem('voies.rame',RAME);localStorage.setItem('voies.mode',MODE)}catch{}majModes();if(suis){suis.mode=MODE;garde()}nuit?.()};
-document.querySelector('.modes [data-mode=expert]').onkeydown=document.querySelector('.modes [data-mode=junior]').onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();e.currentTarget.click()}};
+document.querySelector('.modes [data-mode=expert]').onkeydown=document.querySelector('.modes [data-mode=junior]').onkeydown=document.querySelector('.modes [data-mode=operateur]').onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();e.currentTarget.click()}};
 document.querySelector('.modes').onclick=e=>{const b=e.target.closest('[data-mode]');if(!b)return;MODE=b.dataset.mode;try{localStorage.setItem('voies.mode',MODE)}catch{}majModes();if(suis){suis.mode=MODE;garde();dessine?.()}};majModes();
 let suis=null,noms=null;try{suis=JSON.parse(localStorage.getItem('voies.suivi'))}catch{}
 if(suis){const el=$('suivi');el.hidden=false;el.className='fi att ter';el.innerHTML='<p class="g">Chargement du trajet</p>'}
@@ -1513,7 +1556,7 @@ function cacheCarte(){rame3=null;vues();$('carte').hidden=true;$('vt').classList
 addEventListener('resize',()=>{if(T&&dernier)carte(...dernier)});
 
 /* ---------- la rame : dessins du dossier rames/ ---------- */
-const RAMES={pse:['TGV Sud-Est','tgv-pse',4424,145],ouigo:['OUIGO Duplex','ouigo-duplex',6789,150],duplex:['TGV Duplex','inoui-duplex',6752,150],reseau:['TGV Réseau','inoui-reseau',6670,145],ic:['Intercités','intercites',3690,145]};
+const RAMES={pse:['TGV Sud-Est','tgv-pse',4424,145],ouigo:['OUIGO Duplex','ouigo-duplex',6789,150],duplex:['TGV EuroDuplex — Océane','inoui-duplex',6752,150],reseau:['TGV Réseau — Lacroix','inoui-reseau',6670,145],ic:['Intercités','intercites',3690,145],m:['TGV M — Nouvelle Génération','tgv-m',6752,150]};
 // deux secondes après l'ouverture, puis toutes les dix secondes, la rame entière passe au bord de la fiche, vers l'est ou vers l'ouest selon la destination
 let passeT=null,minuteur=0;
 function finPasse(){clearTimeout(minuteur);passeT=null;$('passe').innerHTML=''}
@@ -1533,7 +1576,54 @@ function rameDe(t,n=T){if(SECRET)return'pse';const g=type(n,t.p);if(g=='OUIGO')r
  if(/paris est/.test(v)&&!/strasbourg|metz|luxembourg|colmar/.test(v))return'reseau';return'duplex'}
 // rame choisie à la main pour un numéro (la SNCF ne publie pas la rame du jour) : gardée sur l'appareil
 let RAMEMAIN={};try{RAMEMAIN=JSON.parse(localStorage.getItem('voies.rames'))||{}}catch{}
-const rameDe2=(t,n)=>!SECRET&&RAMEMAIN[n]&&RAMES[RAMEMAIN[n]]?RAMEMAIN[n]:rameDe(t,n);
+// composition saisie en mode Opérateur : type de rame, sens des voitures, rames attelées et numéros (gardée sur l'appareil)
+const jourP=()=>paris(new Date()).slice(0,10); // la composition vaut pour la journée
+let COMPO={};try{COMPO=JSON.parse(localStorage.getItem('voies.compo'))||{};for(const k in COMPO)if(COMPO[k]?.d!=jourP())delete COMPO[k]}catch{}
+let BROU={},CONF=''; // brouillon de composition, pas encore validé
+const gardeCompo=()=>{try{localStorage.setItem('voies.compo',JSON.stringify(COMPO))}catch{}};
+/* ---- partage des compositions entre tous les appareils : Firebase (Firestore), document compos/<jour>_<train> ---- */
+const FB_CONFIG={apiKey:'AIzaSyAiT6GwPUKkfpW4h1IEqevZ_VHrx38GA1w',authDomain:'wagon-fr.firebaseapp.com',projectId:'wagon-fr',storageBucket:'wagon-fr.firebasestorage.app',messagingSenderId:'874485763677',appId:'1:874485763677:web:fb4575c6d42fbc21d6c7b4'}; // à remplir avec la configuration web du projet Firebase : {apiKey:'…',authDomain:'…',projectId:'…',appId:'…'}
+let fb=null,fbVu='',fbStop=null,fbErr='';
+async function fbPret(){if(!FB_CONFIG)return null;if(fb)return fb;const B='https://www.gstatic.com/firebasejs/10.12.2/';const[A,F,U]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-firestore.js'),import(B+'firebase-auth.js')]);const app=A.initializeApp(FB_CONFIG);fb={F,U,db:F.getFirestore(app),auth:U.getAuth(app)};return fb}
+function compoEcoute(n){if(!FB_CONFIG||!n||fbVu==n)return;fbVu=n;fbStop?.();fbStop=null;fbPret().then(f=>{if(!f||fbVu!=n)return;fbStop=f.F.onSnapshot(f.F.doc(f.db,'compos',jourP()+'_'+n),d=>{const x=d.data();if(x){const{maj,n:_n,...c}=x;COMPO[n]=c}else delete COMPO[n];gardeCompo();if(T==n){rameVue='';const t=tous?.trains?.[n];if(t){rame(t);if(dernier)carte(...dernier)}}},e=>console.warn('partage',e))}).catch(e=>console.warn('partage',e))}
+// accès Opérateur : le mode est ouvert à tous, mais modifier une composition demande un code.
+// Avec Firebase, le code est vérifié par le serveur (document config/acces, illisible depuis le site) ; sans Firebase, code de test local.
+const OP_TEST='wagon';let OPOK=true; // écriture ouverte à tous (pas de code) : mettre false pour réactiver le code
+async function opDebloque(code){code=String(code||'').trim();if(!code)return false;
+ if(!FB_CONFIG){OPOK=code==OP_TEST}else{try{const f=await fbPret();if(!f.auth.currentUser)await f.U.signInAnonymously(f.auth);await f.F.setDoc(f.F.doc(f.db,'operateurs',f.auth.currentUser.uid),{code,quand:f.F.serverTimestamp()});OPOK=true}catch(e){console.warn('code',e);OPOK=false}}
+ try{localStorage.setItem('voies.opok',OPOK?'1':'0')}catch{}return OPOK}
+async function compoEnvoie(n){if(!FB_CONFIG)return;try{const f=await fbPret();if(!f.auth.currentUser)await f.U.signInAnonymously(f.auth);const r=f.F.doc(f.db,'compos',jourP()+'_'+n),c=COMPO[n];if(!c||Object.keys(c).filter(k=>k!='d').length==0)await f.F.deleteDoc(r);else await f.F.setDoc(r,{...c,n:String(n),d:jourP(),maj:f.F.serverTimestamp()});fbErr=''}catch(e){console.warn('partage',e);fbErr=e.code?String(e.code).replace('auth/','').replace('firestore/',''):'connexion impossible';const p=document.querySelector('.compo [data-etat]');if(p)p.textContent='Partage indisponible : '+fbErr+'. Enregistré sur cet appareil.'}}
+const INFO_RAME={reseau:'8 voitures · 361 places (108 en 1ʳᵉ, 253 en 2ⁿᵈᵉ)',duplex:'8 voitures · 556 places (158 en 1ʳᵉ, 398 en 2ⁿᵈᵉ)',m:'9 voitures · 573 places (jusqu’à 740)'};
+// parc TGV (fin 2026) : la série se reconnaît au numéro de rame ; f = dessin utilisé, p = places, ok = utilisable par la SNCF en France
+const SERIES=[
+ {n:'TGV M (Avelia Horizon)',f:'m',p:573,v:9,u:'Inoui Paris – Marseille',r:[[1000,1199]],ok:1},
+ {n:'Euroduplex 2N2 3UFC Océane',f:'duplex',p:556,c:[158,398],u:'Inoui, surtout Atlantique',r:[[826,865],[867,893]],ok:1},
+ {n:'Euroduplex 2N2 3UA Allemagne',f:'duplex',p:510,u:'Inoui Est, Allemagne, Luxembourg',r:[[4701,4715]],ok:1},
+ {n:'Euroduplex 2N2 3UA Lyria',f:'duplex',p:510,u:'Lyria, France – Suisse',r:[[4716,4730]],ok:1},
+ {n:'Euroduplex 2N2 3UH Hispanique',f:'duplex',p:510,u:'Inoui, dont Paris – Barcelone',r:[[801,806]],ok:1},
+ {n:'Euroduplex 2N2 3UF France',f:'duplex',p:510,u:'Inoui',r:[[823,825]],ok:1},
+ {n:'Euroduplex 2N2 Ouigo España',f:'duplex',p:510,u:'Ouigo España',r:[[807,822]],x:'Rame de Ouigo España, pas utilisée en France.'},
+ {n:'Duplex Dasye Ouigo',f:'ouigo',p:644,u:'Ouigo France',r:[[760,797]],ok:1},
+ {n:'Duplex Dasye Inoui',f:'duplex',p:509,c:[181,328],u:'Inoui',r:[[710,720]],ok:1},
+ {n:'P-Duplex Inoui',f:'duplex',p:556,c:[158,398],u:'Inoui',r:[[721,732]],ok:1},
+ {n:'P-Duplex Ouigo Tango',f:'ouigo',p:653,u:'Ouigo France',r:[[733,739]],ok:1},
+ {n:'Duplex E « Océane-Like »',f:'duplex',p:556,c:[158,398],u:'Inoui, Sud-Est et Atlantique',r:[[262,289]],ok:1},
+ {n:'NéoDuplex',f:'duplex',p:509,c:[181,328],u:'Inoui',r:[[290,297],[231,240],[242,254],[256,261]],ok:1},
+ {n:'Duplex RNAI',f:'duplex',p:509,c:[181,328],u:'Inoui',r:[[201,218],[223,226],[241,241]],ok:1},
+ {n:'TGV Atlantique RITA',f:'reseau',p:459,c:[102,357],v:10,u:'Inoui, façade Atlantique',r:[[340,405]],ok:1,x:'Série sur le départ : remplacée par des Duplex Océane d’ici 2028.'},
+ {n:'TGV Réseau bicourant',f:'reseau',p:361,c:[108,253],u:'Inoui',r:[[501,514],[535,550],[560,599]],ok:1,x:'Série en cours de retrait.'},
+ {n:'TGV Réseau tricourant Belgique',f:'reseau',p:361,c:[108,253],u:'Inoui, province – Bruxelles',r:[[4510,4529],[4551,4551]],ok:1,x:'Fin de vie prévue entre 2026 et 2028.'},
+ {n:'TGV Réseau tricourant Italie',f:'reseau',p:361,c:[108,253],u:'Inoui, Paris – Lyon – Turin – Milan',r:[[4501,4506]],ok:1,x:'Fin de vie prévue entre 2026 et 2027.'},
+ {n:'IRIS 320',f:'reseau',u:'Contrôle des voies',r:[[4530,4530]],x:'Train laboratoire : pas de voyageurs.'},
+ {n:'Réseau PBA (ex-Thalys)',f:'reseau',p:377,u:'Eurostar',r:[[4532,4540]],x:'Rame du groupe Eurostar.'},
+ {n:'PBKA (ex-Thalys)',f:'reseau',p:377,u:'Eurostar',r:[[4301,4307],[4321,4322],[4331,4332],[4341,4346]],x:'Rame du groupe Eurostar.'},
+ {n:'TGV POS',f:'reseau',p:360,r:[[4401,4419]],x:'Plus en service depuis mai 2026.'},
+ {n:'TGV Réseau-Duplex',f:'duplex',p:515,r:[[601,619]],x:'Plus en service depuis mai 2026.'},
+ {n:'TGV Sud-Est',f:'pse',p:350,r:[[1,118]],x:'Plus en service depuis 2019.'}];
+const serieDe=n=>{const v=parseInt(String(n||'').replace(/\D/g,''),10);return isNaN(v)?null:SERIES.find(x=>x.r.some(([a,b])=>v>=a&&v<=b))||null};
+const ligneSerie=x=>x?[x.n,x.v||(x.f=='m'?9:8)?`${x.v||(x.f=='m'?9:8)} voitures`:'',x.p?`${x.p} places${x.c?` (${x.c[0]} en 1ʳᵉ, ${x.c[1]} en 2ⁿᵈᵉ)`:''}`:''].filter(Boolean).join(' · '):'';
+const TYPES_OP={tgv:['duplex','reseau','m'],ouigo:['ouigo'],ter:['Régiolis','Régio 2N','AGC','TER 2N NG','Z 2N','X 73500']};
+const rameDe2=(t,n)=>!SECRET&&RAMES[serieDe(COMPO[n]?.n1)?.f]?serieDe(COMPO[n].n1).f:!SECRET&&RAMES[COMPO[n]?.k]?COMPO[n].k:!SECRET&&RAMEMAIN[n]&&RAMES[RAMEMAIN[n]]?RAMEMAIN[n]:rameDe(t,n);
 // unité multiple : deux rames attelées ont chacune leur numéro, avec les mêmes heures aux mêmes gares
 let umIdx=null,umDe_=null;
 function umDe(n,t){if(!tous||!t?.ar)return[];if(umDe_!=tous){umDe_=tous;umIdx=new Map();for(const[k,x]of Object.entries(tous.trains)){if(!/^(highSpeedRail|longDistance)$/.test(x.p)&&!/TGV|OUIGO/.test(marques?.[k]||''))continue;for(const a of x.ar||[]){if(a.x||a.d==null)continue;const c=a.s+'@'+a.d;(umIdx.get(c)||umIdx.set(c,[]).get(c)).push(k)}}}
@@ -1543,13 +1633,38 @@ function umDe(n,t){if(!tous||!t?.ar)return[];if(umDe_!=tous){umDe_=tous;umIdx=ne
   // jusqu'où ensemble : la dernière gare commune (le train peut arriver ensemble au terminus)
   const fin=t2?.ar?.find(x=>x.s==t.ar[der].s&&x.a==t.ar[der].a)?der:t.ar.indexOf(b)+1<=der?t.ar.indexOf(b)+1:der;
   return{n:v.n,t:t2,de:a.s,a:t.ar[fin].s,tout:v.q[0]==0&&fin==der}})}
-function rame(t){const el=$('rame'),k=t?rameDe2(t,T):'',um=t&&k?umDe(T,t):[],vue=k&&T+k+um.map(u=>u.n+rameDe2(u.t,u.n)).join();if(vue==rameVue)return;rameVue=vue;el.hidden=!k;if(!k){el.innerHTML='';return}
+function rame(t){compoEcoute(T);const el=$('rame'),C=COMPO[T]||{},k=t?rameDe2(t,T):'',um=t&&k&&!C.um?umDe(T,t):[],op=operateur()&&!!t,vue=(k||op)&&T+k+um.map(u=>u.n+rameDe2(u.t,u.n)).join()+MODE+OPR+OPOK+JSON.stringify(C)+JSON.stringify(BROU[T]||null)+(CONF==T);if(vue==rameVue)return;rameVue=vue;el.hidden=!k&&!op;if(!k&&!op){el.innerHTML='';return}
  const img=(c,n)=>{const[nm,f,w,h]=RAMES[c];return`<img src="rames/${f}.png" width="${w}" height="${h}" alt="Dessin d’une rame ${nm}${n?' (train '+esc(n)+')':''}" draggable="false">`};
- const choix=type(T,t.p)=='TGV INOUI'&&!SECRET?`<label class="rameC">Ce n’est pas la bonne rame ?<select aria-label="Rame de ce train">${['duplex','reseau'].map(c=>`<option value="${c}"${c==k?' selected':''}>${RAMES[c][0]}</option>`).join('')}</select></label>`:'';
- const um1=um[0],k2=um1?rameDe2(um1.t,um1.n):'',inoui=type(T,t.p)=='TGV INOUI'&&!SECRET,main=!!RAMEMAIN[T];
- el.innerHTML=`<h2>${um1?`2 rames attelées`:inoui&&!main?`Rame probable : ${RAMES[k][0]}`:RAMES[k][0]}</h2><div class="voie" tabindex="0" role="group" aria-label="Rame à faire défiler">${img(k)}${um1&&RAMES[k2]?`<span class="att" aria-hidden="true"></span>${img(k2,um1.n)}`:''}</div>
-  ${um1?`<p class="umI">Unité multiple : ce train roule attelé au <b>${esc(type(um1.n,um1.t?.p))} ${esc(um1.n)}</b>${um1.t?.dn?` (vers ${esc(nom(um1.t.dn))})`:''}${um1.tout?' sur tout le trajet':`, de ${esc(nomGare(+um1.de,t)||'')} à ${esc(nomGare(+um1.a,t)||'')}`}. ${inoui?' Types de rame probables, à vérifier sur le quai ; l’ordre':' L’ordre'} des deux rames n’est pas publié.</p>`:inoui&&!main?'<p class="umI">À vérifier sur le quai : la SNCF ne publie pas la rame du jour.</p>':''}${choix}`;
- const sel=el.querySelector('select');if(sel)sel.onchange=()=>{RAMEMAIN[T]=sel.value;try{localStorage.setItem('voies.rames',JSON.stringify(RAMEMAIN))}catch{}rameVue='';rame(t)}}
+ const inoui=type(T,t.p)=='TGV INOUI'&&!SECRET,main=!!RAMEMAIN[T]||!!C.k,ter=C.k&&!RAMES[C.k]?C.k:'';
+ const choix=inoui&&!op?`<label class="rameC">Ce n’est pas la bonne rame ?<select aria-label="Rame de ce train">${['duplex','reseau'].map(c=>`<option value="${c}"${c==k?' selected':''}>${RAMES[c][0]}</option>`).join('')}</select></label>`:'';
+ // deux rames : saisies par l'opérateur, sinon devinées (même horaire qu'un autre train)
+ const S1=serieDe(C.n1),S2=C.um?serieDe(C.n2):null,um1=um[0],k2=C.um?(RAMES[S2?.f]?S2.f:RAMES[C.k2]?C.k2:k):um1?rameDe2(um1.t,um1.n):'',deux=C.um||!!um1,inv=false;
+ const titre=ter?ter:!k?'Rame inconnue':C.um?'2 rames attelées':um1?'2 rames attelées':inoui&&!main?`Rame probable : ${RAMES[k][0]}`:RAMES[k][0];
+ const dessin=k?`<div class="voie" tabindex="0" role="group" aria-label="Rame à faire défiler">${inv&&deux&&RAMES[k2]?img(k2,'',inv)+'<span class="att" aria-hidden="true"></span>'+img(k,'',inv):img(k,'',inv)+(deux&&RAMES[k2]?`<span class="att" aria-hidden="true"></span>${img(k2,um1?.n,inv)}`:'')}</div>`:'';
+ const r1=(n,v)=>n||v?`<span>${n?`Rame <b>${esc(n)}</b>`:''}${n&&v?' · ':''}${v?`voiture <b>${esc(v)}</b> en tête`:''}</span>`:'',nums=C.n1||C.v1||C.n2||C.v2?`<p class="nR">${r1(C.n1,C.v1)}${C.um?r1(C.n2,C.v2):''}</p>`:'';
+ const sens='';
+ const info=um1&&!C.um?`<p class="umI">Unité multiple : ce train roule attelé au <b>${esc(type(um1.n,um1.t?.p))} ${esc(um1.n)}</b>${um1.t?.dn?` (vers ${esc(nom(um1.t.dn))})`:''}${um1.tout?' sur tout le trajet':`, de ${esc(nomGare(+um1.de,t)||'')} à ${esc(nomGare(+um1.a,t)||'')}`}. ${inoui?' Types de rame probables, à vérifier sur le quai ; l’ordre':' L’ordre'} des deux rames n’est pas publié.</p>`:inoui&&!main?'<p class="umI">À vérifier sur le quai : la SNCF ne publie pas la rame du jour.</p>':'';
+ const gT=type(T,t.p),liste=TYPES_OP[gT=='OUIGO'?'ouigo':/TER/.test(gT)?'ter':'tgv'],nomT=c=>({duplex:'Rame Duplex',reseau:'Rame Réseau',m:'Rame M'})[c]||(RAMES[c]?RAMES[c][0]:c),bt=(a,v,txt,on)=>`<button type="button" data-c="${a}" data-v="${esc(v)}" aria-pressed="${on}">${esc(txt)}</button>`;
+ const B=BROU[T]||C,modif=!!BROU[T]&&JSON.stringify(BROU[T])!=JSON.stringify(C),conf=modif&&CONF==T;
+ const inp=(c,lab,ph)=>`<label class="lg"><span>${lab}</span><input data-c="${c}" inputmode="numeric" autocomplete="off" value="${esc(B[c]||'')}" placeholder="${ph}"></label>`;
+ const bloc=(n,kk,c,nn,vv)=>{const se=serieDe(B[nn]);if(se&&RAMES[se.f])kk=se.f;return`<fieldset class="rB"><legend>${n}</legend><div class="lg"><span>Type de rame</span><div class="ch">${liste.map(x=>bt(c,x,nomT(x),kk==x)).join('')}</div></div><div class="deux">${inp(nn,'N° de rame','ex. 845')}${inp(vv,'N° de la 1ʳᵉ voiture','ex. 1')}</div>${B[nn]?`<p class="seH${se&&se.ok?'':' at'}">${se?`${esc(ligneSerie(se))}${se.u?` · ${esc(se.u)}`:''}${se.x?`<br>${esc(se.x)}`:''}`:'Numéro inconnu dans le parc TGV.'}</p>`:''}</fieldset>`};
+ const edit=op&&!OPOK?`<form class="compo verrou" onsubmit="return false"><h2>Composition du train ${esc(T)}</h2><p class="seH">Pour renseigner la composition des trains, entrez votre code opérateur.</p><div class="deux"><input data-code type="password" autocomplete="off" placeholder="Code opérateur" aria-label="Code opérateur"><div class="ch"><button type="button" data-valide aria-pressed="true">Valider</button></div></div><p class="seH at" data-err hidden>Code incorrect.</p></form>`:op?`<form class="compo" onsubmit="return false"><h2>Composition du train ${esc(T)}</h2>
+  <div class="ch nbR">${bt('um','0','1 rame',!B.um)}${bt('um','1','2 rames',!!B.um)}</div>
+  ${bloc(B.um?'Première rame':'La rame',B.k||k,'k','n1','v1')}
+  ${B.um?bloc('Seconde rame',B.k2||B.k||k,'k2','n2','v2'):''}
+  ${Object.keys(B).filter(k=>k!='d').length?`<div class="ch">${bt('x','1','Tout effacer',false)}</div>`:''}${modif?(conf?`<div class="glisse" role="slider" aria-label="Glisser pour confirmer" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0"><span>Glisser pour confirmer</span><i><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></i></div><div class="ch">${bt('annule','1','Annuler',false)}</div>`:`<button type="button" class="valC" data-c="valide" data-v="1">Valider la composition</button>`):''}<p class="ok" data-etat>${modif?'Modifications pas encore validées.':FB_CONFIG?(fbErr?'Partage indisponible : '+esc(fbErr)+'. Enregistré sur cet appareil.':'Partagé avec tous les utilisateurs de Wagon, pour aujourd’hui.'):'Enregistré sur cet appareil, pour aujourd’hui.'}</p></form>`:'';
+ const det=S1||S2?`<p class="rameI">${[S1,S2].filter(Boolean).map(ligneSerie).join('<br>')}${C.um&&S1?.p&&S2?.p?`<br><b>${S1.p+S2.p} places au total</b>`:''}</p>`:!ter&&k&&INFO_RAME[k]?`<p class="rameI">${C.um&&RAMES[k2]?`${INFO_RAME[k]}${k2!=k&&INFO_RAME[k2]?` + ${INFO_RAME[k2]}`:' par rame'}`:INFO_RAME[k]}</p>`:'';
+ el.innerHTML=`<h2>${esc(titre)}</h2>${det}${dessin}${nums}${sens}${op?'':info}${choix}${edit}`;
+ const sel=el.querySelector('select');if(sel)sel.onchange=()=>{RAMEMAIN[T]=sel.value;try{localStorage.setItem('voies.rames',JSON.stringify(RAMEMAIN))}catch{}rameVue='';rame(t)};
+ const fv=el.querySelector('.compo.verrou');if(fv){const go=async()=>{const ok=await opDebloque(fv.querySelector('[data-code]').value);if(ok){rameVue='';rame(t)}else fv.querySelector('[data-err]').hidden=false};fv.querySelector('[data-valide]').onclick=go;fv.querySelector('[data-code]').onkeydown=e=>{if(e.key=='Enter'){e.preventDefault();go()}};return}
+ const f=el.querySelector('.compo');if(f){f.onclick=e=>{const b=e.target.closest('button[data-c]');if(!b)return;const c=b.dataset.c,v=b.dataset.v,D={...(BROU[T]||COMPO[T]||{})};
+   if(c=='valide'){CONF=T}else if(c=='annule'){CONF='';delete BROU[T]}else{CONF='';if(c=='x'){for(const q in D)delete D[q]}else{if(c=='um')D.um=v=='1';else D[c]=v;if(!D.um){delete D.k2;delete D.n2;delete D.v2}}BROU[T]=D}rameVue='';rame(t)};
+  f.querySelectorAll('input').forEach(i=>i.onchange=()=>{const D={...(BROU[T]||COMPO[T]||{})};CONF='';const v=i.value.trim().slice(0,12);if(v)D[i.dataset.c]=v;else delete D[i.dataset.c];{const se=serieDe(v),c=i.dataset.c;if(se&&RAMES[se.f]&&(c=='n1'||c=='n2'))D[c=='n1'?'k':'k2']=se.f}BROU[T]=D;rameVue='';rame(t)});
+  const g=f.querySelector('.glisse');if(g){const k=g.querySelector('i');let x0=null,max=0;const fin=ok=>{x0=null;if(ok){const D={...BROU[T]};delete BROU[T];CONF='';if(Object.keys(D).filter(q=>q!='d').length){D.d=jourP();COMPO[T]=D}else delete COMPO[T];gardeCompo();compoEnvoie(T);rameVue='';rame(t);if(dernier)carte(...dernier)}else{k.style.transition='transform .25s';k.style.transform='';g.style.setProperty('--p',0)}};
+   k.onpointerdown=e=>{x0=e.clientX;max=g.clientWidth-k.offsetWidth-8;k.style.transition='none';k.setPointerCapture(e.pointerId)};
+   k.onpointermove=e=>{if(x0==null)return;const d=Math.max(0,Math.min(max,e.clientX-x0));k.style.transform=`translateX(${d}px)`;g.style.setProperty('--p',d/max)};
+   k.onpointerup=k.onpointercancel=e=>{if(x0==null)return;fin(e.clientX-x0>=max*.92)};
+   g.onkeydown=e=>{if(e.key=='Enter'||e.key=='ArrowRight')fin(true)}}}}
 
 /* ---------- page d'une gare ---------- */
 let G=null,open=null,data=null,trains=new Map(),liveAt=0,panne=false,prevuAt=0;
