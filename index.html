@@ -818,7 +818,7 @@ a.recharge{color:inherit;text-decoration:none}
 #vt #ar{background:var(--card);border-radius:24px;padding:4px 22px;gap:0;box-shadow:var(--ombre,none)}
 #vt #ar li{background:none;border-radius:0;box-shadow:none;padding:16px 0;border-top:1px solid color-mix(in srgb,var(--gris) 22%,transparent)}#vt #ar li:first-child{border-top:0}
 /* En direct : les boutons Suivre / Me prévenir juste sous les onglets */
-#vt .ong{order:-2}#vt #act{order:-1}#vt #fi{order:0}#vt #od{order:1}#vt #ar{order:2}#vt #rame,#vt #rameV{order:3}#vt #act .no{display:none}
+#vt .ong{order:-2}#vt #fi{padding-bottom:96px}#vt #act{margin:-86px 0 0;padding:0 24px;position:relative;z-index:2}#vt #fi{order:0}#vt #od{order:1}#vt #ar{order:2}#vt #rame,#vt #rameV{order:3}#vt #act{order:0}#vt #act .no{display:none}
 /* Suivre / Ne plus suivre : à côté du numéro du train, en haut */
 #pt .b3{display:flex;gap:8px;align-items:center}#pt .tete{column-gap:12px;grid-template-columns:48px minmax(0,1fr) auto!important}#pt .tete>h1{grid-column:2!important;grid-row:1!important}#pt .tete>.b3{grid-column:3;grid-row:1}#pt h1{max-width:100%;min-width:0;overflow:hidden;padding-left:18px!important;padding-right:18px!important}#pt h1 span{max-width:100%}
 #ptS{height:44px;padding:0 13px;border-radius:22px;font-size:13px!important;background:linear-gradient(100deg,var(--l),color-mix(in srgb,var(--a) 70%,var(--l)));color:#fff;font-size:14px;font-weight:600;white-space:nowrap;box-shadow:0 3px 14px #14161c24}
@@ -942,7 +942,7 @@ html body .col h2{background:color-mix(in srgb,var(--bg) 55%,transparent)!import
 #vc .vcNav b{animation:respire 2.8s ease-in-out infinite}
 @keyframes respire{50%{box-shadow:inset 0 1px 1px #fff6,inset 0 -2px 6px #0003,0 0 0 6px rgb(255 255 255/.08),0 6px 22px #0007}}
 /* page d'un train : elle s'ouvre comme une carte qui s'agrandit jusqu'au plein écran */
-#pt.entre{animation:carteOuvre .55s cubic-bezier(.2,.8,.2,1) both}
+#pt.entre{animation:fondu .3s ease both}
 @keyframes carteOuvre{from{clip-path:inset(14% 7% 30% 7% round 40px);transform:scale(.97);opacity:.4}to{clip-path:inset(0 0 0 0 round 0);transform:none;opacity:1}}
 /* point de la gare de départ et du terminus sur la carte dessinée : léger halo qui pulse */
 @media(prefers-reduced-motion:reduce){#vc .vcNav u,#vc .vcNav b,#pt.entre{animation:none}}
@@ -1573,7 +1573,7 @@ async function pageTrain(){
  const e=t.an?null:etat(t),trajet=`${nomCourt(nom(t.on)+'\u00a0–')} ${nomCourt(nom(t.dn))}`;
  if(!e){fi.innerHTML=`<div class="l1"><b>${trajet}</b><span class="ret">Supprimé</span></div>`;ar.hidden=true;cacheCarte();entree();return}
  const{st,i,quai}=e,H=m=>iso(m).slice(11),der=st.length-1,voulu=T,{h,x,k}=await fiche(t,e,T);if(T!=voulu)return;
- fi.innerHTML=(t.prevu?'<p class="prevu">Horaires prévus : le train n’est pas encore en circulation. Le direct commence environ 1 h avant son départ.</p>':'')+h;
+ fi.innerHTML=h;
  $('od').innerHTML=depArr(t,e);
  {const b=$('ptS');b.hidden=true;b.setAttribute('aria-pressed',moi);b.textContent=moi?'Ne plus suivre':'Suivre'}$('act').innerHTML=`<div class="ac">${x?`<button type="button" class="pr" data-a="suivre" aria-pressed="${moi}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.500 2h-15zM10 21h4"/></svg>${moi?'Ne plus suivre':'Suivre le train'}</button>`:''}</div>${moi&&suis.msg?`<p class="no">${esc(suis.msg)}</p>`:moi&&suis.notif?`<p class="no">${texteAlertes()} Garde le site ouvert : téléphone verrouillé, elle peut ne pas arriver.</p>`:''}`;
  const M=min(tous.jour+'T00:00');let q=-1;
