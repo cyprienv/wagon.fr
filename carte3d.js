@@ -1,7 +1,7 @@
 // Vraie carte de la page d'un train : vue satellite sombre (MapLibre + images Esri), trajet, arrêts,
 // et le train en 3D (three.js) qui roule dessus. Chargée seulement à la première ouverture d'un train.
-// Deux vues : « ensemble » (tout le trajet, le train garde la même taille à l'écran) et « suivi »
-// (la caméra suit le train de près ; derrière lui, la ligne de suivi).
+// Vue de l'onglet « En direct » : la caméra suit le train de près (derrière lui, la ligne de suivi) ;
+// un geste au doigt la libère, le bouton « Revenir au train » la remet derrière le train.
 // Si le téléphone ne sait pas l'afficher (pas de WebGL, pas de réseau), la carte 2D reste en place.
 (() => {
   const ML = 'https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/';
@@ -9,7 +9,7 @@
   const charge = (u) => new Promise((ok, ko) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = ko; document.head.appendChild(s); });
   const css = (u) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = u; document.head.appendChild(l); };
   let avec3D = false, repere = null, pret = null, map = null, hote = null, etat = null, couche = null, marqueurs = [], dernier = null, cadre = '', bouton = null;
-  let vue3 = (() => { try { return localStorage.getItem('voies.carte3d') !== '0'; } catch { return true; } })();
+  const vue3 = true; // cette carte est la vue « En direct » : toujours en 3D, la vue à plat est la carte dessinée de l'onglet Trajet
   let suivi = false, choixMain = null, boucle = 0; // vue suivi ; choixMain : choix fait au doigt pour ce train
 
   // le train en 3D à partir du zoom Z3D (de loin : le repère) ; longueur réelle, section grossie (EXA) comme la voie
@@ -162,12 +162,16 @@
     // toucher un arrêt : on s'en approche (et on quitte le suivi)
     map.on('click', 'arrets', (e) => { const f = e.features?.[0]; if (!f) return; mode(false, true, true); map.easeTo({ center: f.geometry.coordinates, zoom: Math.max(map.getZoom() + 2, 12), duration: 700 }); });
     // un geste au doigt quitte le suivi
-    for (const ev of ['dragstart', 'rotatestart', 'pitchstart', 'zoomstart']) map.on(ev, (e) => { if (e.originalEvent && suivi) mode(false, true, true); });
+    { let x0 = null; const lache = () => { if (suivi) mode(false, true, true); };
+      el.addEventListener('pointerdown', (e) => { x0 = [e.clientX, e.clientY]; }, true);
+      el.addEventListener('pointermove', (e) => { if (x0 && Math.hypot(e.clientX - x0[0], e.clientY - x0[1]) > 6) { x0 = null; lache(); } }, true);
+      el.addEventListener('pointerup', () => (x0 = null), true);
+      el.addEventListener('wheel', lache, { passive: true, capture: true });
+      el.addEventListener('touchstart', (e) => { if (e.touches.length > 1) lache(); }, { passive: true, capture: true }); }
     // deux réglages, valables l'un avec l'autre : vue 2D (à plat, nord en haut) ou 3D (inclinée), et trajet entier ou suivi du train
-    bouton = document.createElement('div'); bouton.className = 'vcC';
-    bouton.innerHTML = '<div role="group" aria-label="Vue"><button type="button" data-v="2">2D</button><button type="button" data-v="3">3D</button></div><div role="group" aria-label="Cadrage"><button type="button" data-s="0">Trajet</button><button type="button" data-s="1">Suivi</button></div>';
-    bouton.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.v) { vue3 = b.dataset.v == '3'; try { localStorage.setItem('voies.carte3d', vue3 ? '1' : '0'); } catch {} gestes(); mode(suivi, false); } else mode(b.dataset.s == '1', true); };
-    el.appendChild(bouton); gestes();
+    // après un geste au doigt, un bouton pour revenir derrière le train
+    bouton = document.createElement('button'); bouton.type = 'button'; bouton.className = 'vcB'; bouton.textContent = 'Revenir au train';
+    bouton.onclick = () => mode(true, true); el.appendChild(bouton); gestes();
   }
 
   function vuRepere() { if (repere) repere.getElement().style.visibility = avec3D && map.getZoom() >= Z3D ? 'hidden' : ''; }
@@ -175,7 +179,7 @@
 
   // en 2D, la carte reste à plat et nord en haut
   function gestes() { for (const g of [map.dragRotate, map.touchPitch]) vue3 ? g.enable() : g.disable(); vue3 ? map.touchZoomRotate.enableRotation() : map.touchZoomRotate.disableRotation(); boutons(); }
-  function boutons() { bouton.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.v ? (b.dataset.v == '3') == vue3 : (b.dataset.s == '1') == suivi)); }
+  function boutons() { bouton.hidden = suivi; }
   const capCam = (p) => (vue3 ? 90 - p.cap * 180 / Math.PI - BIAIS : 0);
   // passe d'une vue à l'autre (rester sur place : quand on quitte le suivi par un geste)
   function mode(s, main, surPlace) {
@@ -215,7 +219,7 @@
     if (!map || !map._wagonPret) return;
     const neuf = cadre !== d.cle;
     if (neuf) choixMain = null;
-    const L = dedouble(lisse(moyenne(reechant(d.tout)), 1).map(versLngLat)), ch = chemin(L);
+    const L = dedouble(d.tout.map(versLngLat)), ch = chemin(L); // tracé réel des lignes : pas de lissage, il décalerait le train des voies
     const ligne = (l) => ({ type: 'Feature', geometry: { type: 'LineString', coordinates: l } });
     map.getSource('trajet').setData(ligne(L));
     map.getSource('arrets').setData({ type: 'FeatureCollection', features: d.pts.map((p) => ({ type: 'Feature', properties: { gros: !!p.gros }, geometry: { type: 'Point', coordinates: versLngLat(p.c) } })) });

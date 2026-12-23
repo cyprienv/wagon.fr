@@ -914,7 +914,7 @@ html.op{--zD:#2b5797;--zA:#6b8e23}
 .D .list .q.o,.A .list .q.o{background:var(--zb)!important;color:#fff!important}
 #vc,#c2d{position:absolute;inset:0}#vc{opacity:0;transition:opacity .4s}.carte.vraie #vc{opacity:1}.carte.vraie #c2d{visibility:hidden}
 #vc .eti{left:0;top:0;z-index:2}#vc .eti.pt{font-size:11px;padding:5px 9px;border-radius:11px}
-#vc .vcC{position:absolute;right:12px;z-index:3;display:flex;gap:8px}#vc .vcC>div{display:flex;padding:3px;border-radius:20px;background:#14181ccc;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 2px 10px #0006}#vc .vcC button{border:0;border-radius:17px;padding:7px 11px;font:inherit;font-size:13px;font-weight:600;background:none;color:#fffb;cursor:pointer}#vc .vcC button[aria-pressed=true]{background:#fff;color:#14181c}
+#vc .vcB{position:absolute;right:12px;z-index:3;border:0;border-radius:20px;padding:9px 14px;font:inherit;font-size:13px;font-weight:600;background:#14181ccc;color:#fff;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 2px 10px #0006;cursor:pointer}#vc .vcB[hidden]{display:none}
 #vc .vcRep{display:grid;justify-items:center;pointer-events:none}#vc .vcPin{width:34px;height:34px;border-radius:12px;background:var(--c);display:grid;place-items:center;box-shadow:0 0 0 3px #fff,0 6px 14px #0008}#vc .vcPin svg{width:22px;height:22px}
 #vc .vcRep i{width:3px;height:26px;background:linear-gradient(#fff,#fff0);margin-top:3px}#vc .vcRep i::after{content:'';display:block;width:12px;height:12px;border-radius:50%;background:var(--c);box-shadow:0 0 0 3px #fff8;transform:translate(-4.5px,20px)}
 #vc .maplibregl-ctrl-attrib{font-size:9px;background:#0008;color:#ccc}#vc .maplibregl-ctrl-attrib a{color:#ccc}
@@ -1518,7 +1518,7 @@ function depArr(t,e){const{st,n}=e,M=min(tous.jour+'T00:00'),H=m=>iso(m).slice(1
  <div class="odG">${h('Prévu',pA)}${h('Prévu',pB)}${h(n>=A.d?'Réel':'Estimé',A.d,rA)}${h(n>=B.a?'Réel':'Estimé',B.a,rB)}</div>`}
 let fiH=0;
 let ONG=(()=>{try{return localStorage.getItem('voies.onglet')||'di'}catch{return'di'}})();
-function onglet(o,ici){if(onglet.pret&&o!=ONG&&!ici)return doux(()=>onglet(o,1));onglet.pret=1;ONG=o;$('vt').dataset.o=o;document.querySelectorAll('.ong [role=tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.o==o));try{localStorage.setItem('voies.onglet',o)}catch{}}
+function onglet(o,ici){if(onglet.pret&&o!=ONG&&!ici)return doux(()=>onglet(o,1));onglet.pret=1;const avant=ONG;ONG=o;$('vt').dataset.o=o;if(avant!=o){if(o!='di')$('carte').classList.remove('vraie');else if(dernier)setTimeout(()=>dernier&&carte(...dernier))}document.querySelectorAll('.ong [role=tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.o==o));try{localStorage.setItem('voies.onglet',o)}catch{}}
 async function pageTrain(){
  if(!T)return;const fi=$('fi'),ar=$('ar');
  if(!tous){fi.innerHTML=`<h2>${Date.now()-debut<8e3?'Recherche du train':'Le direct ne répond pas'}</h2><p class="so">${Date.now()-debut<8e3?'Un instant':'La page réessaie toute seule.'}</p>`;ar.hidden=true;cacheCarte();return}
@@ -1535,7 +1535,16 @@ async function pageTrain(){
   return`<li class="${b?'ba':pa?'pa':q==k?'ici':''}"><div><b>${esc(nomGare(s.s,t))}</b>${b?'<br><span>Arrêt supprimé</span>':z&&A&&d&&z.d>z.a?`<br><span>${z.d-z.a} min d’arrêt</span>`:''}</div><div class="hr">${b?H(M+Math.floor((s.a??s.d)/60)):A&&d&&A!=d?`${A}<br>${d}`:A||d}</div>${z?.v?`<u>${esc(z.v)}</u>`:'<span></span>'}</li>`}).join('');
  carte(t,e,k);entree();if(choixApres==T&&voyageur()){choixApres=null;const pre=choixPre;choixPre=null;if(!(suis?.n==T&&trainSuivi()))setTimeout(()=>choisirTrajet(pre),250)}}
 let reseau=null;
-function litReseau(){if(reseau)return reseau;const P=[],A=[],K=new Map(),lignes=[];
+// tracé officiel des lignes SNCF (branche outil-reseau, open data SNCF Réseau) : remplace le réseau schématique dès qu'il est chargé
+const RFN_URL='https://raw.githubusercontent.com/cyprienv/wagon.fr/outil-reseau/sortie/reseau.json';
+let rfnCharge=null;function chargeRFN(){return rfnCharge??=fetch(RFN_URL).then(r=>{if(!r.ok)throw r.status;return r.json()}).then(d=>{
+  const P=[],A=[],lignes=[],K=['f','c','l'],nd=(lo,la)=>{P.push([lo*68.8,-la*100]);A.push([]);return P.length-1};
+  const N=d.n.map(([lo,la])=>nd(lo,la));
+  for(const[a,b,t,s]of d.a){const k=K[t]||'f',l=[P[N[a]]];let u=N[a],[lo,la]=d.n[a];const v=s?s.split(',').map(Number):[];
+   const lien=w=>{const q=Math.hypot(P[u][0]-P[w][0],P[u][1]-P[w][1]);A[u].push([w,q,k]);A[w].push([u,q,k]);u=w;l.push(P[w])};
+   for(let i=0;i<v.length;i+=2){lo+=v[i]/1e5;la+=v[i+1]/1e5;lien(nd(lo,la))}lien(N[b]);lignes.push([k,l])}
+  reseau={P,A,lignes,rfn:true};window.RFN_OK=P.length;for(const k in etapes)delete etapes[k];if(dernier)carte(...dernier)}).catch(e=>{console.warn('réseau',e);rfnCharge=null})}
+function litReseau(){if(!reseau?.rfn)chargeRFN();if(reseau)return reseau;const P=[],A=[],K=new Map(),lignes=[];
  const nd=(x,y)=>{const k=x+','+y;let i=K.get(k);if(i==null){K.set(k,i=P.length);P.push([x/10,y/10]);A.push([])}return i};
  for(const c of RES.match(/[lcf][^lcf]+/g)){const n=c.slice(1).match(/-?\d+/g).map(Number);let x=n[0],y=n[1],u=nd(x,y);const l=[P[u]];
   for(let i=2;i<n.length;i+=2){x+=n[i];y+=n[i+1];const v=nd(x,y),d=Math.hypot(P[u][0]-P[v][0],P[u][1]-P[v][1]);A[u].push([v,d,c[0]]);A[v].push([u,d,c[0]]);u=v;l.push(P[v])}
@@ -1546,7 +1555,7 @@ function chemin(a,b,tgv){const{P,A}=litReseau(),D=new Float64Array(P.length).fil
  const push=(d,n)=>{let i=H.push([d,n])-1;while(i){const p=i-1>>1;if(H[p][0]<=d)break;H[i]=H[p];i=p}H[i]=[d,n]};
  const pop=()=>{const t=H[0],l=H.pop();if(H.length){let i=0;for(;;){let c=2*i+1;if(c>=H.length)break;if(c+1<H.length&&H[c+1][0]<H[c][0])c++;if(H[c][0]>=l[0])break;H[i]=H[c];i=c}H[i]=l}return t};
  const pres=p=>P.map((q,i)=>[Math.hypot(q[0]-p[0],q[1]-p[1]),i]).filter(x=>x[0]<3).sort((x,y)=>x[0]-y[0]).slice(0,12);
- const f={l:tgv?.5:3,c:1,f:1.6},fin=new Map(pres(b).map(([d,i])=>[i,d*4]));for(const[d,i]of pres(a)){D[i]=d*4;push(d*4,i)}
+ const f={l:tgv?.5:3,c:1,f:tgv?6:1.6},fin=new Map(pres(b).map(([d,i])=>[i,d*4]));for(const[d,i]of pres(a)){D[i]=d*4;push(d*4,i)}
  let best=1e9,e=-1;while(H.length){const[d,u]=pop();if(d>=best)break;if(d>D[u])continue;if(fin.has(u)&&d+fin.get(u)<best){best=d+fin.get(u);e=u}
   for(const[v,l,k]of A[u]){const n=d+l*f[k];if(n<D[v]){D[v]=n;V[v]=u;push(n,v)}}}
  if(e<0)return null;const r=[b];for(let u=e;u>=0;u=V[u])r.push(P[u]);r.push(a);r.reverse();
@@ -1577,16 +1586,16 @@ function carte(t,e,k){
  const r=Math.max(2,Math.min(3.500,60/pts.length));
  if(!$('c2d'))ca.innerHTML='<div id="vc"></div><div id="c2d"></div>';
  // vraie carte (satellite + train en 3D) par-dessus la carte dessinée, dès qu'elle est prête
- vraieCarte({cle:T+'|'+t.jt,tout,f:fait.length<2?0:long(fait)/long(tout),pts:pts.map(p=>({c:p.c,gros:p==prem||p==der,nom:nomCourt(nomGare(e.st[p.q].u,t))})),
+ if(ONG=='di'&&!lente())vraieCarte({cle:T+'|'+t.jt,tout,f:fait.length<2?0:long(fait)/long(tout),pts:pts.map(p=>({c:p.c,gros:p==prem||p==der,nom:nomCourt(nomGare(e.st[p.q].u,t))})),
   k3:N3[R]||'',col:PQC[teinte(type(T,t.p))]||'#0077be',
-  suivi:suis?.n==T,pad:{top:zy[0]+10,bottom:Math.max(10,(ca.clientHeight||Hh)-zy[1]+10),left:zx[0]+10,right:Math.max(10,W-zx[1]+10)}});
+  suivi:true,pad:{top:zy[0]+10,bottom:Math.max(10,(ca.clientHeight||Hh)-zy[1]+10),left:zx[0]+10,right:Math.max(10,W-zx[1]+10)}});
  $('c2d').innerHTML=`<svg aria-label="Carte de France avec la position approximative du train" role="img"><g transform="translate(${ox} ${oy}) scale(${z})" stroke-linejoin="round"><path d="${VO}" style="fill:var(--vois);stroke:var(--cote)" stroke-width="${1/z}"/><path d="${FR}" style="fill:var(--france);stroke:var(--bord)" stroke-width="${1.5/z}"/></g><path d="M${P(tout)}" fill="none" style="stroke:var(--france)" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/><path d="M${P(tout)}" fill="none" style="stroke:color-mix(in srgb,var(--l) 48%,var(--france))" stroke-width="4.500" stroke-linejoin="round" stroke-linecap="round"/><path id="fait" d="M${P(fait)}" fill="none" style="stroke:var(--l)" stroke-width="4.500" stroke-linejoin="round" stroke-linecap="round"/>${pts.map((p,q)=>{const s=sp[q],o=p==prem||p==der||p==pr;return`<circle cx="${s[0]}" cy="${s[1]}" r="${o?5.500:r}" style="fill:${p==pr?'var(--t)':o?'var(--l)':'#fff'};stroke:${o?'#fff':'var(--l)'}" stroke-width="${o?2:1.600}"/>`}).join('')}</svg>
  ${[prem,der].map((p,q)=>{const c=S(p.c),bas=c[1]<(q?S(prem.c):S(der.c))[1]+2?0:1;return`<span class="eti${bas?' bas':''}" style="left:${c[0].toFixed(1)}px;top:${c[1].toFixed(1)}px">${nomCourt(nomGare(e.st[p.q].u,t))}</span>`}).join('')} ${R||HK?`<div class="tg" id="mob"><img alt="" draggable="false"></div>`:`<div class="ma" id="mob"><svg viewBox="0 0 28 28" fill="none" stroke="#fff" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="16" height="18" rx="5"/><path d="M6 13h16M9 25l3-4M19 25l-3-4"/><path d="M10.500 17h.01M17.500 17h.01" stroke-width="3"/></svg></div>`}`;
  roule(tout.map(S),fait.length<2?0:long(fait)/long(tout),R,R?'':HK)}
 // vraie carte : script chargé à la première ouverture d'un train ; en cas d'échec, la carte dessinée reste
 let vcCharge=null;function vraieCarte(d){if(window.VraieCarte?.ko)return;
  const go=()=>window.VraieCarte.montre($('vc'),d).then(()=>$('carte').classList.add('vraie')).catch(e=>{console.warn('carte',e);$('carte').classList.remove('vraie')});
- if(window.VraieCarte)return go();vcCharge??=new Promise((ok,ko)=>{const s=document.createElement('script');s.src='carte3d.js?v=6';s.onload=ok;s.onerror=ko;document.head.appendChild(s)});vcCharge.then(go,()=>{})}
+ if(window.VraieCarte)return go();vcCharge??=new Promise((ok,ko)=>{const s=document.createElement('script');s.src='carte3d.js?v=10';s.onload=ok;s.onerror=ko;document.head.appendChild(s)});vcCharge.then(go,()=>{})}
 // le train glisse sur son trajet : depuis le départ à l'ouverture, puis d'une position à la suivante
 const long=l=>l.reduce((s,p,i)=>i?s+Math.hypot(p[0]-l[i-1][0],p[1]-l[i-1][1]):0,0);
 let ou={t:null,f:0},image=0;
