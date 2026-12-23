@@ -1,0 +1,30 @@
+name: Réseau
+# Télécharge le tracé officiel des lignes SNCF (open data SNCF Réseau) et en fait un petit fichier pour Wagon :
+# reseau.json (graphe des lignes, électrification, LGV) + rapport.txt. Relancé chaque mois et à chaque envoi sur cette branche.
+on:
+  push:
+    branches: [outil-reseau]
+    paths: ['reseau.py', '.github/workflows/reseau.yml']
+  workflow_dispatch:
+  schedule:
+    - cron: "23 3 7 * *"
+permissions:
+  contents: write
+jobs:
+  reseau:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install shapely==2.0.6
+      - run: python reseau.py
+      - name: Garder le résultat sur la branche
+        run: |
+          git config user.name "reseau-wagon"
+          git config user.email "actions@users.noreply.github.com"
+          git add sortie/
+          git diff --cached --quiet || git commit -q -m "Réseau ferré : tracé mis à jour"
+          git push -q origin HEAD:outil-reseau
