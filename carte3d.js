@@ -1,7 +1,7 @@
 // Vraie carte de la page d'un train : vue satellite sombre (MapLibre + images Esri), trajet, arrêts,
 // et le train en 3D (three.js) qui roule dessus. Chargée seulement à la première ouverture d'un train.
-// Onglet « 3D » : tout le trajet en 3D ; onglet « Suivi » : la caméra suit le train de près (derrière lui, la ligne de suivi),
-// et glisser le doigt la fait tourner autour du train.
+// Onglet « 3D » : la caméra suit le train de près, inclinée derrière lui (ligne de suivi derrière), et glisser le doigt
+// la fait tourner autour du train ; onglet « Suivi satellite » : la vue satellite d'en haut qui suit le train.
 // Si le téléphone ne sait pas l'afficher (pas de WebGL, pas de réseau), la carte 2D reste en place.
 (() => {
   const ML = 'https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/';
@@ -9,7 +9,7 @@
   const charge = (u) => new Promise((ok, ko) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = ko; document.head.appendChild(s); });
   const css = (u) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = u; document.head.appendChild(l); };
   let avec3D = false, repere = null, pret = null, map = null, hote = null, etat = null, couche = null, marqueurs = [], dernier = null, cadre = '';
-  const vue3 = true; // cette carte est la vue « En direct » : toujours en 3D, la vue à plat est la carte dessinée de l'onglet Trajet
+  let vue3 = true; // true : onglet « 3D » (caméra inclinée derrière le train) ; false : « Suivi satellite » (vue d'en haut, nord en haut)
   let suivi = false, tour = 0, boucle = 0, roule = 0; // vue suivi ; tour : angle ajouté au doigt autour du train
 
   // le train en 3D à partir du zoom Z3D (de loin : le repère) ; longueur réelle, section grossie (EXA) comme la voie
@@ -176,6 +176,7 @@
       el.addEventListener('pointermove', (e) => {
         if (!suivi || !p0 || n != 1) return;
         const dx = e.clientX - p0[0], dy = e.clientY - p0[1]; p0 = [e.clientX, e.clientY];
+        if (!vue3) return;
         tour += dx * .35; map.setPitch(Math.max(0, Math.min(75, map.getPitch() - dy * .25)));
       }, true);
       const fin = () => { n = Math.max(0, n - 1); if (!n) p0 = null; };
@@ -194,12 +195,12 @@
     map.scrollZoom.disable(); map.scrollZoom.enable(libre ? undefined : { around: 'center' });
     map.touchZoomRotate.disable(); map.touchZoomRotate.enable(libre ? undefined : { around: 'center' }); if (!libre) map.touchZoomRotate.disableRotation();
   }
-  const capCam = (p) => 90 - p.cap * 180 / Math.PI - BIAIS + tour;
+  const capCam = (p) => (vue3 ? 90 - p.cap * 180 / Math.PI - BIAIS + tour : 0);
   // passe d'une vue à l'autre (rester sur place : quand on quitte le suivi par un geste)
   function mode(s) {
     suivi = s; cancelAnimationFrame(boucle); gestes();
     if (!dernier) return;
-    if (s) { const p = tete(); if (p) map.easeTo({ center: p.ll, zoom: vue3 ? ZSUIVI : ZSUIVI - .8, pitch: vue3 ? PSUIVI : 0, bearing: capCam(p), padding: vue3 ? padSuivi() : padPlat(), duration: 1600 }); suit(); }
+    if (s) { const p = tete(); if (p) map.easeTo({ center: p.ll, zoom: vue3 ? ZSUIVI : ZSUIVI - 1.8, pitch: vue3 ? PSUIVI : 0, bearing: capCam(p), padding: vue3 ? padSuivi() : padPlat(), duration: 1600 }); suit(); }
     else ensemble(900);
   }
   const padPlat = () => { const p = dernier.pad; return { top: p.top, bottom: p.bottom, left: 0, right: 0 }; };
@@ -264,8 +265,9 @@
     cancelAnimationFrame(roule); const boucleT = () => { if (dernier !== d) return; if (!document.hidden) pas(); roule = requestAnimationFrame(boucleT); };
     pas(); roule = requestAnimationFrame(boucleT); eclaire();
     // vue : le choix fait au doigt l'emporte, sinon suivi quand on suit ce train
-    const veut = !!d.suivi;
-    if (neuf || veut !== suivi) {
+    const veut = !!d.suivi, v3 = d.vue3 !== false;
+    if (neuf || veut !== suivi || v3 !== vue3) {
+      vue3 = v3;
       cadre = d.cle;
       if (veut) { if (neuf) ensemble(0); mode(true); }
       else { suivi = false; cancelAnimationFrame(boucle); gestes(); ensemble(neuf ? 0 : 900); }
