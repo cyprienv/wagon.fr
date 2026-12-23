@@ -13,7 +13,7 @@
   let suivi = false, choixMain = null, boucle = 0; // vue suivi ; choixMain : choix fait au doigt pour ce train
 
   // le train en 3D à partir du zoom Z3D (de loin : le repère) ; longueur réelle, section grossie (EXA) comme la voie
-  const Z3D = 11.5, EXA = 2.2, ZSUIVI = 16.8, PSUIVI = 62, BIAIS = 32;
+  const Z3D = 9.5, LMIN = 150, EXA = 2.2, ZSUIVI = 16.8, PSUIVI = 62, BIAIS = 32;
   const versLngLat = (c) => [c[0] / 68.8, -c[1] / 100]; // inverse de X() dans index.html
   // courbes lissées (Chaikin) : la ligne et le train ne font plus d'angles
   const lisse = (l, n = 3) => { for (let k = 0; k < n && l.length > 2; k++) { const r = [l[0]]; for (let i = 0; i < l.length - 1; i++) { const a = l[i], b = l[i + 1]; r.push([a[0] * .75 + b[0] * .25, a[1] * .75 + b[1] * .25], [a[0] * .25 + b[0] * .75, a[1] * .25 + b[1] * .75]); } r.push(l.at(-1)); l = r; } return l; };
@@ -93,7 +93,7 @@
       if (!sc) return;
       const so = k.soleil, lu = k.lune, nu = k.nuit, astre = so.alt > -.05 || lu.alt <= 0 ? so : lu, v = versAstre(astre);
       sc.children.forEach((q) => {
-        if (q.isHemisphereLight) { q.intensity = .52 + .46 * k.jour; q.color.set(nu > .5 ? '#a9b9dc' : '#ffffff'); q.groundColor.set(nu > .5 ? '#5a5448' : '#dcd4c9'); }
+        if (q.isHemisphereLight) { q.intensity = .75 + .23 * k.jour; q.color.set(nu > .5 ? '#a9b9dc' : '#ffffff'); q.groundColor.set(nu > .5 ? '#5a5448' : '#dcd4c9'); }
         if (q.isDirectionalLight) { q.position.set(v[0], v[1], Math.max(.08, v[2])); q.intensity = astre === so ? .2 + .5 * k.jour : .25 * lu.clarte; q.color.set(astre === so ? (so.alt < .17 ? '#ffd2a0' : '#fff6e8') : '#9fb4e6'); }
       });
       if (R3) { R3.UN.value = nu; for (const m of R3.vitres) m.emissiveIntensity = nu; for (const [m, a] of R3.lueurs) { m.opacity = a * nu; m.visible = nu > .02; } }
@@ -110,7 +110,8 @@
       render(gl, matrix) {
         if (!veh.length || !etat?.ch || map.getZoom() < Z3D) return;
         const ch = etat.ch, z = map.getZoom(), mpp = 40075016.686 * Math.cos(etat.lat * Math.PI / 180) / (512 * 2 ** z), MT = R3.MT;
-        const kL = 1, kC = EXA;
+        // de près : taille réelle (section grossie EXA) ; un peu plus loin, le train garde au moins LMIN px de long à l'écran
+        const reel = veh.reduce((a, v) => a + v.L, 0) * MT, kL = Math.max(1, LMIN * mpp / reel), kC = Math.max(EXA, kL * 3.5);
         let s = ch.tot * etat.f;
         { const q = ch.en(s); O = { x: q.x, y: q.y }; }
         for (const v of veh) {
@@ -231,7 +232,10 @@
       etiquettes();
     }
     couche?.fabrique(d.k3 || '');
-    { if (!repere) { const e = document.createElement('div'); e.className = 'vcRep'; e.innerHTML = '<div class="vcPin"><svg viewBox="0 0 28 28" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="3" width="16" height="18" rx="5"/><path d="M6 13h16M9 25l3-4M19 25l-3-4"/></svg></div><i></i>'; repere = new maplibregl.Marker({ element: e, anchor: 'bottom' }).setLngLat([0, 0]).addTo(map); } repere.getElement().style.setProperty('--c', d.col || '#0077be'); avec3D = !!d.k3; vuRepere(); }
+    { if (!repere) { const e = document.createElement('div'); e.className = 'vcNav';
+        // repère de navigation : posé à plat sur la carte, cercle en pointillés et pastille dépolie, flèche dans le sens de la marche
+        e.innerHTML = '<i></i><b><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3.5 19 19.5 12 15.6 5 19.5z" fill="#fff"/></svg></b>';
+        repere = new maplibregl.Marker({ element: e, anchor: 'center', rotationAlignment: 'map', pitchAlignment: 'map' }).setLngLat([0, 0]).addTo(map); } repere.getElement().style.setProperty('--c', d.col || '#0077be'); avec3D = !!d.k3; vuRepere(); }
     // le train glisse de sa position précédente à la nouvelle
     const de = etat && etat.cle === d.cle ? etat.f : d.f, t0 = performance.now(), duree = Math.abs(d.f - de) < 1e-5 ? 0 : 900 + 1900 * Math.abs(d.f - de);
     const pas = (h) => {
@@ -239,7 +243,7 @@
       etat = { cle: d.cle, f, ch, L, lat: L[0][1] };
       const s = ch.tot * f, p = ch.en(s), ll = new maplibregl.MercatorCoordinate(p.x, p.y, 0).toLngLat(), i = ch.d.findIndex((v) => v > s);
       map.getSource('fait').setData(ligne([...L.slice(0, i < 0 ? L.length : Math.max(1, i)), [ll.lng, ll.lat]]));
-      repere?.setLngLat([ll.lng, ll.lat]);
+      repere?.setLngLat([ll.lng, ll.lat]).setRotation(90 - ch.cap(s, 80) * 180 / Math.PI);
       map.triggerRepaint();
       if (x < 1) requestAnimationFrame(pas);
     };
