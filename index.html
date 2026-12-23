@@ -912,6 +912,9 @@ html.op{--zD:#2b5797;--zA:#6b8e23}
 .list>li+li:not(.j){border-top:0}
 /* numéros de voie : bleu pour les départs, vert pour les arrivées, dans tous les modes */
 .D .list .q.o,.A .list .q.o{background:var(--zb)!important;color:#fff!important}
+#vc,#c2d{position:absolute;inset:0}#vc{opacity:0;transition:opacity .4s}.carte.vraie #vc{opacity:1}.carte.vraie #c2d{visibility:hidden}
+#vc .eti{left:0;top:0;z-index:2}#vc .eti.pt{font-size:11px;padding:5px 9px;border-radius:11px}
+#vc .maplibregl-ctrl-attrib{font-size:9px;background:#0008;color:#ccc}#vc .maplibregl-ctrl-attrib a{color:#ccc}
 </style>
 </head>
 <body>
@@ -1569,9 +1572,18 @@ function carte(t,e,k){
  const R0=rameDe2(t,T),HT=teteK(t),HK=HT.k&&VIS[HT.k]?HT.k:'',R=HT.choisi&&HK?'':R0,sp=pts.map(p=>S(p.c));troncon=a==b?null:{km:et[ia].d.at(-1)*1.112,d:sa.d,a:sb.a,max:tgv?320:200};montre3D(R,e,t,pts,et,[large?0:0,large?W-460:W,large?84:70,large?Hh:haut]);if(en3D())return;
  const prem=pts[0],der=pts.at(-1),pr=pts.find(p=>p.q==k);
  const r=Math.max(2,Math.min(3.500,60/pts.length));
- ca.innerHTML=`<svg aria-label="Carte de France avec la position approximative du train" role="img"><g transform="translate(${ox} ${oy}) scale(${z})" stroke-linejoin="round"><path d="${VO}" style="fill:var(--vois);stroke:var(--cote)" stroke-width="${1/z}"/><path d="${FR}" style="fill:var(--france);stroke:var(--bord)" stroke-width="${1.5/z}"/></g><path d="M${P(tout)}" fill="none" style="stroke:var(--france)" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/><path d="M${P(tout)}" fill="none" style="stroke:color-mix(in srgb,var(--l) 48%,var(--france))" stroke-width="4.500" stroke-linejoin="round" stroke-linecap="round"/><path id="fait" d="M${P(fait)}" fill="none" style="stroke:var(--l)" stroke-width="4.500" stroke-linejoin="round" stroke-linecap="round"/>${pts.map((p,q)=>{const s=sp[q],o=p==prem||p==der||p==pr;return`<circle cx="${s[0]}" cy="${s[1]}" r="${o?5.500:r}" style="fill:${p==pr?'var(--t)':o?'var(--l)':'#fff'};stroke:${o?'#fff':'var(--l)'}" stroke-width="${o?2:1.600}"/>`}).join('')}</svg>
+ if(!$('c2d'))ca.innerHTML='<div id="vc"></div><div id="c2d"></div>';
+ // vraie carte (satellite + train en 3D) par-dessus la carte dessinée, dès qu'elle est prête
+ vraieCarte({cle:T+'|'+t.jt,tout,f:fait.length<2?0:long(fait)/long(tout),pts:pts.map(p=>({c:p.c,gros:p==prem||p==der,nom:nomCourt(nomGare(e.st[p.q].u,t))})),
+  img:junior()&&R&&R!='ic'?`rames/${superviseur()?'record':'lego'}-g.png`:R?`rames/${RAMES[R][1]}.png`:HK?`rames/mlg/c-${HK}.png`:'rames/intercites.png',
+  pad:{top:zy[0]+10,bottom:Math.max(10,(ca.clientHeight||Hh)-zy[1]+10),left:zx[0]+10,right:Math.max(10,W-zx[1]+10)}});
+ $('c2d').innerHTML=`<svg aria-label="Carte de France avec la position approximative du train" role="img"><g transform="translate(${ox} ${oy}) scale(${z})" stroke-linejoin="round"><path d="${VO}" style="fill:var(--vois);stroke:var(--cote)" stroke-width="${1/z}"/><path d="${FR}" style="fill:var(--france);stroke:var(--bord)" stroke-width="${1.5/z}"/></g><path d="M${P(tout)}" fill="none" style="stroke:var(--france)" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/><path d="M${P(tout)}" fill="none" style="stroke:color-mix(in srgb,var(--l) 48%,var(--france))" stroke-width="4.500" stroke-linejoin="round" stroke-linecap="round"/><path id="fait" d="M${P(fait)}" fill="none" style="stroke:var(--l)" stroke-width="4.500" stroke-linejoin="round" stroke-linecap="round"/>${pts.map((p,q)=>{const s=sp[q],o=p==prem||p==der||p==pr;return`<circle cx="${s[0]}" cy="${s[1]}" r="${o?5.500:r}" style="fill:${p==pr?'var(--t)':o?'var(--l)':'#fff'};stroke:${o?'#fff':'var(--l)'}" stroke-width="${o?2:1.600}"/>`}).join('')}</svg>
  ${[prem,der].map((p,q)=>{const c=S(p.c),bas=c[1]<(q?S(prem.c):S(der.c))[1]+2?0:1;return`<span class="eti${bas?' bas':''}" style="left:${c[0].toFixed(1)}px;top:${c[1].toFixed(1)}px">${nomCourt(nomGare(e.st[p.q].u,t))}</span>`}).join('')} ${R||HK?`<div class="tg" id="mob"><img alt="" draggable="false"></div>`:`<div class="ma" id="mob"><svg viewBox="0 0 28 28" fill="none" stroke="#fff" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="16" height="18" rx="5"/><path d="M6 13h16M9 25l3-4M19 25l-3-4"/><path d="M10.500 17h.01M17.500 17h.01" stroke-width="3"/></svg></div>`}`;
  roule(tout.map(S),fait.length<2?0:long(fait)/long(tout),R,R?'':HK)}
+// vraie carte : script chargé à la première ouverture d'un train ; en cas d'échec, la carte dessinée reste
+let vcCharge=null;function vraieCarte(d){if(window.VraieCarte?.ko)return;
+ const go=()=>window.VraieCarte.montre($('vc'),d).then(()=>$('carte').classList.add('vraie')).catch(e=>{console.warn('carte',e);$('carte').classList.remove('vraie')});
+ if(window.VraieCarte)return go();vcCharge??=new Promise((ok,ko)=>{const s=document.createElement('script');s.src='carte3d.js?v=1';s.onload=ok;s.onerror=ko;document.head.appendChild(s)});vcCharge.then(go,()=>{})}
 // le train glisse sur son trajet : depuis le départ à l'ouverture, puis d'une position à la suivante
 const long=l=>l.reduce((s,p,i)=>i?s+Math.hypot(p[0]-l[i-1][0],p[1]-l[i-1][1]):0,0);
 let ou={t:null,f:0},image=0;
