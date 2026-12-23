@@ -1519,6 +1519,8 @@ let etapes={};
 function etape(a,b,tgv){const k=[a,b,tgv].join();if(!etapes[k]){const l=chemin(a,b,tgv)||[a,b],d=[0];for(let i=1;i<l.length;i++)d.push(d[i-1]+Math.hypot(l[i][0]-l[i-1][0],l[i][1]-l[i-1][1]));etapes[k]={l,d}}return etapes[k]}
 function coupe({l,d},u){const c=d.at(-1)*u,i=d.findIndex(x=>x>=c);if(i<1)return[l[0]];const f=(c-d[i-1])/(d[i]-d[i-1]||1);return[...l.slice(0,i),[l[i-1][0]+(l[i][0]-l[i-1][0])*f,l[i-1][1]+(l[i][1]-l[i-1][1])*f]]}
 let dernier=null;
+// tête du train sur la carte pour les trains sans dessin de TGV : tirée du dessin MLG de sa rame
+function teteK(t){const C=COMPO[T]||{},ter=C.k&&!RAMES[C.k]?C.k:'',g=type(T,t.p),f=/European Sleeper/.test(g)?'sl':/^CFF$/.test(g)?'cf':/Eurostar/.test(g)?'es':/Renfe/.test(g)?'re':/Trenitalia/.test(g)?'it':/Classique/.test(g)?'oc':/Intercit/.test(g)?'ic':/^(TGV|OUIGO$)/.test(g)?'':'ter',v=VIS_TYPE[ter]||(!ter?VIS_FAM[f]:'')||'';return{k:f=='oc'&&(v=='corail'||!v)?'ouigoc':v,choisi:!!ter||f=='oc'}}
 function carte(t,e,k){
  dernier=[t,e,k];const ca=$('carte'),pts=e.st.map((s,q)=>({q,p:pos(s.u)})).filter(x=>x.p).map(x=>({q:x.q,c:X(x.p)}));
  if(pts.length<2){cacheCarte();return}ca.hidden=false;$('vt').classList.remove('seul');
@@ -1534,21 +1536,21 @@ function carte(t,e,k){
  // cadrage : centré sur le trajet avec de la marge, jamais plus serré que 120 km environ
  const bord=v=>{const a=Math.min(...v),b=Math.max(...v),c=(a+b)/2,t=Math.max((b-a)*1.4,110)/2;return[c-t,c+t]},[x0,x1]=bord(tout.map(c=>c[0])),[y0,y1]=bord(tout.map(c=>c[1]));
  const z=Math.min((zx[1]-zx[0])/(x1-x0),(zy[1]-zy[0])/(y1-y0)),ox=(zx[0]+zx[1])/2-(x0+x1)/2*z,oy=(zy[0]+zy[1])/2-(y0+y1)/2*z,S=c=>[c[0]*z+ox,c[1]*z+oy],P=l=>l.map(c=>S(c).map(v=>v.toFixed(1)).join(' ')).join('L');
- const R=rameDe2(t,T),sp=pts.map(p=>S(p.c));troncon=a==b?null:{km:et[ia].d.at(-1)*1.112,d:sa.d,a:sb.a,max:tgv?320:200};montre3D(R,e,t,pts,et,[large?0:0,large?W-460:W,large?84:70,large?Hh:haut]);if(en3D())return;
+ const R0=rameDe2(t,T),HT=teteK(t),HK=HT.k&&VIS[HT.k]?HT.k:'',R=HT.choisi&&HK?'':R0,sp=pts.map(p=>S(p.c));troncon=a==b?null:{km:et[ia].d.at(-1)*1.112,d:sa.d,a:sb.a,max:tgv?320:200};montre3D(R,e,t,pts,et,[large?0:0,large?W-460:W,large?84:70,large?Hh:haut]);if(en3D())return;
  const prem=pts[0],der=pts.at(-1),pr=pts.find(p=>p.q==k);
  const r=Math.max(2,Math.min(3.500,60/pts.length));
  ca.innerHTML=`<svg aria-label="Carte de France avec la position approximative du train" role="img"><g transform="translate(${ox} ${oy}) scale(${z})" stroke-linejoin="round"><path d="${VO}" style="fill:var(--vois);stroke:var(--cote)" stroke-width="${1/z}"/><path d="${FR}" style="fill:var(--france);stroke:var(--bord)" stroke-width="${1.5/z}"/></g><path d="M${P(tout)}" fill="none" style="stroke:var(--france)" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/><path d="M${P(tout)}" fill="none" style="stroke:color-mix(in srgb,var(--l) 48%,var(--france))" stroke-width="4.500" stroke-linejoin="round" stroke-linecap="round"/><path id="fait" d="M${P(fait)}" fill="none" style="stroke:var(--l)" stroke-width="4.500" stroke-linejoin="round" stroke-linecap="round"/>${pts.map((p,q)=>{const s=sp[q],o=p==prem||p==der||p==pr;return`<circle cx="${s[0]}" cy="${s[1]}" r="${o?5.500:r}" style="fill:${p==pr?'var(--t)':o?'var(--l)':'#fff'};stroke:${o?'#fff':'var(--l)'}" stroke-width="${o?2:1.600}"/>`}).join('')}</svg>
- ${[prem,der].map((p,q)=>{const c=S(p.c),bas=c[1]<(q?S(prem.c):S(der.c))[1]+2?0:1;return`<span class="eti${bas?' bas':''}" style="left:${c[0].toFixed(1)}px;top:${c[1].toFixed(1)}px">${nomCourt(nomGare(e.st[p.q].u,t))}</span>`}).join('')} ${R?`<div class="tg" id="mob"><img alt="" draggable="false"></div>`:`<div class="ma" id="mob"><svg viewBox="0 0 28 28" fill="none" stroke="#fff" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="16" height="18" rx="5"/><path d="M6 13h16M9 25l3-4M19 25l-3-4"/><path d="M10.500 17h.01M17.500 17h.01" stroke-width="3"/></svg></div>`}`;
- roule(tout.map(S),fait.length<2?0:long(fait)/long(tout),R)}
+ ${[prem,der].map((p,q)=>{const c=S(p.c),bas=c[1]<(q?S(prem.c):S(der.c))[1]+2?0:1;return`<span class="eti${bas?' bas':''}" style="left:${c[0].toFixed(1)}px;top:${c[1].toFixed(1)}px">${nomCourt(nomGare(e.st[p.q].u,t))}</span>`}).join('')} ${R||HK?`<div class="tg" id="mob"><img alt="" draggable="false"></div>`:`<div class="ma" id="mob"><svg viewBox="0 0 28 28" fill="none" stroke="#fff" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="16" height="18" rx="5"/><path d="M6 13h16M9 25l3-4M19 25l-3-4"/><path d="M10.500 17h.01M17.500 17h.01" stroke-width="3"/></svg></div>`}`;
+ roule(tout.map(S),fait.length<2?0:long(fait)/long(tout),R,R?'':HK)}
 // le train glisse sur son trajet : depuis le départ à l'ouverture, puis d'une position à la suivante
 const long=l=>l.reduce((s,p,i)=>i?s+Math.hypot(p[0]-l[i-1][0],p[1]-l[i-1][1]):0,0);
 let ou={t:null,f:0},image=0;
-function roule(l,fin,R){cancelAnimationFrame(image);const d=[0];for(let i=1;i<l.length;i++)d.push(d[i-1]+Math.hypot(l[i][0]-l[i-1][0],l[i][1]-l[i-1][1]));
+function roule(l,fin,R,HK){cancelAnimationFrame(image);const d=[0];for(let i=1;i<l.length;i++)d.push(d[i-1]+Math.hypot(l[i][0]-l[i-1][0],l[i][1]-l[i-1][1]));
  const L=d.at(-1),el=$('mob'),im=el.querySelector('img'),tr=$('fait'),de=ou.t==T?ou.f:0,duree=matchMedia('(prefers-reduced-motion:reduce)').matches||Math.abs(fin-de)<1e-5?0:ou.t==T&&ou.fini?1800:900+1900*Math.abs(fin-de),t0=performance.now();let sens='';
  const en=s=>{s=Math.max(0,Math.min(L,s));let i=d.findIndex(x=>x>=s);if(i<1)return l[0];const f=(s-d[i-1])/(d[i]-d[i-1]||1);return[l[i-1][0]+(l[i][0]-l[i-1][0])*f,l[i-1][1]+(l[i][1]-l[i-1][1])*f]};
  const pas=h=>{const x=duree?Math.min(1,Math.max(0,h-t0)/duree):1,f=de+(fin-de)*(x<.5?2*x*x:1-(2-2*x)**2/2),s=f*L,p=en(s);ou={t:T,f,fini:x==1};
   const i=d.findIndex(v=>v>s);tr.setAttribute('d','M'+[...l.slice(0,i<0?l.length:Math.max(1,i)),p].map(c=>c[0].toFixed(1)+' '+c[1].toFixed(1)).join('L'));
-  let rot=0;if(R){const a=en(s-26),b=en(s+26),dx=b[0]-a[0],dy=b[1]-a[1];if(!sens||Math.abs(dx)>10){const n=dx<0?'g':'d';if(n!=sens){sens=n;im.src=`rames/${junior()&&R!='ic'?(superviseur()?'record':'lego'):RAMES[R][1]}-${n}.png`}}
+  let rot=0;if(R||HK){const a=en(s-26),b=en(s+26),dx=b[0]-a[0],dy=b[1]-a[1];if(!sens||Math.abs(dx)>10){const n=dx<0?'g':'d';if(n!=sens){sens=n;im.src=HK?`rames/tetes/${HK}-${n}.png`:`rames/${junior()&&R!='ic'?(superviseur()?'record':'lego'):RAMES[R][1]}-${n}.png`}}
    rot=Math.atan2(dy,Math.abs(dx)||1)*180/Math.PI*(sens=='g'?-1:1);rot=Math.max(-50,Math.min(50,rot))}
   el.style.transform=`translate(${p[0].toFixed(1)}px,${p[1].toFixed(1)}px) rotate(${rot.toFixed(1)}deg)`;if(x<1)image=requestAnimationFrame(pas)};
  pas(t0)}
