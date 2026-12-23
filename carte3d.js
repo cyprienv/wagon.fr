@@ -200,7 +200,7 @@
   function mode(s) {
     suivi = s; cancelAnimationFrame(boucle); gestes();
     if (!dernier) return;
-    if (s) { const p = tete(); if (p) map.easeTo({ center: p.ll, zoom: vue3 ? ZSUIVI : ZSUIVI - 1.8, pitch: vue3 ? PSUIVI : 0, bearing: capCam(p), padding: vue3 ? padSuivi() : padPlat(), duration: 1600 }); suit(); }
+    if (s) { const p = tete(); if (p) map.easeTo({ center: p.ll, zoom: vue3 ? ZSUIVI : 11.5, pitch: vue3 ? PSUIVI : 10, bearing: capCam(p), padding: vue3 ? padSuivi() : padPlat(), duration: 1600 }); suit(); }
     else ensemble(900);
   }
   const padPlat = () => { const p = dernier.pad; return { top: p.top, bottom: p.bottom, left: 0, right: 0 }; };
