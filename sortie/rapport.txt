@@ -3,5 +3,6 @@ liste-des-lignes-electrifiees : 1254 objets ; propriétés : ['c_geo_d', 'c_geo_
 lignes-lgv-et-par-ecartement : 2166 objets ; propriétés : ['c_geo_d', 'c_geo_f', 'catlig', 'code_ligne', 'geo_point_2d', 'idgaia', 'lib_ligne', 'pkd', 'pkf', 'rg_troncon', 'x_d_l93', 'x_d_wgs84', 'x_f_l93', 'x_f_wgs84', 'y_d_l93', 'y_d_wgs84', 'y_f_l93', 'y_f_wgs84']
 tronçons bruts : 1638
 tronçons raccordés : 5195
-nœuds : 3259 ; arêtes : 4691 ; km LGV 0, électrifiés 16681, non électrifiés 17815
+nœuds : 3259 ; arêtes : 4691 ; km LGV 2614, électrifiés 14077, non électrifiés 17806
+catégories LGV vues : ['Ligne du réseau conventionnel à voie étroite', 'Ligne du réseau conventionnel à écartement normal', 'Ligne à grande vitesse']
 taille du fichier : 1087 Ko
