@@ -898,7 +898,12 @@ html.vtI::view-transition-old(root){animation:sort .12s ease-out both}html.vtI::
 /* gare : façon écran en gare — un seul bloc par colonne, lignes collées, une sur deux plus foncée dans la couleur de la colonne */
 .list{gap:0!important;border-radius:24px;overflow:hidden;corner-shape:superellipse(1.4);box-shadow:var(--ombre,0 2px 8px #0002)}
 .list>li{border-radius:0!important;box-shadow:none!important;transform:none!important}
-.D{--zb:#0077be}.A{--zb:#5a8f00}
+/* bleu des départs et vert des arrivées, propres à chaque mode */
+html{--zD:#0077be;--zA:#5a8f00}
+html.ex{--zD:#1f4e8c;--zA:#2e7d5b}
+html.jc{--zD:#1e88e5;--zA:#43a047}
+html.op{--zD:#2b5797;--zA:#6b8e23}
+.D{--zb:var(--zD)}.A{--zb:var(--zA)}
 /* deux nuances par colonne : bleu pour les départs, vert pour les arrivées */
 .list>li:not(.j){background-color:color-mix(in srgb,var(--card,var(--fond)) 90%,var(--zb,#0077be))!important}
 .list>li:not(.j):nth-child(even){background-color:color-mix(in srgb,var(--card,var(--fond)) 78%,var(--zb,#0077be))!important}
@@ -906,7 +911,7 @@ html.vtI::view-transition-old(root){animation:sort .12s ease-out both}html.vtI::
 .nuit .list>li:not(.j):nth-child(even){background-color:color-mix(in srgb,color-mix(in srgb,var(--card,var(--fond)) 76%,var(--zb,#0077be)) 72%,#000)!important}
 .list>li+li:not(.j){border-top:0}
 /* numéros de voie : bleu pour les départs, vert pour les arrivées, dans tous les modes */
-.D .list .q.o{background:#0077be!important;color:#fff!important}.A .list .q.o{background:#4f8000!important;color:#fff!important}
+.D .list .q.o,.A .list .q.o{background:var(--zb)!important;color:#fff!important}
 </style>
 </head>
 <body>
