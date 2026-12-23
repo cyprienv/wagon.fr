@@ -812,6 +812,18 @@ a.recharge{color:inherit;text-decoration:none}
 #rame .rameC{flex:1 1 100%;display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 12px 0 0;font-size:13px;color:var(--gris)}
 #rame .rameC select{font:inherit;font-size:13px;border:0;border-radius:12px;padding:6px 10px;background:var(--card);color:var(--ink)}
 .umT{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:10px;font-size:12px;font-weight:600;vertical-align:2px;background:color-mix(in srgb,currentColor 15%,transparent)}
+
+/* Trajet : plus de grand bloc départ/arrivée, tous les arrêts dans une seule carte */
+#vt #od{display:none!important}
+#vt #ar{background:var(--card);border-radius:24px;padding:4px 22px;gap:0;box-shadow:var(--ombre,none)}
+#vt #ar li{background:none;border-radius:0;box-shadow:none;padding:16px 0;border-top:1px solid color-mix(in srgb,var(--gris) 22%,transparent)}#vt #ar li:first-child{border-top:0}
+/* En direct : les boutons Suivre / Me prévenir juste sous les onglets */
+#vt .ong{order:-2}#vt[data-o=di] #act{order:-1}#vt[data-o=di] #act .no{display:none}
+/* Suivre / Ne plus suivre : à côté du numéro du train, en haut */
+#pt .b3{display:flex;gap:8px;align-items:center}#pt .tete{column-gap:12px;grid-template-columns:48px minmax(0,1fr) auto!important}#pt .tete>h1{grid-column:2!important;grid-row:1!important}#pt .tete>.b3{grid-column:3;grid-row:1}#pt h1{max-width:100%;min-width:0;overflow:hidden;padding-left:18px!important;padding-right:18px!important}#pt h1 span{max-width:100%}
+#ptS{height:44px;padding:0 13px;border-radius:22px;font-size:13px!important;background:linear-gradient(100deg,var(--l),color-mix(in srgb,var(--a) 70%,var(--l)));color:#fff;font-size:14px;font-weight:600;white-space:nowrap;box-shadow:0 3px 14px #14161c24}
+#ptS[aria-pressed=true]{background:var(--card);color:var(--ink);font-weight:500}
+#vt #act .ac{grid-template-columns:1fr}
 </style>
 </head>
 <body>
@@ -879,7 +891,7 @@ a.recharge{color:inherit;text-decoration:none}
  <div class="credits"><p class="src"></p><p>Voies annoncées par la SNCF. Le côté du quai est donné dans le sens de la marche.</p><p>Position et vitesse approximatives, calculées d’après les horaires et la carte SNCF Réseau. Rame habituelle, elle peut changer : séries prévues (ART) vues sur <a href="https://meteotrain.fr">MeteoTrain</a>.</p></div>
 </main>
 <main class="w ter" id="pt" hidden>
- <div class="tete"><button class="rond ret0" type="button" aria-label="Retour"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M13.500 4.500L7 11l6.500 6.500"/></svg></button><h1 id="ptN"></h1><span class="b3"><button id="b3d" type="button" aria-pressed="false" hidden>3D</button></span></div>
+ <div class="tete"><button class="rond ret0" type="button" aria-label="Retour"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M13.500 4.500L7 11l6.500 6.500"/></svg></button><h1 id="ptN"></h1><span class="b3"><button id="ptS" type="button" data-a="suivre" hidden></button><button id="b3d" type="button" aria-pressed="false" hidden>3D</button></span></div>
  <div class="carte" id="carte" hidden></div><div id="s3d" aria-label="Le train sur la carte en relief" role="img" hidden></div><i id="svh"></i><p id="net" role="status" hidden></p>
  <div id="vt"><div id="passe" aria-hidden="true"></div><div id="cpt" role="img" hidden><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M21.700 78.300A40 40 0 1 1 78.300 78.300" pathLength="100"/><path id="cptA" d="M21.700 78.300A40 40 0 1 1 78.300 78.300" pathLength="100" stroke-dasharray="0 200"/></svg><b id="cptN">0</b><span id="cptU">km/h</span></div><div id="z3d" hidden><button type="button" data-z="s" aria-pressed="false">Suivi</button><button type="button" data-z="r" aria-label="Recentrer" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button><button type="button" data-z="+" aria-label="Se rapprocher">+</button><button type="button" data-z="-" aria-label="S’éloigner">−</button></div><div class="dr2"><div class="ong" role="tablist" aria-label="Infos du train"><button type="button" role="tab" data-o="tr" aria-selected="false">Trajet</button><button type="button" role="tab" data-o="di" aria-selected="true">En direct</button><button type="button" role="tab" data-o="ra" aria-selected="false">Rame</button></div><section class="od" id="od" aria-label="Départ et arrivée"></section><section class="fi" id="fi"></section><section id="rame" aria-label="La rame" hidden></section><p class="rameV" id="rameV">Wagon ne connaît pas encore la rame de ce train.</p><ul class="ar" id="ar" hidden></ul><div class="act" id="act"></div></div></div>
 </main>
@@ -1350,7 +1362,7 @@ function choisirTrajet(pre){const t=tous.trains[T],e=t&&etat(t);if(!e)return sui
  (d.querySelector('.mo')||d.querySelector('ol button:not(:disabled)'))?.scrollIntoView({block:'center'})}
 // suivre : le train apparaît sur l'accueil ; un seul train suivi à la fois
 document.querySelector('.ong').onclick=e=>{const b=e.target.closest('[data-o]');if(b)onglet(b.dataset.o)};setTimeout(()=>onglet(ONG));
-$('fi').onclick=$('suivi').onclick=$('act').onclick=async e=>{const a=e.target.closest('button')?.dataset.a;if(!a)return;if(a=='voir')return va('train-'+suis.n);
+$('fi').onclick=$('suivi').onclick=$('act').onclick=$('ptS').onclick=async e=>{const a=e.target.closest('button')?.dataset.a;if(!a)return;if(a=='voir')return va('train-'+suis.n);
  if(a=='partage'){const u=location.origin+location.pathname+'#train-'+T;try{if(navigator.share)await navigator.share({title:'Train '+T,url:u});else{await navigator.clipboard.writeText(u);e.target.closest('button').classList.add('ok');setTimeout(()=>e.target.closest('button')?.classList.remove('ok'),1500)}}catch{}return}
  if(a=='stop'){suis=null;garde();return majSuivi()}
  if(a=='suivre'){if(suis?.n==T&&trainSuivi()){suis=null;garde()}else if(voyageur())return choisirTrajet();else suivre();dessine();$('fi').querySelector('[data-a=suivre]')?.focus();return}
@@ -1406,7 +1418,7 @@ async function pageTrain(){
  const{st,i,quai}=e,H=m=>iso(m).slice(11),der=st.length-1,voulu=T,{h,x,k}=await fiche(t,e,T);if(T!=voulu)return;
  fi.innerHTML=(t.prevu?'<p class="prevu">Horaires prévus : le train n’est pas encore en circulation. Le direct commence environ 1 h avant son départ.</p>':'')+h;
  $('od').innerHTML=depArr(t,e);
- $('act').innerHTML=`<div class="ac">${x?`<button type="button" data-a="suivre" aria-pressed="${moi}">${moi?'Ne plus suivre':'Suivre'}</button><button type="button" class="pr" data-a="notif" aria-label="Me prévenir avant les gares" aria-pressed="${moi&&!!suis.notif}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.500 2h-15zM10 21h4"/></svg>${moi&&suis.notif?'Alerte activée':'Me prévenir'}</button>`:''}</div>${moi&&suis.msg?`<p class="no">${esc(suis.msg)}</p>`:moi&&suis.notif?`<p class="no">${texteAlertes()} Garde le site ouvert : téléphone verrouillé, elle peut ne pas arriver.</p>`:''}`;
+ {const b=$('ptS');b.hidden=!x;b.setAttribute('aria-pressed',moi);b.textContent=moi?'Ne plus suivre':'Suivre'}$('act').innerHTML=`<div class="ac">${x?`<button type="button" class="pr" data-a="notif" aria-label="Me prévenir avant les gares" aria-pressed="${moi&&!!suis.notif}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.500 2h-15zM10 21h4"/></svg>${moi&&suis.notif?'Alerte activée':'Me prévenir'}</button>`:''}</div>${moi&&suis.msg?`<p class="no">${esc(suis.msg)}</p>`:moi&&suis.notif?`<p class="no">${texteAlertes()} Garde le site ouvert : téléphone verrouillé, elle peut ne pas arriver.</p>`:''}`;
  const M=min(tous.jour+'T00:00');let q=-1;
  ar.hidden=false;const HP=(z,v)=>{const p=H(v),r=H(z);return p==r?r:`<s>${p}</s> <em class="rt">${r}</em>`};const V=voyDe(T);ar.innerHTML=t.ar.map(s=>{const b=s.x;if(!b)q++;if(V&&s.s!=suis.mo&&s.s!=suis.de)return'';const z=b?null:st[q],pa=!b&&(q<i&&q!=quai),A=z&&q>0?HP(z.a,M+Math.floor((s.a??s.d)/60)):'',d=z&&q<der?HP(z.d,M+Math.floor((s.d??s.a)/60)):'';
   return`<li class="${b?'ba':pa?'pa':q==k?'ici':''}"><div><b>${esc(nomGare(s.s,t))}</b>${b?'<br><span>Arrêt supprimé</span>':z&&A&&d&&z.d>z.a?`<br><span>${z.d-z.a} min d’arrêt</span>`:''}</div><div class="hr">${b?H(M+Math.floor((s.a??s.d)/60)):A&&d&&A!=d?`${A}<br>${d}`:A||d}</div>${z?.v?`<u>${esc(z.v)}</u>`:'<span></span>'}</li>`}).join('');
@@ -1461,7 +1473,7 @@ function roule(l,fin,R){cancelAnimationFrame(image);const d=[0];for(let i=1;i<l.
  const en=s=>{s=Math.max(0,Math.min(L,s));let i=d.findIndex(x=>x>=s);if(i<1)return l[0];const f=(s-d[i-1])/(d[i]-d[i-1]||1);return[l[i-1][0]+(l[i][0]-l[i-1][0])*f,l[i-1][1]+(l[i][1]-l[i-1][1])*f]};
  const pas=h=>{const x=duree?Math.min(1,Math.max(0,h-t0)/duree):1,f=de+(fin-de)*(x<.5?2*x*x:1-(2-2*x)**2/2),s=f*L,p=en(s);ou={t:T,f,fini:x==1};
   const i=d.findIndex(v=>v>s);tr.setAttribute('d','M'+[...l.slice(0,i<0?l.length:Math.max(1,i)),p].map(c=>c[0].toFixed(1)+' '+c[1].toFixed(1)).join('L'));
-  let rot=0;if(R){const a=en(s-26),b=en(s+26),dx=b[0]-a[0],dy=b[1]-a[1];if(!sens||Math.abs(dx)>10){const n=dx<0?'g':'d';if(n!=sens){sens=n;im.src=`rames/${RAMES[R][1]}-${n}.png`}}
+  let rot=0;if(R){const a=en(s-26),b=en(s+26),dx=b[0]-a[0],dy=b[1]-a[1];if(!sens||Math.abs(dx)>10){const n=dx<0?'g':'d';if(n!=sens){sens=n;im.src=`rames/${junior()&&R!='ic'?(superviseur()?'record':'lego'):RAMES[R][1]}-${n}.png`}}
    rot=Math.atan2(dy,Math.abs(dx)||1)*180/Math.PI*(sens=='g'?-1:1);rot=Math.max(-50,Math.min(50,rot))}
   el.style.transform=`translate(${p[0].toFixed(1)}px,${p[1].toFixed(1)}px) rotate(${rot.toFixed(1)}deg)`;if(x<1)image=requestAnimationFrame(pas)};
  pas(t0)}
