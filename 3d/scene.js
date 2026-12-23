@@ -189,13 +189,16 @@ ${RZ?`
  const faux3=(T,arrets)=>{POT=[];if(FAUX){sc.remove(FAUX);FAUX.traverse(q=>{if(q.isInstancedMesh)q.dispose()})}FAUX=new THREE.Group;FAUX.renderOrder=19;const M=ECH,A=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)};const imm=[[]],mais=[];
   (T.sg||[]).forEach((sg,u)=>{if(sg==null)return;const p=at(T,sg,sg),a=at(T,sg-60*M,sg),b=at(T,sg+60*M,sg),dx=b[0]-a[0],dz=b[1]-a[1],h=Math.hypot(dx,dz)||1,ux=dx/h,uz=dz/h,an=Math.atan2(-uz,ux);
    /* quai du côté où l'on descend (G : à gauche dans le sens de la marche, D : à droite, 2 : des deux côtés) : dalle grise, bord blanc, ligne jaune, abri avec bancs et horloge */
-   const cq=arrets[u]?.c,cotes=cq=='2'?[-1,1]:cq=='G'?[-1]:[1],boite=(m,d,y,lg,ht,la,av=0)=>{const q=new THREE.Mesh(bx,m);q.position.set(p[0]-uz*d*M+ux*av*M,y*M,p[1]+ux*d*M+uz*av*M);q.rotation.y=an;q.scale.set(lg*M,ht*M,la*M);q.renderOrder=19;FAUX.add(q);return q};
+   const cq=arrets[u]?.c,cotes=cq=='2'?[-1,1]:cq=='G'?[-1]:[1],
+    /* chaque élément est posé sur la voie à sa propre position, avec la direction de la voie à cet endroit : le quai suit les courbes */
+    ici=av=>{const c=at(T,sg+av*M,sg),a2=at(T,sg+(av-8)*M,sg),b2=at(T,sg+(av+8)*M,sg),ex=b2[0]-a2[0],ez=b2[1]-a2[1],h=Math.hypot(ex,ez)||1;return[c,ex/h,ez/h,Math.atan2(-ez/h,ex/h)]},
+    boite=(m,d,y,lg,ht,la,av=0)=>{if(lg>40){const n=Math.ceil(lg/12),pas=lg/n;for(let i=0;i<n;i++)boite(m,d,y,pas*1.04,ht,la,av-lg/2+pas*(i+.5));return}const[c,vx,vz,a3]=ici(av),q=new THREE.Mesh(bx,m);q.position.set(c[0]-vz*d*M,y*M,c[1]+vx*d*M);q.rotation.y=a3;q.scale.set(lg*M,ht*M,la*M);q.renderOrder=19;FAUX.add(q);return q};
    for(const cote of cotes){const d=x=>cote*x;boite(mQuai,d(4.75),0,380,1.05,6.2);boite(mBord,d(1.9),1.05,380,.06,.5);boite(mJaune,d(2.6),1.05,380,.07,.28);boite(mJaune,d(7.5),1.05,380,.07,.18);
     for(const av of[-60,60]){boite(mPoteau,d(6.1),1.05,.22,3.1,.22,av-4.5);boite(mPoteau,d(6.1),1.05,.22,3.1,.22,av+4.5);boite(mToit,d(5.7),4.1,11,.22,3.6,av);boite(mBanc,d(6.6),1.05,2.2,.5,.6,av-2.2);boite(mBanc,d(6.6),1.05,2.2,.5,.6,av+1.4);boite(mBanc,d(6.88),1.55,2.2,.45,.08,av-2.2);boite(mBanc,d(6.88),1.55,2.2,.45,.08,av+1.4);boite(mHorloge,d(4.4),3.3,1.4,.6,.3,av+5.6)}}
    if(cotes.includes(1)&&!cotes.includes(-1))POT.push([sg-230*M,sg+230*M]);
    /* petite ville façon diorama, derrière le quai : une rangée de maisons à toit en pente, puis des petits immeubles */
    const cv=cotes[cotes.length-1],ville=/Paris|Lyon|Marseille|Lille|Nantes|Bordeaux|Strasbourg|Rennes|Toulouse|Montpellier|Nice|Angers|Tours|Le Mans|Dijon|Metz|Nancy|Reims|Rouen|Grenoble/i.test(arrets[u]?.n||''),NL=ville?6:4,NC=ville?3:2;let k=0;
-   for(let li=0;li<NL;li++)for(let co=0;co<NC;co++){k++;if(A(u*53+k)<.15)continue;const av=(li-(NL-1)/2)*44+(A(u*7+k)-.5)*10,o=cv*(52+co*40+A(u*11+k)*6),s2=sg+av*M,c=at(T,s2,sg),x=c[0]-uz*o*M,z=c[1]+ux*o*M,r=A(u*17+k*3);
+   for(let li=0;li<NL;li++)for(let co=0;co<NC;co++){k++;if(A(u*53+k)<.15)continue;const av=(li-(NL-1)/2)*44+(A(u*7+k)-.5)*10,o=cv*(52+co*40+A(u*11+k)*6),[c,vx,vz,an]=ici(av),x=c[0]-vz*o*M,z=c[1]+vx*o*M,r=A(u*17+k*3);
     if(co==0||(!ville&&r<.6)){const L2=14+A(u+k*5)*8,W2=10+A(u*3+k)*5,H=6+r*3;mais.push([x,z,an,L2*M,H*M,W2*M,MURS[(u+k)%MURS.length],TUILES[(u*3+k)%TUILES.length]])}
     else{const L2=22+A(u+k*5)*14,W2=16+A(u*3+k)*8,H=(13+r*r*(ville?26:10));imm[0].push([x,z,an,L2*M,H*M,W2*M,IMM[(u+k)%IMM.length]])}}});
   const Q=new THREE.Quaternion,E=new THREE.Euler,v=new THREE.Vector3,S=new THREE.Vector3,m4=new THREE.Matrix4;
