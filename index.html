@@ -892,6 +892,13 @@ html.t-res.t-res.t-res.t-res.t-res :is(.act .ac .pr,#ptS:not([aria-pressed=true]
 .fOp button{flex:none;padding:8px 14px;border-radius:18px;font-size:14px;font-weight:500;background:var(--card);color:var(--ink);box-shadow:var(--ombre,none);white-space:nowrap}
 .fOp [aria-pressed=true]{background:var(--bleu);color:#fff;font-weight:600}
 html.vo .fOp{display:none}
+/* animations des changements dans la page : chaque bloc garde son nom pour glisser à sa nouvelle place */
+html.vtI::view-transition-old(root){animation:sort .16s ease-out both}html.vtI::view-transition-new(root){animation:vient .28s cubic-bezier(.2,.8,.3,1) both}
+html.vtI::view-transition-group(*){animation-duration:.34s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+html.vtI::view-transition-old(*):only-child,html.vtI::view-transition-new(*):only-child{animation-duration:.22s}
+html.vtI #rame{view-transition-name:rame}html.vtI .compo{view-transition-name:compo}html.vtI #act{view-transition-name:act}html.vtI #fi{view-transition-name:fi}html.vtI .ong{view-transition-name:ong}html.vtI #ar{view-transition-name:arrets}html.vtI .fOp{view-transition-name:fop}html.vtI #lD{view-transition-name:ld}html.vtI #lA{view-transition-name:la}
+html.vtI .modes [data-mode=voyageur]{view-transition-name:m1}html.vtI .modes [data-mode=expert]{view-transition-name:m2}html.vtI .modes [data-mode=junior]{view-transition-name:m3}html.vtI .modes [data-mode=operateur]{view-transition-name:m4}
+html.vtI .compo .rB:nth-of-type(1){view-transition-name:rb1}html.vtI .compo .rB:nth-of-type(2){view-transition-name:rb2}html.vtI .compo .glisse{view-transition-name:glisse}html.vtI .compo .valC{view-transition-name:valc}html.vtI .sch{view-transition-name:sch}
 </style>
 </head>
 <body>
@@ -1334,7 +1341,7 @@ document.querySelector('.couleurs').onclick=e=>{const b=e.target.closest('[data-
 document.querySelector('.roleS').onclick=e=>{const b=e.target.closest('[data-sous]');if(!b)return;e.stopPropagation();SOUS=b.dataset.sous;MODE='junior';try{localStorage.setItem('voies.role',SOUS);localStorage.setItem('voies.mode',MODE)}catch{}majModes();if(suis){suis.mode=MODE;garde();dessine?.()}majSup?.()};
 document.querySelector('.rameS').onclick=e=>{const b=e.target.closest('[data-rame]');if(!b)return;e.stopPropagation();RAME=b.dataset.rame;MODE='expert';try{localStorage.setItem('voies.rame',RAME);localStorage.setItem('voies.mode',MODE)}catch{}majModes();if(suis){suis.mode=MODE;garde()}nuit?.()};
 document.querySelector('.modes [data-mode=expert]').onkeydown=document.querySelector('.modes [data-mode=junior]').onkeydown=document.querySelector('.modes [data-mode=operateur]').onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();e.currentTarget.click()}};
-document.querySelector('.modes').onclick=e=>{const b=e.target.closest('[data-mode]');if(!b)return;MODE=b.dataset.mode;try{localStorage.setItem('voies.mode',MODE)}catch{}majModes();if(suis){suis.mode=MODE;garde();dessine?.()}};majModes();
+document.querySelector('.modes').onclick=e=>{const b=e.target.closest('[data-mode]');if(!b)return;if(!e.doux){const e2={target:e.target,doux:1,stopPropagation(){}};return doux(()=>document.querySelector('.modes').onclick(e2))}MODE=b.dataset.mode;try{localStorage.setItem('voies.mode',MODE)}catch{}majModes();if(suis){suis.mode=MODE;garde();dessine?.()}};majModes();
 let suis=null,noms=null;try{suis=JSON.parse(localStorage.getItem('voies.suivi'))}catch{}
 if(suis){const el=$('suivi');el.hidden=false;el.className='fi att ter';el.innerHTML='<p class="g">Chargement du trajet</p>'}
 const garde=()=>{try{suis?localStorage.setItem('voies.suivi',JSON.stringify(suis)):localStorage.removeItem('voies.suivi')}catch{}if(typeof majBarre=='function')majBarre()};
@@ -1479,7 +1486,7 @@ function depArr(t,e){const{st,n}=e,M=min(tous.jour+'T00:00'),H=m=>iso(m).slice(1
  <div class="odG">${h('Prévu',pA)}${h('Prévu',pB)}${h(n>=A.d?'Réel':'Estimé',A.d,rA)}${h(n>=B.a?'Réel':'Estimé',B.a,rB)}</div>`}
 let fiH=0;
 let ONG=(()=>{try{return localStorage.getItem('voies.onglet')||'di'}catch{return'di'}})();
-function onglet(o){ONG=o;$('vt').dataset.o=o;document.querySelectorAll('.ong [role=tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.o==o));try{localStorage.setItem('voies.onglet',o)}catch{}}
+function onglet(o,ici){if(onglet.pret&&o!=ONG&&!ici)return doux(()=>onglet(o,1));onglet.pret=1;ONG=o;$('vt').dataset.o=o;document.querySelectorAll('.ong [role=tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.o==o));try{localStorage.setItem('voies.onglet',o)}catch{}}
 async function pageTrain(){
  if(!T)return;const fi=$('fi'),ar=$('ar');
  if(!tous){fi.innerHTML=`<h2>${Date.now()-debut<8e3?'Recherche du train':'Le direct ne répond pas'}</h2><p class="so">${Date.now()-debut<8e3?'Un instant':'La page réessaie toute seule.'}</p>`;ar.hidden=true;cacheCarte();return}
@@ -1705,9 +1712,9 @@ function rame(t){compoEcoute(T);const C0=COMPO[T]||{},C=EDIT==T&&BROU[T]?BROU[T]
  const sel=el.querySelector('select');if(sel)sel.onchange=()=>{RAMEMAIN[T]=sel.value;try{localStorage.setItem('voies.rames',JSON.stringify(RAMEMAIN))}catch{}rameVue='';rame(t)};
  const fv=el.querySelector('.compo.verrou');if(fv){const go=async()=>{const ok=await opDebloque(fv.querySelector('[data-code]').value);if(ok){rameVue='';rame(t)}else fv.querySelector('[data-err]').hidden=false};fv.querySelector('[data-valide]').onclick=go;fv.querySelector('[data-code]').onkeydown=e=>{if(e.key=='Enter'){e.preventDefault();go()}};return}
  const f=el.querySelector('.compo');if(f){f.onclick=e=>{const b=e.target.closest('button[data-c]');if(!b)return;const c=b.dataset.c,v=b.dataset.v,D={...(BROU[T]||COMPO[T]||{})};
-   if(c=='edit'){EDIT=T;BROU[T]={...(COMPO[T]||{})};if(!BROU[T].um&&umDe(T,t).length){BROU[T].um=true;BROU[T].t1=T;BROU[T].t2=umDe(T,t)[0].n}}else if(c=='valide'){CONF=T}else if(c=='annule'){CONF='';delete BROU[T];EDIT=''}else{CONF='';if(c=='x'){for(const q in D)delete D[q]}else{if(c=='um')D.um=v=='1';else D[c]=v;if(!D.um){delete D.k2;delete D.n2;delete D.v2;delete D.nb2;delete D.t1;delete D.t2}}BROU[T]=D}rameVue='';rame(t)};
-  f.querySelectorAll('input').forEach(i=>i.onchange=()=>{const D={...(BROU[T]||COMPO[T]||{})};CONF='';const v=i.value.trim().slice(0,12);if(v)D[i.dataset.c]=v;else delete D[i.dataset.c];{const se=/^(TGV|OUIGO$)/.test(type(T,t.p))?serieDe(v):null,c=i.dataset.c;if(se&&RAMES[se.f]&&(c=='n1'||c=='n2'))D[c=='n1'?'k':'k2']=se.f}BROU[T]=D;rameVue='';rame(t)});
-  const g=f.querySelector('.glisse');if(g){const k=g.querySelector('i');let x0=null,max=0;const fin=ok=>{x0=null;if(ok){const D={...BROU[T]};delete BROU[T];CONF='';EDIT='';if(D.um&&!D.t1)D.t1=T;if(D.um&&!D.t2&&umDe(T,t)[0])D.t2=umDe(T,t)[0].n;if(Object.keys(D).filter(q=>q!='d').length){D.d=jourP();COMPO[T]=D}else delete COMPO[T];gardeCompo();compoEnvoie(T);{const o=D.um?(D.t1==T?D.t2:D.t2==T?D.t1:''):'';if(o&&o!=T){COMPO[o]={...D};gardeCompo();compoEnvoie(o)}}rameVue='';rame(t);if(dernier)carte(...dernier)}else{k.style.transition='transform .25s';k.style.transform='';g.style.setProperty('--p',0)}};
+   if(c=='edit'){EDIT=T;BROU[T]={...(COMPO[T]||{})};if(!BROU[T].um&&umDe(T,t).length){BROU[T].um=true;BROU[T].t1=T;BROU[T].t2=umDe(T,t)[0].n}}else if(c=='valide'){CONF=T}else if(c=='annule'){CONF='';delete BROU[T];EDIT=''}else{CONF='';if(c=='x'){for(const q in D)delete D[q]}else{if(c=='um')D.um=v=='1';else D[c]=v;if(!D.um){delete D.k2;delete D.n2;delete D.v2;delete D.nb2;delete D.t1;delete D.t2}}BROU[T]=D}return doux(()=>{rameVue='';rame(t)});rameVue='';rame(t)};
+  f.querySelectorAll('input').forEach(i=>i.onchange=()=>{const D={...(BROU[T]||COMPO[T]||{})};CONF='';const v=i.value.trim().slice(0,12);if(v)D[i.dataset.c]=v;else delete D[i.dataset.c];{const se=/^(TGV|OUIGO$)/.test(type(T,t.p))?serieDe(v):null,c=i.dataset.c;if(se&&RAMES[se.f]&&(c=='n1'||c=='n2'))D[c=='n1'?'k':'k2']=se.f}BROU[T]=D;doux(()=>{rameVue='';rame(t)})});
+  const g=f.querySelector('.glisse');if(g){const k=g.querySelector('i');let x0=null,max=0;const fin=ok=>{x0=null;if(ok){const D={...BROU[T]};delete BROU[T];CONF='';EDIT='';if(D.um&&!D.t1)D.t1=T;if(D.um&&!D.t2&&umDe(T,t)[0])D.t2=umDe(T,t)[0].n;if(Object.keys(D).filter(q=>q!='d').length){D.d=jourP();COMPO[T]=D}else delete COMPO[T];gardeCompo();compoEnvoie(T);{const o=D.um?(D.t1==T?D.t2:D.t2==T?D.t1:''):'';if(o&&o!=T){COMPO[o]={...D};gardeCompo();compoEnvoie(o)}}doux(()=>{rameVue='';rame(t)});if(dernier)carte(...dernier)}else{k.style.transition='transform .25s';k.style.transform='';g.style.setProperty('--p',0)}};
    k.onpointerdown=e=>{x0=e.clientX;max=g.clientWidth-k.offsetWidth-8;k.style.transition='none';k.setPointerCapture(e.pointerId)};
    k.onpointermove=e=>{if(x0==null)return;const d=Math.max(0,Math.min(max,e.clientX-x0));k.style.transform=`translateX(${d}px)`;g.style.setProperty('--p',d/max)};
    k.onpointerup=k.onpointercancel=e=>{if(x0==null)return;fin(e.clientX-x0>=max*.92)};
@@ -1732,7 +1739,7 @@ function carteTrain(t,g,rang){const k=key(t),late=reel(t)-min(t.j+'T'+t.h),gros=
 // filtre par opérateur (tous les modes sauf Voyageurs)
 let FOP='';try{FOP=localStorage.getItem('voies.fop')||''}catch{}
 const majFop=()=>document.querySelectorAll('.fOp [data-f]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f==FOP));
-document.querySelector('.fOp').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;FOP=b.dataset.f;try{localStorage.setItem('voies.fop',FOP)}catch{}majFop();for(const x of'DA')$('l'+x).dataset.h='';rendu()};majFop();
+document.querySelector('.fOp').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;doux(()=>{FOP=b.dataset.f;try{localStorage.setItem('voies.fop',FOP)}catch{}majFop();for(const x of'DA')$('l'+x).dataset.h='';rendu()})};majFop();
 function liste(sens){
  const n=now();
  const fo=voyageur()?'':FOP,l=[...trains.values()].filter(t=>t.s==sens&&reel(t)>=n-1&&(!fo||(fo=='ouigo'?/^ouigo/.test(teinte(t.t)):teinte(t.t)==fo))).sort((a,b)=>min(a.j+'T'+a.h)-min(b.j+'T'+b.h));
@@ -1762,6 +1769,8 @@ async function prevoit(n,jv){if(tous?.trains?.[n]&&!tous.trains[n].prevu&&(!jv||
  tous??={jour:base,trains:{}};tous.trains[n]={prevu:1,o:st[0].s,de:st.at(-1).s,on:A?A.d:GARES[G].n,dn:D?D.d:GARES[G].n,p:/Intercit/.test(x.t)?'longDistance':/TER/.test(x.t)?'regionalRail':'highSpeedRail',r:0,ar:st};return true}
 document.querySelector('.cols').onclick=e=>{const go=e.target.closest('.go');if(!go)return;const n=go.dataset.n,j=[...trains.values()].find(t=>t.n==n)?.j;pretTrain(n,j);va('train-'+n)};
 const calme=matchMedia('(prefers-reduced-motion:reduce)');
+// changement dans la page (bouton, onglet, filtre) : les blocs glissent à leur nouvelle place au lieu de sauter
+const doux=f=>{if(!document.startViewTransition||calme.matches||document.hidden)return f();const h=document.documentElement;h.classList.add('vtI');try{const t=document.startViewTransition(f);t.finished.finally(()=>h.classList.remove('vtI'))}catch{h.classList.remove('vtI');f()}};
 function anime(el){el.classList.remove('entre');void el.offsetWidth;el.classList.add('entre');clearTimeout(anime[el.id]);anime[el.id]=setTimeout(()=>el.classList.remove('entre'),1900)}
 // Départs ↔ Arrivées : petit glissement discret des cartes seulement (les arrivées viennent de la droite)
 function dir(s){open=null;const g=$('gare'),avant=g.classList.contains('vA')?'A':'D';g.className='w v'+s;if(avant!=s&&!calme.matches){g.style.setProperty('--dx',s=='A'?'14px':'-14px');g.classList.remove('bascule');void g.offsetWidth;g.classList.add('bascule');clearTimeout(dir.t);dir.t=setTimeout(()=>g.classList.remove('bascule'),700)}$('bD').setAttribute('aria-pressed',s=='D');$('bA').setAttribute('aria-pressed',s=='A');rendu();if(typeof majBarre=='function')majBarre()}
