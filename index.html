@@ -959,6 +959,7 @@ html body .col h2{background:color-mix(in srgb,var(--bg) 55%,transparent)!import
 #vt .ong{display:none!important}
 /* en-tête de la page train : texte blanc sur la pastille colorée, en clair comme en sombre */
 html body #pt #ptN{color:#fff!important}html body #pt #ptN span{color:rgb(255 255 255/.8)!important}
+#ar li.hors{opacity:.45}#ar li.md b{font-weight:650}#ar em.md{font-style:normal;margin-left:8px;font-size:12px;font-weight:550;padding:2px 8px;border-radius:9px;background:var(--t);color:#fff;vertical-align:2px}
 </style>
 </head>
 <body>
@@ -1579,8 +1580,8 @@ async function pageTrain(){
  $('od').innerHTML=depArr(t,e);
  {const b=$('ptS');b.hidden=true;b.setAttribute('aria-pressed',moi);b.textContent=moi?'Ne plus suivre':'Suivre'}$('act').innerHTML=`<div class="ac">${x?`<button type="button" class="pr" data-a="suivre" aria-pressed="${moi}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.500 2h-15zM10 21h4"/></svg>${moi?'Ne plus suivre':'Suivre le train'}</button>`:''}</div>${moi&&suis.msg?`<p class="no">${esc(suis.msg)}</p>`:moi&&suis.notif?`<p class="no">${texteAlertes()} Garde le site ouvert : téléphone verrouillé, elle peut ne pas arriver.</p>`:''}`;
  const M=min(tous.jour+'T00:00');let q=-1;
- ar.hidden=false;const HP=(z,v)=>{const p=H(v),r=H(z);return p==r?r:`<s>${p}</s> <em class="rt">${r}</em>`};const V=voyDe(T);ar.innerHTML=t.ar.map(s=>{const b=s.x;if(!b)q++;if(V&&s.s!=suis.mo&&s.s!=suis.de)return'';const z=b?null:st[q],pa=!b&&(q<i&&q!=quai),A=z&&q>0?HP(z.a,M+Math.floor((s.a??s.d)/60)):'',d=z&&q<der?HP(z.d,M+Math.floor((s.d??s.a)/60)):'';
-  return`<li class="${b?'ba':pa?'pa':q==k?'ici':''}"><div><b>${esc(nomGare(s.s,t))}</b>${b?'<br><span>Arrêt supprimé</span>':z&&A&&d&&z.d>z.a?`<br><span>${z.d-z.a} min d’arrêt</span>`:''}</div><div class="hr">${b?H(M+Math.floor((s.a??s.d)/60)):A&&d&&A!=d?`${A}<br>${d}`:A||d}</div>${z?.v?`<u>${esc(z.v)}</u>`:'<span></span>'}</li>`}).join('');
+ ar.hidden=false;const HP=(z,v)=>{const p=H(v),r=H(z);return p==r?r:`<s>${p}</s> <em class="rt">${r}</em>`};const V=voyDe(T);let dTr=0;ar.innerHTML=t.ar.map(s=>{const b=s.x;if(!b)q++;/* voyageur : toutes les gares restent listées ; montée et descente mises en avant, les gares hors du trajet atténuées */const mo=V&&s.s==suis.mo,de=V&&s.s==suis.de;if(mo)dTr=1;const hors=V&&!dTr;if(de)dTr=0;const tag=mo?'<em class="md">Montée</em>':de?'<em class="md">Descente</em>':'';const z=b?null:st[q],pa=!b&&(q<i&&q!=quai),A=z&&q>0?HP(z.a,M+Math.floor((s.a??s.d)/60)):'',d=z&&q<der?HP(z.d,M+Math.floor((s.d??s.a)/60)):'';
+  return`<li class="${b?'ba':pa?'pa':q==k?'ici':''}${hors?' hors':''}${mo||de?' md':''}"><div><b>${esc(nomGare(s.s,t))}</b>${tag}${b?'<br><span>Arrêt supprimé</span>':z&&A&&d&&z.d>z.a?`<br><span>${z.d-z.a} min d’arrêt</span>`:''}</div><div class="hr">${b?H(M+Math.floor((s.a??s.d)/60)):A&&d&&A!=d?`${A}<br>${d}`:A||d}</div>${z?.v?`<u>${esc(z.v)}</u>`:'<span></span>'}</li>`}).join('');
  carte(t,e,k);entree();if(choixApres==T&&voyageur()){choixApres=null;const pre=choixPre;choixPre=null;if(!(suis?.n==T&&trainSuivi()))setTimeout(()=>choisirTrajet(pre),250)}}
 let reseau=null;
 // tracé officiel des lignes SNCF (branche outil-reseau, open data SNCF Réseau) : remplace le réseau schématique dès qu'il est chargé
