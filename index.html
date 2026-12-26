@@ -960,6 +960,8 @@ html body .col h2{background:color-mix(in srgb,var(--bg) 55%,transparent)!import
 /* en-tête de la page train : texte blanc sur la pastille colorée, en clair comme en sombre */
 html body #pt #ptN{color:#fff!important}html body #pt #ptN span{color:rgb(255 255 255/.8)!important}
 #ar li.hors{opacity:.45}#ar li.md b{font-weight:650}#ar em.md{font-style:normal;margin-left:8px;font-size:12px;font-weight:550;padding:2px 8px;border-radius:9px;background:var(--t);color:#fff;vertical-align:2px}
+/* fiche : « 2 rames » et l'état côte à côte, à droite du trajet (mêmes couleurs) */
+.fi .l1 .etq{display:flex;flex:none;flex-direction:row;align-items:center;gap:6px}.fi .l1 .etq .umT{margin-left:0;vertical-align:0}
 </style>
 </head>
 <body>
@@ -1549,7 +1551,7 @@ async function fiche(t,e,num,accueil){let dec=0;if(voyDe(num))({e,dec}=vueVoy(e)
  const C=(q,v)=>v?coteDe(t,st,q):'';
  let voie=x?.v,est=false;
  const arret=x&&k>0&&k<der?x.d-x.a:0,c=x&&!est&&k>0?C(k,voie):''; // au départ du trajet : la voie seule, sans le côté de sortie
- const c0=x&&k==0&&voie?C(0,voie):'',chg=x&&suis?.n==num&&suis.chg?.[x.u],um=umDe(num,t),pres=(c||k==0&&voie)&&(chg||!accueil||(quai>=0?0:reste)<=AVANT),R=false,h=`<div class="l1"><b>${accueil?`<span class="nu">${esc(num)}</span>`:''}${trajet}${um.length?`<span class="umT" title="Attelé au ${esc(um[0].n)}">2 rames</span>`:''}</b><span class="${ret>0?'ret':''}">${t.prevu?'Prévu':ret>0?`+${ret} min`:'À l’heure'}</span></div>
+ const c0=x&&k==0&&voie?C(0,voie):'',chg=x&&suis?.n==num&&suis.chg?.[x.u],um=umDe(num,t),pres=(c||k==0&&voie)&&(chg||!accueil||(quai>=0?0:reste)<=AVANT),R=false,h=`<div class="l1"><b>${accueil?`<span class="nu">${esc(num)}</span>`:''}${trajet}</b><div class="etq">${um.length?`<span class="umT" title="Attelé au ${esc(um[0].n)}">2 rames</span>`:''}<span class="${ret>0?'ret':''}">${t.prevu?'Prévu':ret>0?`+${ret} min`:'À l’heure'}</span></div></div>
  <div class="hd"><h2>${esc(nomGare((x||st[der]).u,t))}</h2>${!x?'':`<div><b>${dans(quai>=0?Math.ceil(x.d-n):reste)}</b></div>`}</div>
  <div class="hs"><span>${!x?'Le train est arrivé':voie&&!pres?`Voie ${esc(voie)}`:''}</span><span>${!x?'':quai>=0||!parti?'avant le départ':'avant l’arrivée'}</span></div>
  ${chg&&!pres?'<span class="chgT seul">Attention, changement de voie</span>':''}${pres?(chg?`<div class="chgW"><span class="chgT">Attention, changement de voie</span>${c?blocQuai(c,voie,teinte(type(num,t.p))):blocVoie(c0,voie,teinte(type(num,t.p)))}</div>`:c?blocQuai(c,voie,teinte(type(num,t.p))):blocVoie(c0,voie,teinte(type(num,t.p)))):''}
