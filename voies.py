@@ -24,6 +24,7 @@ GARES = {
 VERS = {u: g for g, (_, uics) in GARES.items() for u in uics}
 DIRECT = "https://proxy.transport.data.gouv.fr/resource/sncf-siri-lite-estimated-timetable"
 HORAIRES = "https://eu.ftp.opendatasoft.com/sncf/plandata/Export_OpenData_SNCF_GTFS_NewTripId.zip"
+ALERTES = "https://proxy.transport.data.gouv.fr/resource/sncf-gtfs-rt-service-alerts"  # motifs des retards et suppressions (GTFS-RT Service Alerts)
 # autres compagnies (horaires théoriques ouverts, transport.data.gouv.fr, Licence Ouverte 2.0)
 AUTRES = [
     ("https://integration-storage.dm.eurostar.com/gtfs-prod/gtfs_static_commercial_v2.zip", "Eurostar"),
@@ -140,6 +141,112 @@ def lire_direct(xml):
                                 "v": None if voie.lower().startswith("hall") else voie or None, "d": nom(g(e, bout + "Name")),
                                 "t": CATEGORIES.get(cat, "Train"), "sup": annule or g(c, "Cancellation") == "true"})
         e.clear()
+    return out
+
+
+# ---------- motifs des retards (alertes SNCF) ----------
+def _pb(b):
+    """Lecture minimale d'un message protobuf : [(numéro de champ, valeur)], valeur = entier ou octets."""
+    i, out = 0, []
+    while i < len(b):
+        k = 0; sh = 0
+        while True:
+            x = b[i]; i += 1; k |= (x & 127) << sh; sh += 7
+            if x < 128: break
+        f, t = k >> 3, k & 7
+        if t == 0:
+            v = 0; sh = 0
+            while True:
+                x = b[i]; i += 1; v |= (x & 127) << sh; sh += 7
+                if x < 128: break
+        elif t == 2:
+            n = 0; sh = 0
+            while True:
+                x = b[i]; i += 1; n |= (x & 127) << sh; sh += 7
+                if x < 128: break
+            v = b[i:i + n]; i += n
+        elif t == 1:
+            v = b[i:i + 8]; i += 8
+        elif t == 5:
+            v = b[i:i + 4]; i += 4
+        else:
+            break
+        out.append((f, v))
+    return out
+
+
+def _texte(b):
+    """TranslatedString : la traduction française, sinon la première."""
+    tr = [dict((f, v) for f, v in _pb(t)) for f, t in _pb(b) if f == 1]
+    for t in tr:
+        if t.get(2, b"").decode("utf-8", "replace").lower().startswith("fr"):
+            return t.get(1, b"").decode("utf-8", "replace").strip()
+    return tr[0].get(1, b"").decode("utf-8", "replace").strip() if tr else ""
+
+
+# libellé court tiré du texte de l'alerte (la SNCF laisse souvent la cause « inconnue » dans le champ prévu)
+MOTIFS = [
+    (r"voyageur malade|malaise|prise en charge d.un voyageur|secours", "Prise en charge d’un voyageur malade"),
+    (r"personnes? (?:sur|aux abords|à proximité) des voies|intrusion", "Personnes sur les voies"),
+    (r"heurt d.un animal|animal|animaux|gibier", "Heurt d’un animal"),
+    (r"heurt|accident", "Accident"),
+    (r"obstacle", "Obstacle sur la voie"),
+    (r"incendie|feu (?:aux|à proximité|de)", "Incendie aux abords des voies"),
+    (r"colis|bagage", "Bagage abandonné"),
+    (r"forces de l.ordre|police|gendarmerie|acte de malveillance|malveillance", "Intervention des forces de l’ordre"),
+    (r"signalisation", "Panne de signalisation"),
+    (r"caténaire|alimentation électrique|courant", "Panne d’alimentation électrique"),
+    (r"aiguillage", "Panne d’aiguillage"),
+    (r"passage à niveau", "Incident sur un passage à niveau"),
+    (r"(?:incident|problème|défaillance|panne) technique|panne|avarie", "Incident technique"),
+    (r"météo|intempéries|neige|verglas|tempête|vent|orage|inondation|crue|chaleur|givre", "Conditions météo"),
+    (r"travaux|chantier", "Travaux"),
+    (r"grève|mouvement social", "Mouvement social"),
+    (r"affluence", "Forte affluence"),
+    (r"retard (?:au départ|initial)|arrivée tardive|correspondance|retard d.un (?:autre )?train", "Arrivée tardive d’un autre train"),
+    (r"régulation|trafic perturbé|densité", "Régulation du trafic"),
+    (r"conducteur|personnel|équipe|contrôleur", "Absence de personnel"),
+    (r"matériel|rame", "Problème de matériel"),
+]
+CAUSES = {3: "Incident technique", 4: "Mouvement social", 5: "Manifestation", 6: "Accident", 8: "Conditions météo",
+          9: "Travaux", 10: "Travaux", 11: "Intervention des forces de l’ordre", 12: "Prise en charge d’un voyageur malade"}
+
+
+def lire_alertes(b, now):
+    """Alertes en cours, par numéro de train : {n: {"m": motif court, "t": titre, "d": détail}}."""
+    ts = int(now.timestamp())
+    out = {}
+    for f, ent in _pb(b):
+        if f != 2:
+            continue
+        al = next((v for ff, v in _pb(ent) if ff == 5), None)
+        if al is None:
+            continue
+        champs = _pb(al)
+        periodes = [dict(_pb(v)) for ff, v in champs if ff == 1]
+        if periodes and not any(p.get(1, 0) <= ts + 1800 and (not p.get(2) or p[2] >= ts - 3600) for p in periodes):
+            continue
+        titre = next((_texte(v) for ff, v in champs if ff == 10), "")
+        detail = next((_texte(v) for ff, v in champs if ff == 11), "")
+        cause = next((v for ff, v in champs if ff == 6), 0)
+        txt = f"{titre} {detail}".lower()
+        motif = next((m for r, m in MOTIFS if re.search(r, txt)), CAUSES.get(cause, ""))
+        nums = set()
+        for ff, v in champs:
+            if ff != 5:
+                continue
+            for f2, v2 in _pb(v):
+                if f2 == 4:  # trajet visé
+                    for f3, v3 in _pb(v2):
+                        if f3 in (1, 5) and isinstance(v3, bytes):
+                            m = re.search(r"(?:OCE)?SN(\d{2,6})|^(\d{2,6})(?:F|:|$)", v3.decode("utf-8", "replace"))
+                            if m:
+                                nums.add(str(int(m.group(1) or m.group(2))))
+        if not nums:  # sinon, les numéros cités dans le titre (« Train 8827 », « TER 859503 »…)
+            nums = {str(int(x)) for x in re.findall(r"(?:train|tgv|ter|ouigo|intercités|n°)\s*(?:inoui\s*)?(\d{3,6})", txt)}
+        for n in nums:
+            if n not in out or (motif and not out[n]["m"]):
+                out[n] = {"m": motif, "t": titre[:200], "d": detail[:600]}
     return out
 
 
@@ -518,6 +625,13 @@ def main(dossier):
             return
         raise
     print(len(direct), "passages en direct,", sum(bool(x["v"]) for x in direct), "voies publiées")
+    # motifs des retards : jamais bloquant pour le relevé des voies
+    try:
+        al = lire_alertes(telecharge(ALERTES, essais=2), now)
+        ecrire(dossier / "alertes.json", {"maj": now.isoformat(timespec="seconds"), "trains": al})
+        print(len(al), "trains avec une alerte,", sum(bool(x["m"]) for x in al.values()), "avec un motif reconnu")
+    except Exception as e:
+        print("::warning::Alertes non lues :", repr(e))
     for gare in GARES:
         une_gare(dossier / gare, gare, prevus, direct, now)
 
