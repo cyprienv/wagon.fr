@@ -186,11 +186,22 @@ def _texte(b):
 
 # libellé court tiré du texte de l'alerte (la SNCF laisse souvent la cause « inconnue » dans le champ prévu)
 MOTIFS = [
+    (r"équipage|membre de l.équipe|conducteur .{0,20}retardé", "Équipage retardé sur sa mission précédente"),
+    (r"formation du train", "Difficultés lors de la formation du train"),
+    (r"distance de sécurité", "Ralentissement pour garder la distance de sécurité"),
+    (r"intervention de maintenance|opération de maintenance|maintenance", "Intervention de maintenance sur le train"),
+    (r"réseau ferré (?:allemand|suisse|italien|espagnol|belge)|réseau étranger", "Incident sur le réseau étranger"),
+    (r"comportement inadapté|trouble le voyage", "Comportement inadapté d’un voyageur"),
+    (r"panne d.un autre train|train de fret", "Panne d’un autre train sur la ligne"),
+    (r"incident sur un (?:autre )?train", "Incident sur un autre train"),
+    (r"animaux (?:ont été )?repérés|animal (?:a été )?repéré|présence d.animaux", "Animaux près des voies"),
+    (r"barrières? d.un passage à niveau", "Vérification d’un passage à niveau"),
     (r"voyageur malade|malaise|prise en charge d.un voyageur|secours", "Prise en charge d’un voyageur malade"),
     (r"personnes? (?:sur|aux abords|à proximité) des voies|intrusion", "Personnes sur les voies"),
     (r"heurt d.un animal|animal|animaux|gibier", "Heurt d’un animal"),
     (r"heurt|accident", "Accident"),
     (r"obstacle", "Obstacle sur la voie"),
+    (r"incident (?:affectant|sur) la voie|affecté la voie", "Incident sur la voie"),
     (r"incendie|feu (?:aux|à proximité|de)", "Incendie aux abords des voies"),
     (r"colis|bagage", "Bagage abandonné"),
     (r"forces de l.ordre|police|gendarmerie|acte de malveillance|malveillance", "Intervention des forces de l’ordre"),
@@ -212,6 +223,25 @@ CAUSES = {3: "Incident technique", 4: "Mouvement social", 5: "Manifestation", 6:
           9: "Travaux", 10: "Travaux", 11: "Intervention des forces de l’ordre", 12: "Prise en charge d’un voyageur malade"}
 
 
+def _propre(h):
+    """Texte des alertes : sans balises HTML ni liens, espaces nettoyés."""
+    import html as _h
+    t = re.sub(r"<br\s*/?>|</p>", "\n", h or "", flags=re.I)
+    t = _h.unescape(re.sub(r"<[^>]+>", "", t))
+    t = "\n".join(re.sub(r"\s+", " ", l).strip() for l in t.split("\n"))
+    t = re.sub(r"[^.\n]*(?:veuillez cliquer|cliquez sur|ce lien)[^.\n]*[.:]?", "", t, flags=re.I)
+    return re.sub(r"\n{2,}", "\n", t).strip()
+
+
+def _villes(t):
+    """« à BORDEAUX ST JEAN » devient « à Bordeaux St Jean »."""
+    sigles = {"TGV", "TER", "SNCF", "RER", "OUIGO", "INOUI", "REMI", "LGV", "TMR", "SNCB", "CFF", "DB"}
+    def f(m):
+        x = m.group(0)
+        return x if x in sigles or not re.search(r"[A-ZÀ-Ý]{3}", x) else " ".join(w if w in sigles else w.title() for w in x.split(" "))
+    return re.sub(r"\b[A-ZÀ-Ý][A-ZÀ-Ý'’-]+(?: [A-ZÀ-Ý][A-ZÀ-Ý'’-]+)*\b", f, t)
+
+
 def lire_alertes(b, now):
     """Alertes en cours, par numéro de train : {n: {"m": motif court, "t": titre, "d": détail}}."""
     ts = int(now.timestamp())
@@ -226,11 +256,22 @@ def lire_alertes(b, now):
         periodes = [dict(_pb(v)) for ff, v in champs if ff == 1]
         if periodes and not any(p.get(1, 0) <= ts + 1800 and (not p.get(2) or p[2] >= ts - 3600) for p in periodes):
             continue
-        titre = next((_texte(v) for ff, v in champs if ff == 10), "")
-        detail = next((_texte(v) for ff, v in champs if ff == 11), "")
+        titre = _propre(next((_texte(v) for ff, v in champs if ff == 10), ""))
+        detail = _propre(next((_texte(v) for ff, v in champs if ff == 11), ""))
         cause = next((v for ff, v in champs if ff == 6), 0)
-        txt = f"{titre} {detail}".lower()
+        # « Cause : … » : l'explication donnée par la SNCF pour ce train
+        mc = re.search(r"cause\s*:\s*([^\n]+)", detail, re.I)
+        pourquoi = _villes(mc.group(1).strip().rstrip(".")) if mc else ""
+        # on ne garde que les perturbations du train (pas les annonces générales : travaux à venir, service annuel, bagages…)
+        if not pourquoi and not re.search(r"retard|supprim|ralenti|perturb|interromp|modifi", titre, re.I):
+            continue
+        txt = (pourquoi or f"{titre} {detail}").lower()
         motif = next((m for r, m in MOTIFS if re.search(r, txt)), CAUSES.get(cause, ""))
+        if pourquoi:
+            pourquoi = pourquoi[0].upper() + pourquoi[1:] + "."
+            reste = _villes(re.sub(r"cause\s*:\s*[^\n]+", "", detail, flags=re.I).strip())
+            detail = (pourquoi + ("\n" + reste if reste else ""))
+            motif = motif or (pourquoi if len(pourquoi) < 60 else "")
         nums = set()
         for ff, v in champs:
             if ff != 5:
@@ -245,8 +286,9 @@ def lire_alertes(b, now):
         if not nums:  # sinon, les numéros cités dans le titre (« Train 8827 », « TER 859503 »…)
             nums = {str(int(x)) for x in re.findall(r"(?:train|tgv|ter|ouigo|intercités|n°)\s*(?:inoui\s*)?(\d{3,6})", txt)}
         for n in nums:
-            if n not in out or (motif and not out[n]["m"]):
-                out[n] = {"m": motif, "t": titre[:200], "d": detail[:600]}
+            # priorité à l'alerte qui donne la cause du retard de ce train
+            if n not in out or (pourquoi and not out[n].get("c")) or (motif and not out[n]["m"] and not out[n].get("c")):
+                out[n] = {"m": motif, "t": titre[:200], "d": detail[:600], "c": 1 if pourquoi else 0}
     return out
 
 
