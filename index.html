@@ -972,6 +972,8 @@ html.nuit body .fi .l1 .etq>span:not(.umT):not(.ret){background:#f6dde4!importan
 #vt #motifC{order:0}html body #pt .fi.motifC{padding:20px 24px 22px}.motifC .tR{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.motifC .etR{flex:none;padding:5px 12px;border-radius:18px;background:#ffb612;color:#2c2824;font-size:14px;font-weight:450}.motifC .mot{margin:0;font-size:22px;font-weight:550;line-height:1.2}.motifC .det{margin:8px 0 0;font-size:15px;line-height:1.4;opacity:.8}.motifC .det+.det{margin-top:6px}
 /* plus de rames qui défilent (accueil avec un train suivi, prochain train d'une gare) */
 .tv{display:none!important}
+/* compteur de vitesse sur la carte du train ; touché : vitesse GPS */
+#cpt{cursor:pointer;-webkit-tap-highlight-color:transparent}#cpt.gps #cptA{stroke:#2e9d5b}#cpt.gps span{color:#2e9d5b;font-weight:550}
 </style>
 </head>
 <body>
@@ -1732,13 +1734,21 @@ let faible='';const AVEC3D=false; // vue 3D (carte simplifiée) : onglet « 3D �
 const en3D=()=>AVEC3D&&veut3&&!!rame3&&!faible;
 function affaibli(r){if(faible||!veut3)return;faible=r;if(dernier)carte(...dernier);signal()}
 const ecart3=()=>{const d=now()-Math.floor(Date.now()/6e4);return()=>Date.now()/6e4+d};
-function vues(){const on=en3D()&&!!T;$('s3d').hidden=!on;if(!$('carte').hidden||on)$('carte').style.visibility=on?'hidden':'';$('z3d').hidden=!on||!scene3;$('cpt').hidden=$('z3d').hidden;compteur();$('b3d').hidden=true;$('b3d').textContent=on?'Carte':'3D';$('b3d').setAttribute('aria-label',on?'Voir tout le trajet sur la carte':'Voir en 3D');scene3?.marche(on&&!document.hidden)}
+function vues(){const on=en3D()&&!!T;$('s3d').hidden=!on;if(!$('carte').hidden||on)$('carte').style.visibility=on?'hidden':'';$('z3d').hidden=!on||!scene3;$('cpt').hidden=!T;compteur();$('b3d').hidden=true;$('b3d').textContent=on?'Carte':'3D';$('b3d').setAttribute('aria-label',on?'Voir tout le trajet sur la carte':'Voir en 3D');scene3?.marche(on&&!document.hidden)}
 // vitesse calculée : distance par les voies et horaires, avec un démarrage et un freinage, comme la position dans la vue 3D
 let troncon=null;
-function compteur(){if($('cpt').hidden)return;const o=troncon,u=o?(Date.now()/6e4+now()-Math.floor(Date.now()/6e4)-o.d)/Math.max(1,o.a-o.d):-1,z=.09;
- const v=u<=0||u>=1?0:Math.min(o.max,o.km/Math.max(1,o.a-o.d)*60/(1-z)*Math.min(1,u/z,(1-u)/z)),x=Math.round(v),b=$('cptN');
- if(b.textContent!=x){b.textContent=x;$('cptA').setAttribute('stroke-dasharray',`${Math.min(100,x/(o?.max||320)*100)} 200`);$('cpt').setAttribute('aria-label',`Vitesse calculée : ${x} km/h`)}$('cptA').style.opacity=x?1:0;const tu=scene3?.tunnel?.()?'tunnel':'km/h';if($('cptU').textContent!=tu)$('cptU').textContent=tu}
+function compteur(){if($('cpt').hidden)return;const o=troncon,u=o?(Date.now()/6e4+now()-Math.floor(Date.now()/6e4)-o.d)/Math.max(1,o.a-o.d):-1,z=.09,gps=GPS&&GPS.v!=null&&Date.now()-GPS.t<15e3;
+ const v=gps?GPS.v:u<=0||u>=1?0:Math.min(o.max,o.km/Math.max(1,o.a-o.d)*60/(1-z)*Math.min(1,u/z,(1-u)/z)),x=Math.round(v),b=$('cptN');$('cpt').classList.toggle('gps',!!GPS);
+ if(b.textContent!=x){b.textContent=x;$('cptA').setAttribute('stroke-dasharray',`${Math.min(100,x/(o?.max||320)*100)} 200`);$('cpt').setAttribute('aria-label',`${gps?'Vitesse GPS':'Vitesse calculée'} : ${x} km/h`)}$('cptA').style.opacity=x?1:0;const tu=GPS?(gps?'km/h GPS':'GPS…'):'km/h';if($('cptU').textContent!=tu)$('cptU').textContent=tu}
 setInterval(compteur,1000);
+/* compteur : vitesse calculée d'après les horaires et la distance par les voies ; en touchant le compteur, vitesse réelle par la position du téléphone (quand on est à bord) */
+let GPS=null;
+$('cpt').addEventListener('click',()=>{if(GPS){navigator.geolocation.clearWatch(GPS.id);GPS=null;compteur();return}
+ if(!navigator.geolocation)return;
+ const km=(a,b)=>{const r=Math.PI/180,x=Math.sin((b[0]-a[0])*r/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin((b[1]-a[1])*r/2)**2;return 12742*Math.asin(Math.sqrt(x))};
+ GPS={v:null,t:0,p:null,id:navigator.geolocation.watchPosition(q=>{if(!GPS)return;const c=q.coords,pt=[c.latitude,c.longitude];let v=c.speed!=null&&c.speed>=0?c.speed*3.6:null;
+   if(v==null&&GPS.p&&q.timestamp>GPS.tp){v=km(GPS.p,pt)/((q.timestamp-GPS.tp)/36e5)}GPS.p=pt;GPS.tp=q.timestamp;if(v!=null&&c.accuracy<250){GPS.v=Math.min(360,v);GPS.t=Date.now()}compteur()},
+  ()=>{if(GPS){navigator.geolocation.clearWatch(GPS.id);GPS=null}compteur();$('cptU').textContent='sans GPS'},{enableHighAccuracy:true,maximumAge:2000,timeout:20000})};compteur()});
 const script=u=>new Promise((ok,ko)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=ko;document.head.append(s)});
 async function ouvre3(){if(scene3)return scene3;return charge3??=(async()=>{const b=$('s3d');b.innerHTML='<p>Chargement de la vue 3D</p>';
   if(!window.THREE)await script('3d/three.min.js');if(!window.Wagon3D)await script('3d/scene.js?v='+V3D);
@@ -2003,7 +2013,8 @@ function vaPage(p){p=Math.max(0,Math.min(4,p));{const a=AXE.indexOf(pageIci()),b
  if(p==1||p==2){if(location.hash.slice(1)==cible){dir(p==1?'D':'A');glisseK=0;majBarre();return}dirVoulu=p==1?'D':'A'}
  if(location.hash.slice(1)!=cible){if(cible)location.hash=cible;else{history.pushState(null,'',location.pathname+location.search);route()}}majBarre()}
 document.querySelector('.pages').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset.p;if(d=='r'){ouvreRech();return}if(d=='1'&&(page==1||page==2)&&pageIci()>0)return;vaPage(+d)};
-{let x0=null,y0=0;document.addEventListener('touchstart',e=>{if(e.touches.length!=1||innerWidth>=1100||e.target.closest('.barre,input,#carte,#s3d,.voie')){x0=null;return}x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
+{let x0=null,y0=0;/* pas de changement de page quand on fait défiler quelque chose sur le côté (rames, schémas, listes horizontales) */const glisse=el=>{for(;el&&el!=document.body;el=el.parentElement){if(el.scrollWidth>el.clientWidth+4&&/auto|scroll/.test(getComputedStyle(el).overflowX))return true}return false};
+document.addEventListener('touchstart',e=>{if(e.touches.length!=1||innerWidth>=1100||e.target.closest('.barre,input,#carte,#s3d,.voie,#rame,#rameV')||glisse(e.target)){x0=null;return}x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
  document.addEventListener('touchend',e=>{if(x0==null)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;if(Math.abs(dx)<60||Math.abs(dx)<2*Math.abs(dy))return;const p=pageIci(),k=dx<0?1:-1;
   if(p>=0){const q=AXE[AXE.indexOf(p)+k];if(q!=null)vaPage(q)}else if(G){const s2=k>0?'A':'D';if(!$('gare').classList.contains('v'+s2))dir(s2)}},{passive:true})}
 addEventListener('hashchange',()=>setTimeout(majBarre,0));
