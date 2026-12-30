@@ -439,6 +439,36 @@ def trafic_regions(noms, now, dossier=None):
             if o["e"] < 2 and (o["lignes"] or len(o["trains"]) >= 3):
                 o["e"] = 1
             o["trains"] = len(o["trains"])
+    # lignes à grande vitesse : un TGV y passe s'il s'arrête de part et d'autre de la ligne
+    lgv = []
+    try:
+        for l in json.loads((Path(__file__).parent / "lgv.json").read_text()):
+            A, B = set(l["a"]), set(l["b"])
+            o = {"id": l["id"], "e": 0, "trains": set(), "lignes": 0, "msg": []}
+            for k, a in morceaux:
+                if k != "tgv":
+                    continue
+                if a["n"]:
+                    ns = {n for n in a["n"] if A & set(arrets.get(n, [])) and B & set(arrets.get(n, []))}
+                elif A & set(a["g"]) or B & set(a["g"]):
+                    ns = set()
+                else:
+                    continue
+                if not ns and a["n"]:
+                    continue
+                o["trains"] |= ns
+                if a["r"]:
+                    o["e"] = 2
+                if a["t"] not in [m["t"] for m in o["msg"]] and (a["l"] or a["r"]):
+                    o["lignes"] += 1
+                    if len(o["msg"]) < 8:
+                        o["msg"].append({"t": a["t"], "m": a["m"], "r": a["r"]})
+            if o["e"] < 2 and (o["lignes"] or len(o["trains"]) >= 3):
+                o["e"] = 1
+            o["trains"] = len(o["trains"])
+            lgv.append(o)
+    except Exception as e:
+        print("::warning::LGV non calculées :", repr(e))
     liste = []
     for u, o in gares.items():
         c = {k: len(v) for k, v in o["c"].items()}
@@ -446,7 +476,7 @@ def trafic_regions(noms, now, dossier=None):
             continue
         liste.append((bool(o["r"]), sum(c.values()), u, {"n": o["n"], "y": o["y"], "x": o["x"], "c": c, "r": sorted(o["r"]), "m": o["m"]}))
     liste.sort(reverse=True)
-    return out, parts, {u: o for _, _, u, o in liste[:400]}
+    return out, parts, {u: o for _, _, u, o in liste[:400]}, lgv
 
 
 # ---------- horaires de la journée ----------
@@ -830,8 +860,8 @@ def main(dossier):
         ecrire(dossier / "alertes.json", {"maj": now.isoformat(timespec="seconds"), "trains": al})
         try:
             noms_g = json.loads((dossier / "noms.json").read_text())
-            tous, parts, gares_t = trafic_regions(noms_g, now, dossier)
-            ecrire(dossier / "trafic.json", {"maj": now.isoformat(timespec="seconds"), "regions": tous, "types": parts, "gares": gares_t, "avenir": AVENIR[:20]})
+            tous, parts, gares_t, lgv_t = trafic_regions(noms_g, now, dossier)
+            ecrire(dossier / "trafic.json", {"maj": now.isoformat(timespec="seconds"), "regions": tous, "types": parts, "gares": gares_t, "lgv": lgv_t, "avenir": AVENIR[:20]})
         except Exception as e:
             print("::warning::Carte du trafic non calculée :", repr(e))
         print(len(al), "trains avec une alerte,", sum(bool(x["m"]) for x in al.values()), "avec un motif reconnu")
