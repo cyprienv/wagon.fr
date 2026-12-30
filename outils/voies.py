@@ -342,6 +342,9 @@ def trafic_regions(noms, now, dossier=None):
     for a in TRAFIC:
         if a.get("fin") or clos(a):
             continue
+        # alerte générale (sans train) publiée il y a plus de 2 h et jamais republiée : considérée comme terminée
+        if not a["n"] and a.get("ts") and a["ts"] < now.timestamp() - 2 * 3600:
+            continue
         if a["n"]:
             a = dict(a, n=[n for n in a["n"] if roule(n)])
             if not a["n"]:
@@ -374,8 +377,8 @@ def trafic_regions(noms, now, dossier=None):
             o["c"][k].update(ns)
             if a["r"]:
                 o["r"].add(k)
-            if len(o["m"]) < 4 and a["t"] not in o["m"] and (a["l"] or a["r"]):
-                o["m"].append(a["t"])
+            if len(o["m"]) < 4 and a["t"] not in [x["t"] for x in o["m"]] and (a["l"] or a["r"]):
+                o["m"].append({"t": a["t"], "m": a["m"], "r": a["r"], "h": a.get("h", ""), "ts": a.get("ts", 0)})
         if a["g"]:
             rs = {x for x in (reg(u) for u in a["g"]) if x}
         else:
@@ -396,7 +399,7 @@ def trafic_regions(noms, now, dossier=None):
                 if a["r"]:
                     o["e"] = 2
                 if len(o["msg"]) < 8 and a["t"] not in [m["t"] for m in o["msg"]] and (a["l"] or a["r"]):
-                    o["msg"].append({"t": a["t"], "m": a["m"], "r": a["r"], "h": a.get("h", "")})
+                    o["msg"].append({"t": a["t"], "m": a["m"], "r": a["r"], "h": a.get("h", ""), "ts": a.get("ts", 0)})
     for groupe in (out, *parts.values()):
         for c, o in groupe.items():
             if o["e"] < 2 and (o["lignes"] or len(o["trains"]) >= 3):
@@ -425,7 +428,7 @@ def trafic_regions(noms, now, dossier=None):
                 if a["t"] not in [m["t"] for m in o["msg"]] and (a["l"] or a["r"]):
                     o["lignes"] += 1
                     if len(o["msg"]) < 8:
-                        o["msg"].append({"t": a["t"], "m": a["m"], "r": a["r"], "h": a.get("h", "")})
+                        o["msg"].append({"t": a["t"], "m": a["m"], "r": a["r"], "h": a.get("h", ""), "ts": a.get("ts", 0)})
             if o["e"] < 2 and (o["lignes"] or len(o["trains"]) >= 3):
                 o["e"] = 1
             o["trains"] = len(o["trains"])
