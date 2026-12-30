@@ -1255,13 +1255,13 @@ setInterval(signal,2000);addEventListener('online',()=>{lentA=0;tousAt=0;if(suis
 async function cherche(inp=$('train'),ou=$('trouve')){
  const q=plat(inp.value.trim()),el=ou;if(q.length<2){el.hidden=true;return}
  el.hidden=false;let gs='';if(!/^\d+$/.test(q)){await chargeNoms().catch(()=>{});if(q!=plat(inp.value.trim()))return;
-  const L=[];for(const[u,v]of Object.entries(noms||{})){if(!u.startsWith('87'))continue;const n=plat(v[0]),k=n.indexOf(q);if(k<0)continue;L.push([u,v[0],(GARES[u]&&!GARES[u].dyn?0:2)+(k==0?0:1)])}
-  L.sort((a,b)=>a[2]-b[2]||a[1].length-b[1].length);gs=L.slice(0,4).map(([u,n])=>`<li><button type="button" data-g="${u}"><b>${esc(nom(n))}</b><span class="e">${FAV.includes(u)?'★ ':''}Gare</span><span>Départs et arrivées</span><span></span></button></li>`).join('')}
+  const L=[],q2=q.replace(/[-'’]/g,' ').replace(/\s+/g,' ');for(const[u,v]of Object.entries(noms||{})){if(!u.startsWith('87'))continue;const n=plat(v[0]).replace(/[-'’]/g,' ').replace(/\s+/g,' '),k=n.indexOf(q2);if(k<0)continue;L.push([u,v[0],k==0||n[k-1]==' '?0:1,+v[3]||0])}
+  L.sort((a,b)=>a[2]-b[2]||b[3]-a[3]||a[1].length-b[1].length);gs=L.slice(0,4).map(([u,n])=>`<li><button type="button" data-g="${u}"><b>${esc(nom(n))}</b><span class="e">${FAV.includes(u)?'★ ':''}Gare</span><span>Départs et arrivées</span><span></span></button></li>`).join('')}
  el.gs=gs;if(!tous)el.innerHTML=gs+'<li><span>Recherche des trains en cours</span></li>';
  try{await chargeTous()}catch{if(!tous){el.innerHTML='<li><span>Le direct ne répond pas. Réessaie dans un instant.</span></li>';return}}
  if(q!=plat(inp.value.trim()))return;
  el.innerHTML=el.gs+trainsPour(q);ajoutePrevus(el,q,()=>q==plat(inp.value.trim())&&!el.hidden);
- if(!/^\d+$/.test(q)&&/\s/.test(q.trim())){const od0=deuxGares(q);if(od0){el.innerHTML=`<li class="od"><span>Horaires de ${esc(od0.nA)} à ${esc(od0.nB)}…</span></li>`+el.innerHTML;
+ if(!/^\d+$/.test(q)&&/\s/.test(q.trim())&&!el.gs){const od0=deuxGares(q);if(od0){el.innerHTML=`<li class="od"><span>Horaires de ${esc(od0.nA)} à ${esc(od0.nB)}…</span></li>`+el.innerHTML;
   const r=await trajetsOD(q);if(r&&q==plat(inp.value.trim())&&!el.hidden){el.querySelector('li.od')?.remove();el.querySelector('li.aucun')?.remove();el.insertAdjacentHTML('afterbegin',r.html)}}}}
 // Voyageurs : la recherche de l'onglet « Votre train » ; une fois le train choisi, on demande la montée et la descente
 let choixApres=null;

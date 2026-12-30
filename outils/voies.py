@@ -642,7 +642,7 @@ def main(dossier):
     demi = auj.isoformat()  # horaires théoriques : une fois par jour suffit
     plan = lire(dossier / "horaires.json", {"fait": ""})
     # v : version du calcul, à augmenter pour tout refaire dès le prochain relevé
-    if plan["fait"] != demi or plan.get("v") != 2 or not (dossier / "marques.json").exists() or not (dossier / "trajets").exists():
+    if plan["fait"] != demi or plan.get("v") != 3 or not (dossier / "marques.json").exists() or not (dossier / "trajets").exists():
         try:
             trains, noms, marques, trajets = lire_horaires(telecharge(HORAIRES), auj)
             if not any(trajets.values()):
@@ -674,11 +674,18 @@ def main(dossier):
                     print(m, ":", ajout, "trains ajoutés")
                 except Exception as e:  # une compagnie qui ne répond pas ne bloque rien
                     print("::warning::", m, "non lu :", repr(e))
-            plan = {"fait": demi, "v": 2}
+            plan = {"fait": demi, "v": 3}
             ecrire(dossier / "horaires.json", plan)
             # noms et positions : gares SNCF et arrêts où passent vraiment les trains (sans les milliers d'arrêts de bus suisses)
-            servis = {x[0] for tr in trajets.values() for arr in tr.values() for x in arr}
-            noms = {k: v for k, v in noms.items() if k.startswith("87") or k in servis}
+            servis = defaultdict(int)  # nombre de trains par arrêt aujourd'hui : les grandes gares passent en premier dans la recherche
+            for arr in trajets.get(demi, {}).values():
+                for x in arr:
+                    servis[x[0]] += 1
+            for tr in trajets.values():
+                for arr in tr.values():
+                    for x in arr:
+                        servis.setdefault(x[0], 0)
+            noms = {k: (v[:3] + [servis[k]] if len(v) >= 3 else v) for k, v in noms.items() if k.startswith("87") or k in servis}
             ecrire(dossier / "noms.json", noms)
             ecrire(dossier / "marques.json", marques)
             # trajets rangés par les deux derniers chiffres du numéro : un petit fichier à lire par train
