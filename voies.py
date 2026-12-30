@@ -266,7 +266,7 @@ def lire_alertes(b, now):
         mc = re.search(r"cause\s*:\s*([^\n]+)", detail, re.I)
         pourquoi = _villes(mc.group(1).strip().rstrip(".")) if mc else ""
         # on ne garde que les perturbations du train (pas les annonces générales : travaux à venir, service annuel, bagages…)
-        if not pourquoi and not re.search(r"retard|supprim|ralenti|perturb|interromp|modifi", titre, re.I):
+        if not pourquoi and (not re.search(r"retard|supprim|ralenti|perturb|interromp|modifi", titre, re.I) or re.search(r"conditions de vente", titre, re.I)):
             continue
         txt = (pourquoi or f"{titre} {detail}").lower()
         motif = next((m for r, m in MOTIFS if re.search(r, txt)), CAUSES.get(cause, ""))
@@ -314,7 +314,7 @@ def _dans(x, y, anneau):
     return c
 
 
-def trafic_regions(noms, now):
+def trafic_regions(noms, now, dossier=None):
     """Vert : rien de signalé ; orange : perturbations (trains en retard ou supprimés, trafic perturbé) ; rouge : circulation interrompue."""
     regions = json.loads((Path(__file__).parent / "regions.json").read_text())
     def region(u):
@@ -325,9 +325,35 @@ def trafic_regions(noms, now):
             if any(_dans(g[2], g[1], a) for a in r["p"]):
                 return r["c"]
         return None
+    # arrêts de chaque train du jour (trajets/*.json), pour placer les alertes qui ne citent que des trains
+    arrets = {}
+    if dossier:
+        jour = now.strftime("%Y-%m-%d")
+        for f in Path(dossier, "trajets").glob("*.json"):
+            try:
+                for n, st in json.loads(f.read_text()).get(jour, {}).items():
+                    arrets[str(int(n))] = [x[0] for x in st]
+            except Exception:
+                pass
+    cache = {}
+    def reg(u):
+        if u not in cache:
+            cache[u] = region(u)
+        return cache[u]
     out = {r["c"]: {"e": 0, "trains": set(), "lignes": 0, "msg": []} for r in regions}
     for a in TRAFIC:
-        rs = {x for x in (region(u) for u in a["g"]) if x}
+        if a["g"]:
+            rs = {x for x in (reg(u) for u in a["g"]) if x}
+        else:
+            # alerte qui ne cite que des trains : régions où se trouvent au moins un quart de leurs arrêts
+            poids = {}
+            for n in a["n"]:
+                for u in arrets.get(n, []):
+                    x = reg(u)
+                    if x:
+                        poids[x] = poids.get(x, 0) + 1
+            tot = sum(poids.values())
+            rs = {x for x, p in poids.items() if p >= .25 * tot}
         for c in rs:
             o = out[c]
             o["trains"].update(a["n"])
@@ -725,7 +751,7 @@ def main(dossier):
         ecrire(dossier / "alertes.json", {"maj": now.isoformat(timespec="seconds"), "trains": al})
         try:
             noms_g = json.loads((dossier / "noms.json").read_text())
-            ecrire(dossier / "trafic.json", {"maj": now.isoformat(timespec="seconds"), "regions": trafic_regions(noms_g, now)})
+            ecrire(dossier / "trafic.json", {"maj": now.isoformat(timespec="seconds"), "regions": trafic_regions(noms_g, now, dossier)})
         except Exception as e:
             print("::warning::Carte du trafic non calculée :", repr(e))
         print(len(al), "trains avec une alerte,", sum(bool(x["m"]) for x in al.values()), "avec un motif reconnu")
