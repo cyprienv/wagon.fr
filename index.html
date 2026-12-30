@@ -990,7 +990,23 @@ html.nuit body .fi .l1 .etq>span:not(.umT):not(.ret){background:#f6dde4!importan
 .trfR details summary{margin-top:10px;font-size:13px;font-weight:550;cursor:pointer;opacity:.7;list-style:none}.trfR details summary::-webkit-details-marker{display:none}.trfR details summary::after{content:" ›"}.trfR details[open] summary{display:none}
 .trfGa{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;color:inherit;font:inherit;text-align:left;padding:12px;border-radius:16px;cursor:pointer}.trfGa+.trfGa{border-top:1px solid #1a171312}.nuit .trfGa+.trfGa{border-color:#ffffff12}.trfGa i{flex:none;width:12px;height:12px;border-radius:50%}.trfGa span{flex:1;min-width:0}.trfGa b{display:block;font-weight:550}.trfGa small{display:block;font-size:13px;opacity:.65;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.trfGa svg{opacity:.35;flex:none}
 .trfPlus{display:block;width:100%;border:0;background:#1a17130d;color:inherit;font:inherit;font-weight:550;padding:12px;border-radius:16px;margin:6px 0 4px;cursor:pointer}.nuit .trfPlus{background:#ffffff14}
-.trfR.trfAv::before{background:#9a948a}.trfR.trfAv details summary{margin-top:0}.trfR.trfAv details[open] summary{display:block;margin-bottom:10px}#trfD .trfR.vu{animation:trfVu 1.2s ease}@keyframes trfVu{30%{box-shadow:0 0 0 3px var(--l)}}
+.trfR.trfAv::before{background:#9a948a}.trfR.trfAv details summary{margin-top:0}.trfR.trfAv details[open] summary{display:block;margin-bottom:10px}/* page Trafic : carte en haut, assez basse pour voir au moins deux cartes dessous ; onglets en bas, au-dessus de la barre */
+#trf .trfC{padding:10px}#trfS{height:clamp(170px,calc(100svh - 470px),420px);max-height:none;width:100%}
+#trfT{position:fixed;z-index:4;left:0;right:0;margin-inline:auto;bottom:calc(86px + env(safe-area-inset-bottom));width:min(380px,calc(100% - 32px));margin-bottom:0;box-shadow:0 6px 24px #14161c2e}
+#trf #trfD{margin:12px 0 calc(170px + env(safe-area-inset-bottom))}
+#trf .trfR{padding:12px 16px 12px 20px}#trf .trfH b{font-size:17px}#trf .trfN{margin:3px 0 0;font-size:13px;opacity:.65}#trf .trfX{margin-top:8px}#trf .trfK{margin-top:8px}#trf .trfR details summary{margin-top:6px}#trf .trfM{margin:2px 0 10px}
+/* cartes Trafic : nom dans une étiquette de la couleur de l'état ; en touchant la carte, toutes les alertes avec leur heure et la liaison */
+#trfD.vD .trfR{padding:14px 16px;border-radius:22px}#trfD.vD .trfR::before{display:none}#trfD.vD .trfH{align-items:center}
+#trfD.vD .trfH b{display:inline-block;padding:6px 14px;border-radius:14px;background:var(--ec);color:#fff;font-size:16px}#trfD.vD .trfE{background:none!important;color:var(--ec);padding:0;font-size:13px}
+#trfD.vD .trfN{margin-top:8px!important}#trfD.vD .trfX li{border:0;padding:0 0 0 2px}#trfD.vD .trfOk .trfH b{background:#3e9d5f}
+#trfD.d3 .trfR{display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center}#trfD.d3 .trfR>*{grid-column:1/-1}#trfD.d3 .trfH{grid-column:1;grid-row:1}#trfD.d3 .trfE{display:none}
+#trfD.d3 .trfN{display:none;grid-row:20;margin:12px 0 0!important;font-size:12.5px}#trfD.d3 .trfR.ouv .trfN{display:block}#trfD.d3 .trfX{margin-top:12px!important}#trfD.d3 .trfX li{padding:0 0 0 12px!important;border-left:3px solid var(--ec)!important}
+#trfD.d3 .trfR:not(.trfOk):not(.trfGs){cursor:pointer}#trfD.d3 .trfX li+li{display:none;margin-top:10px}#trfD.d3 .trfR.ouv .trfX li+li{display:block}
+#trfD.d3 .trfX time{display:none;font-size:12px;font-weight:600;color:var(--ec);margin-bottom:1px}#trfD.d3 .trfR.ouv .trfX time{display:block}
+#trfD.d3 .trfA{margin:8px 0 0;font-size:13px;font-weight:550;opacity:.65}#trfD.d3 .trfA::after{content:" ›"}#trfD.d3 .trfR.ouv .trfA{display:none}
+#trfD.d3 .trfOk,#trfD.d3 .trfGs{display:block}#trfD.d3 .trfOk .trfN{display:block}
+.trfR.e0,.trfOk{--ec:#3e9d5f}.trfR.e1{--ec:#f0962c}.trfR.e2{--ec:#d7353f}
+#trfD .trfR.vu{animation:trfVu 1.2s ease}@keyframes trfVu{30%{box-shadow:0 0 0 3px var(--l)}}
 </style>
 </head>
 <body>
@@ -1035,7 +1051,7 @@ html.nuit body .fi .l1 .etq>span:not(.umT):not(.ret){background:#f6dde4!importan
  <p class="trfM" id="trfM">Chargement du trafic…</p>
  <div class="trfT" id="trfT" role="tablist" aria-label="Affichage"><button type="button" role="tab" data-v="l" aria-selected="true">Lignes LGV</button><button type="button" role="tab" data-v="g" aria-selected="false">Gares</button><button type="button" role="tab" data-v="r" aria-selected="false">Régions</button></div>
  <div class="trfC"><svg id="trfS" role="img" aria-label="Carte du trafic par région"></svg></div>
- <div id="trfD" aria-live="polite"></div>
+ <div id="trfD" class="vD d3" aria-live="polite"></div>
 </main>
 <main class="w" id="reg" hidden>
  <div class="tete"><button class="rond ret0" type="button" aria-label="Retour"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M13.500 4.500L7 11l6.500 6.500"/></svg></button><h1>Paramètres</h1><span></span></div>
@@ -1990,7 +2006,7 @@ function majBarre(){const p=pageIci(),B=document.querySelector('.barre');page=Ma
  document.body.classList.toggle('avecBarre',true);document.body.classList.toggle('navIci',p>=0)}
 // ---------- page Trafic : une couleur par région (vert : normal, orange : perturbé, rouge : interrompu), d'après les alertes SNCF ----------
 let REG=null,TRF=null,trfA=0;
-let LGV=null,trfV='l',trfP=30;async function trafic(){if(await trafic0()!==false)trfAvenir()}async function trafic0(){const svg=$('trfS');
+let LGV=null,trfV='l',trfP=30;async function trafic(){const ouv=[...document.querySelectorAll('#trfD .ouv')].map(x=>x.dataset.c);if(await trafic0()!==false)trfAvenir();for(const c of ouv)$('trfD').querySelector(`section[data-c="${c}"]`)?.classList.add('ouv')}async function trafic0(){const svg=$('trfS');
  try{if(!REG)REG=await json('geo/regions.json');if(!LGV)LGV=await json('geo/lgv.json');if(!TRF||Date.now()-trfA>5e4){TRF=await viaAorus('trafic.json');trfA=Date.now()}}catch{$('trfM').textContent='Trafic indisponible pour le moment';return false}
  const k=Math.cos(46.6*Math.PI/180),P=([x,y])=>[(x+5.3)*k*100,(51.2-y)*100];
  if(!svg.dataset.ok){let h='';
@@ -2006,15 +2022,15 @@ let LGV=null,trfV='l',trfP=30;async function trafic(){if(await trafic0()!==false
  $('trfG').innerHTML=trfV=='g'?G.slice().reverse().map(o=>{const[x,y]=P([o.x,o.y]);return`<circle data-u="${o.u}" class="e${o.e}" cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${o.e>1?12:8}"><title>${esc(o.n)}</title></circle>`}).join(''):'';
  const t=new Date(TRF.maj);$('trfM').textContent=`Mis à jour à ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}${TRF.source=='aorus'?' · en direct':' · alertes SNCF'}`;
  const liste=REG.map(r=>({c:r.c,n:r.n,o:R[r.c]||{e:0,trains:0,msg:[]}})),nb=trfV=='g'?[0,G.filter(o=>o.e==1).length,G.filter(o=>o.e==2).length]:[0,1,2].map(e=>(trfV=='l'?LL:liste).filter(x=>x.o.e==e).length);
- const msg=m=>`<li>${m.m&&m.m!=m.t?`<b>${esc(m.m)}</b>`:''}<span>${esc(m.t)}</span></li>`;
- const carte=({c,n,s,o})=>{const ms=o.msg||[];return`<section class="trfR e${o.e}" data-c="${c}"><div class="trfH"><b>${esc(n)}${s?`<small>${esc(s)}</small>`:''}</b><span class="trfE e${o.e}">${E[o.e]}</span></div>${o.e?`<div class="trfK">${o.trains?`<span>${pl(o.trains,'TGV')} touché${o.trains>1?'s':''}</span>`:''}${o.lignes?`<span>${pl(o.lignes,'alerte')}</span>`:''}</div>`:''}${ms.length?`<ul class="trfX">${ms.slice(0,2).map(msg).join('')}</ul>${ms.length>2?`<details><summary>${ms.length-2} autre${ms.length>3?'s':''} alerte${ms.length>3?'s':''}</summary><ul class="trfX">${ms.slice(2).map(msg).join('')}</ul></details>`:''}`:''}</section>`};
+ const msg=m=>`<li>${m.h?`<time>${esc(m.h)}</time>`:''}${m.m&&m.m!=m.t?`<b>${esc(m.m)}</b>`:''}<span>${esc(m.t)}</span></li>`;
+ const carte=({c,n,s,o})=>{const ms=o.msg||[];return`<section class="trfR e${o.e}" data-c="${c}"><div class="trfH"><b>${esc(n)}</b><span class="trfE e${o.e}">${E[o.e]}</span></div><p class="trfN">${[s,o.lignes?pl(o.lignes,'alerte'):''].filter(Boolean).map(esc).join(' · ')}</p>${ms.length?`<ul class="trfX">${ms.map(msg).join('')}</ul>${ms.length>1?`<p class="trfA">+ ${ms.length-1} alerte${ms.length>2?'s':''}</p>`:''}`:''}</section>`};
  if(trfV=='l'){const pb=LL.filter(l=>l.o.e).sort((a,b)=>b.o.e-a.o.e||b.o.trains-a.o.trains),ok=LL.filter(l=>!l.o.e);$('trfD').innerHTML=pb.map(l=>carte({c:l.id,n:l.n,s:l.s,o:l.o})).join('')+(ok.length?`<section class="trfR trfOk"><div class="trfH"><b>Trafic normal</b><span class="trfE e0">${ok.length} ligne${ok.length>1?'s':''}</span></div><div class="trfK">${ok.map(l=>`<span>${esc(l.n.replace(/^LGV /,''))}</span>`).join('')}</div></section>`:'')}
  else if(trfV=='r'){const pb=liste.filter(x=>x.o.e).sort((a,b)=>b.o.e-a.o.e||b.o.trains-a.o.trains),ok=liste.filter(x=>!x.o.e).sort((a,b)=>a.n.localeCompare(b.n));
-  $('trfD').innerHTML=pb.map(({c,n,o})=>{const ms=o.msg||[];return`<section class="trfR e${o.e}" data-c="${c}"><div class="trfH"><b>${esc(n)}</b><span class="trfE e${o.e}">${E[o.e]}</span></div><div class="trfK">${o.trains?`<span>${pl(o.trains,'train')}</span>`:''}${o.lignes?`<span>${pl(o.lignes,'alerte')}</span>`:''}</div>${ms.length?`<ul class="trfX">${ms.slice(0,2).map(msg).join('')}</ul>${ms.length>2?`<details><summary>${ms.length-2} autre${ms.length>3?'s':''} alerte${ms.length>3?'s':''}</summary><ul class="trfX">${ms.slice(2).map(msg).join('')}</ul></details>`:''}`:''}</section>`}).join('')
+  $('trfD').innerHTML=pb.map(({c,n,o})=>{const ms=o.msg||[];return`<section class="trfR e${o.e}" data-c="${c}"><div class="trfH"><b>${esc(n)}</b><span class="trfE e${o.e}">${E[o.e]}</span></div><p class="trfN">${[o.lignes?pl(o.lignes,'alerte'):''].filter(Boolean).join(' · ')}</p>${ms.length?`<ul class="trfX">${ms.map(msg).join('')}</ul>${ms.length>1?`<p class="trfA">+ ${ms.length-1} alerte${ms.length>2?'s':''}</p>`:''}`:''}</section>`}).join('')
    +(ok.length?`<section class="trfR trfOk"><div class="trfH"><b>Trafic normal</b><span class="trfE e0">${ok.length} région${ok.length>1?'s':''}</span></div><div class="trfK">${ok.map(x=>`<span>${esc(x.n)}</span>`).join('')}</div></section>`:'')}
  else $('trfD').innerHTML=G.length?`<section class="trfR trfGs">${G.slice(0,trfP).map(o=>`<button type="button" class="trfGa" data-u="${o.u}"><i class="e${o.e}"></i><span><b>${esc(o.n)}</b><small>${pl(o.nb,'train')} touché${o.nb>1?'s':''} · ${Object.keys(o.c).map(k=>TY[k]).join(', ')}</small></span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>`).join('')}${G.length>trfP?`<button type="button" class="trfPlus">Voir plus de gares</button>`:''}</section>`:'<section class="trfR trfOk"><div class="trfH"><b>Aucune gare touchée</b><span class="trfE e0">Normal</span></div></section>'}
 function trfAvenir(){const a=TRF?.avenir||[],d=$('trfD'),o=d.querySelector('.trfAv details')?.open;d.querySelector('.trfAv')?.remove();if(a.length)d.insertAdjacentHTML('beforeend',`<section class="trfR trfAv"><details${o?' open':''}><summary>À venir · ${a.length} alerte${a.length>1?'s':''}</summary><ul class="trfX">${a.map(t=>`<li><span>${esc(t)}</span></li>`).join('')}</ul></details></section>`)}
-$('trfD').onclick=e=>{const g=e.target.closest('[data-u]');if(g){va(g.dataset.u);return}if(e.target.closest('.trfPlus')){trfP+=30;trafic()}};
+$('trfD').onclick=e=>{const g=e.target.closest('[data-u]');if(g){va(g.dataset.u);return}const k=e.target.closest('.trfR[data-c]');if(k&&!e.target.closest('a')){k.classList.toggle('ouv');return}if(e.target.closest('.trfPlus')){trfP+=30;trafic()}};
 setInterval(()=>{if(!$('trf').hidden)trafic()},6e4);
 $('trfT').onclick=e=>{const b=e.target.closest('button');if(!b)return;trfV=b.dataset.v;trfP=30;for(const x of $('trfT').children)x.setAttribute('aria-selected',x==b);trafic()};
 $('trfR').onclick=()=>ouvreRech();

@@ -263,7 +263,10 @@ def lire_alertes(b, now):
             nums = {str(int(x)) for x in re.findall(r"(?:train|tgv|ter|ouigo|intercités|n°)\s*(?:inoui\s*)?(\d{3,6})", txt)}
         # pour la carte du trafic : gravité de l'alerte et gares concernées
         coupe = bool(re.search(r"interromp|aucune circulation|plus de circulation|plus aucun train|trafic (?:est )?(?:totalement )?interrompu|ligne (?:est )?fermée", f"{titre} {detail}", re.I))
-        TRAFIC.append({"g": sorted(gares), "n": sorted(nums), "r": coupe, "l": not nums or len(nums) > 2 or bool(re.search(r"trafic|circulation", titre, re.I)),
+        # heure de début de l'alerte (heure de Paris), affichée dans le détail de la page Trafic
+        debuts = [p[1] for p in periodes if p.get(1)]
+        heure = datetime.fromtimestamp(min(debuts), PARIS).strftime("%H:%M") if debuts and min(debuts) > ts - 86400 else ""
+        TRAFIC.append({"h": heure, "g": sorted(gares), "n": sorted(nums), "r": coupe, "l": not nums or len(nums) > 2 or bool(re.search(r"trafic|circulation", titre, re.I)),
                        "t": titre[:160], "m": motif})
         for n in nums:
             # priorité à l'alerte qui donne la cause du retard de ce train
@@ -373,7 +376,7 @@ def trafic_regions(noms, now, dossier=None):
                 if a["r"]:
                     o["e"] = 2
                 if len(o["msg"]) < 8 and a["t"] not in [m["t"] for m in o["msg"]] and (a["l"] or a["r"]):
-                    o["msg"].append({"t": a["t"], "m": a["m"], "r": a["r"]})
+                    o["msg"].append({"t": a["t"], "m": a["m"], "r": a["r"], "h": a.get("h", "")})
     for groupe in (out, *parts.values()):
         for c, o in groupe.items():
             if o["e"] < 2 and (o["lignes"] or len(o["trains"]) >= 3):
@@ -402,7 +405,7 @@ def trafic_regions(noms, now, dossier=None):
                 if a["t"] not in [m["t"] for m in o["msg"]] and (a["l"] or a["r"]):
                     o["lignes"] += 1
                     if len(o["msg"]) < 8:
-                        o["msg"].append({"t": a["t"], "m": a["m"], "r": a["r"]})
+                        o["msg"].append({"t": a["t"], "m": a["m"], "r": a["r"], "h": a.get("h", "")})
             if o["e"] < 2 and (o["lignes"] or len(o["trains"]) >= 3):
                 o["e"] = 1
             o["trains"] = len(o["trains"])
