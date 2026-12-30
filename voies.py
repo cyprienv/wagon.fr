@@ -243,6 +243,30 @@ def _villes(t):
 
 
 TRAFIC = []
+AVENIR = []   # titres des alertes annoncées pour plus tard, affichées repliées sur la page Trafic
+
+# une alerte publiée à l'avance (« tempête le 1er janvier ») ne doit s'afficher que le jour concerné
+_MOIS = "janvier février mars avril mai juin juillet août septembre octobre novembre décembre".split()
+_DATES = re.compile(r"\b(\d{1,2})(?:er)?(?:\s*(?:,|et|au|-)\s*\d{1,2}(?:er)?)*\s+(" + "|".join(_MOIS) + r")\b|\b(\d{1,2})/(0[1-9]|1[0-2])\b", re.I)
+_DEJA = re.compile(r"aujourd.hui|ce jour|depuis|jusqu|actuellement|en cours|reprise", re.I)
+
+
+def pour_plus_tard(titre, detail, jour):
+    """Vrai si l'alerte ne parle que de jours à venir. Le titre compte d'abord, le détail s'il ne donne aucune date."""
+    for texte in (titre, detail):
+        dates = []
+        for m in _DATES.finditer(texte):
+            j, mois = (int(m[1]), _MOIS.index(m[2].lower()) + 1) if m[1] else (int(m[3]), int(m[4]))
+            for an in (jour.year - 1, jour.year, jour.year + 1):
+                try:
+                    d = jour.replace(year=an, month=mois, day=j)
+                except ValueError:
+                    continue
+                if abs((d - jour).days) <= 180:
+                    dates.append(d)
+        if dates:
+            return min(dates) > jour and not _DEJA.search(f"{titre} {detail}")
+    return False
 
 
 def lire_alertes(b, now):
@@ -262,6 +286,10 @@ def lire_alertes(b, now):
         titre = _propre(next((_texte(v) for ff, v in champs if ff == 10), ""))
         detail = _propre(next((_texte(v) for ff, v in champs if ff == 11), ""))
         cause = next((v for ff, v in champs if ff == 6), 0)
+        if pour_plus_tard(titre, detail, now.date()):
+            if titre[:160] not in AVENIR and re.search(r"retard|supprim|ralenti|perturb|interromp|modifi|météo|tempête|neige|verglas|vent|orage|inondation", titre, re.I):
+                AVENIR.append(titre[:160])
+            continue
         # « Cause : … » : l'explication donnée par la SNCF pour ce train
         mc = re.search(r"cause\s*:\s*([^\n]+)", detail, re.I)
         pourquoi = _villes(mc.group(1).strip().rstrip(".")) if mc else ""
@@ -803,7 +831,7 @@ def main(dossier):
         try:
             noms_g = json.loads((dossier / "noms.json").read_text())
             tous, parts, gares_t = trafic_regions(noms_g, now, dossier)
-            ecrire(dossier / "trafic.json", {"maj": now.isoformat(timespec="seconds"), "regions": tous, "types": parts, "gares": gares_t})
+            ecrire(dossier / "trafic.json", {"maj": now.isoformat(timespec="seconds"), "regions": tous, "types": parts, "gares": gares_t, "avenir": AVENIR[:20]})
         except Exception as e:
             print("::warning::Carte du trafic non calculée :", repr(e))
         print(len(al), "trains avec une alerte,", sum(bool(x["m"]) for x in al.values()), "avec un motif reconnu")
