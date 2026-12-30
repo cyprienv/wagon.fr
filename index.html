@@ -974,6 +974,14 @@ html.nuit body .fi .l1 .etq>span:not(.umT):not(.ret){background:#f6dde4!importan
 .tv{display:none!important}
 /* compteur de vitesse sur la carte du train ; touché : vitesse GPS */
 #cpt{cursor:pointer;-webkit-tap-highlight-color:transparent}#cpt.gps #cptA{stroke:#2e9d5b}#cpt.gps span{color:#2e9d5b;font-weight:550}
+/* page Trafic */
+#trf .trfM{margin:4px 0 12px;color:var(--gris);font-size:14px}#trf .trfC{background:var(--card);border-radius:28px;padding:14px;box-shadow:0 3px 14px #14161c14}
+#trfS{display:block;width:100%;height:auto;max-height:62vh}#trfS path{stroke:var(--card);stroke-width:4;stroke-linejoin:round;cursor:pointer;transition:fill .4s}
+#trfS .e0,.trfL .e0,.trfE.e0{fill:#3e9d5f;background:#3e9d5f}#trfS .e1,.trfL .e1,.trfE.e1{fill:#f0962c;background:#f0962c}#trfS .e2,.trfL .e2,.trfE.e2{fill:#d7353f;background:#d7353f}
+.trfL{display:flex;gap:16px;justify-content:center;list-style:none;padding:0;margin:12px 0 18px;font-size:14px}.trfL i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+#trfD{display:grid;gap:12px;margin-bottom:24px}#trfD .trfR{padding:16px 20px;background:var(--card);border-radius:24px;box-shadow:0 3px 14px #14161c14}.trfH{display:flex;justify-content:space-between;align-items:center;gap:10px}.trfH b{font-size:18px;font-weight:550}
+.trfE{color:#fff;font-size:13px;font-weight:550;padding:4px 10px;border-radius:12px}.trfN{margin:6px 0 0;font-size:14px;opacity:.75}.trfX{margin:6px 0 0;font-size:14px;line-height:1.4}
+#trfD .trfR.vu{animation:trfVu 1.2s ease}@keyframes trfVu{30%{box-shadow:0 0 0 3px var(--l)}}
 </style>
 </head>
 <body>
@@ -988,7 +996,7 @@ html.nuit body .fi .l1 .etq>span:not(.umT):not(.ret){background:#f6dde4!importan
  <footer><p id="maj"></p></footer>
 
 </main>
-<div class="barre"><ul id="trouve" aria-live="polite" hidden></ul><div class="rech"><button type="button" id="ferme" aria-label="Fermer la recherche"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><input id="train" type="search" inputmode="search" autocomplete="off" placeholder="Un train ? Une gare ?" aria-label="Numéro de train, ville ou gare"><button type="button" id="cherche" aria-label="Chercher"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button></div><nav class="pages" aria-label="Navigation"><i class="pastille" aria-hidden="true"></i><button type="button" data-p="0" class="on" aria-label="Accueil"><img src="nav-accueil.png" width="37" height="24" alt="" draggable="false"></button><button type="button" data-p="1" aria-label="Départs et arrivées de la gare favorite"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 4l9 6.5"/><path class="pl" d="M5 9v11.5h14V9"/><path d="M10 20.5v-4.5a2 2 0 0 1 4 0v4.5"/><circle cx="12" cy="11" r="1.6"/></svg></button><button type="button" data-p="3" aria-label="Suivi du train"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="5.5" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M8.5 5.5h7.5a3.5 3.5 0 0 1 0 7H8a3.5 3.5 0 0 0 0 7h7.5"/></svg></button><button type="button" data-p="4" aria-label="Paramètres"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><defs><mask id="mCle"><g transform="translate(12 12) scale(1.22) translate(-12 -12) rotate(45 12 12)"><circle cx="12" cy="6.6" r="5.4" fill="#fff"/><rect x="9.700" y="8" width="4.600" height="14.600" rx="2.300" fill="#fff"/><rect x="10.300" y="-.5" width="3.400" height="6.300" rx="1" fill="#000"/><circle cx="12" cy="19.900" r="1.250" fill="#000"/></g></mask></defs><rect width="24" height="24" fill="currentColor" mask="url(#mCle)"/></svg></button><button type="button" data-p="r" class="loupe petite" aria-label="Rechercher un train ou une gare"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button></nav></div>
+<div class="barre"><ul id="trouve" aria-live="polite" hidden></ul><div class="rech"><button type="button" id="ferme" aria-label="Fermer la recherche"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><input id="train" type="search" inputmode="search" autocomplete="off" placeholder="Un train ? Une gare ?" aria-label="Numéro de train, ville ou gare"><button type="button" id="cherche" aria-label="Chercher"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button></div><nav class="pages" aria-label="Navigation"><i class="pastille" aria-hidden="true"></i><button type="button" data-p="0" class="on" aria-label="Accueil"><img src="nav-accueil.png" width="37" height="24" alt="" draggable="false"></button><button type="button" data-p="1" aria-label="Départs et arrivées de la gare favorite"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 4l9 6.5"/><path class="pl" d="M5 9v11.5h14V9"/><path d="M10 20.5v-4.5a2 2 0 0 1 4 0v4.5"/><circle cx="12" cy="11" r="1.6"/></svg></button><button type="button" data-p="3" aria-label="Suivi du train"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="5.5" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M8.5 5.5h7.5a3.5 3.5 0 0 1 0 7H8a3.5 3.5 0 0 0 0 7h7.5"/></svg></button><button type="button" data-p="4" aria-label="Paramètres"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><defs><mask id="mCle"><g transform="translate(12 12) scale(1.22) translate(-12 -12) rotate(45 12 12)"><circle cx="12" cy="6.6" r="5.4" fill="#fff"/><rect x="9.700" y="8" width="4.600" height="14.600" rx="2.300" fill="#fff"/><rect x="10.300" y="-.5" width="3.400" height="6.300" rx="1" fill="#000"/><circle cx="12" cy="19.900" r="1.250" fill="#000"/></g></mask></defs><rect width="24" height="24" fill="currentColor" mask="url(#mCle)"/></svg></button><button type="button" data-p="5" aria-label="Trafic en France"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2 2.8 19.4a1 1 0 0 0 .9 1.5h16.6a1 1 0 0 0 .9-1.5z"/><path d="M12 9.5v4.6"/><circle cx="12" cy="17.4" r=".4" fill="currentColor"/></svg></button></nav></div>
 <main class="w" id="num" hidden>
  <div class="tete"><button class="rond ret0" type="button" aria-label="Retour"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M13.500 4.500L7 11l6.500 6.500"/></svg></button><h1>Votre train</h1><span></span></div>
  <div class="numIn"><input id="numI" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="N° du train à ajouter" aria-label="Numéro du train à ajouter" enterkeyhint="go" autocomplete="off"></div>
@@ -1013,6 +1021,13 @@ html.nuit body .fi .l1 .etq>span:not(.umT):not(.ret){background:#f6dde4!importan
  <ul id="numR" aria-live="polite"></ul></div>
 </main>
 <dialog id="traj" class="traj"></dialog>
+<main class="w" id="trf" hidden>
+ <div class="tete"><button class="rond ret0" type="button" aria-label="Retour"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Trafic</h1><button class="rond" type="button" id="trfR" aria-label="Rechercher un train ou une gare"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button></div>
+ <p class="trfM" id="trfM">Chargement du trafic…</p>
+ <div class="trfC"><svg id="trfS" role="img" aria-label="Carte du trafic par région"></svg></div>
+ <ul class="trfL" aria-hidden="true"><li><i class="e0"></i>Normal</li><li><i class="e1"></i>Perturbé</li><li><i class="e2"></i>Interrompu</li></ul>
+ <div id="trfD" aria-live="polite"></div>
+</main>
 <main class="w" id="reg" hidden>
  <div class="tete"><button class="rond ret0" type="button" aria-label="Retour"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M13.500 4.500L7 11l6.500 6.500"/></svg></button><h1>Paramètres</h1><span></span></div>
  <h2 class="regT">Mode</h2>
@@ -1969,11 +1984,11 @@ json(BASE+'marques.json').then(m=>{marques=m;homeAt=0;tour();dessine()}).catch((
 /* ---------- navigation : #87481002 ouvre une gare ---------- */
 let T=null;
 let vu=null,depuis='';
-function route(){const cle=location.hash,debut0=vu===null,change=!debut0&&vu!=cle,avant=vu,y=scrollY,faire=()=>{const g0=G;if(change&&/^#train-/.test(cle)&&!/^#train-/.test(avant||''))depuis=avant||'';aller();if(g0&&connu[g0])connu[g0].y=y;if(change&&G&&/^#train-/.test(avant||'')&&connu[G]?.y)scrollTo(0,connu[G].y);if(change||debut0)anime($(G?'gare':T?'pt':location.hash=='#suivi'?'num':location.hash=='#reglages'?'reg':'home'));glisseK=0};vu=cle;
+function route(){const cle=location.hash,debut0=vu===null,change=!debut0&&vu!=cle,avant=vu,y=scrollY,faire=()=>{const g0=G;if(change&&/^#train-/.test(cle)&&!/^#train-/.test(avant||''))depuis=avant||'';aller();if(g0&&connu[g0])connu[g0].y=y;if(change&&G&&/^#train-/.test(avant||'')&&connu[G]?.y)scrollTo(0,connu[G].y);if(change||debut0)anime($(G?'gare':T?'pt':location.hash=='#suivi'?'num':location.hash=='#reglages'?'reg':location.hash=='#trafic'?'trf':'home'));glisseK=0};vu=cle;
  if(change&&document.startViewTransition&&!calme.matches&&!document.hidden&&!/^#(train-|\d{8}$)/.test(cle))document.startViewTransition(faire);else faire()}
 function aller(){const h=location.hash.slice(1);if(/^\d{8}$/.test(h)&&!GARES[h]&&!noms){chargeNoms().then(()=>aller(),()=>{});return}gareDe(h);const g=GARES[h]?h:null,tr=(location.hash.match(/^#train-(\d{1,7})$/)||[])[1];
- const pv=h=='suivi',rg=h=='reglages';$('reg').hidden=!rg;if(rg)document.title='Paramètres – Wagon';if(pv&&suis){location.replace('#train-'+suis.n);return}$('num').hidden=!pv;if(pv){document.title='Votre train – Wagon';numMaj()}
- $('home').hidden=!!g||!!tr||pv||rg;$('pt').hidden=!tr;$('gare').hidden=!g;
+ const pv=h=='suivi',rg=h=='reglages',tf=h=='trafic';$('reg').hidden=!rg;$('trf').hidden=!tf;if(tf){document.title='Trafic – Wagon';trafic()}if(rg)document.title='Paramètres – Wagon';if(pv&&suis){location.replace('#train-'+suis.n);return}$('num').hidden=!pv;if(pv){document.title='Votre train – Wagon';numMaj()}
+ $('home').hidden=!!g||!!tr||pv||rg||tf;$('pt').hidden=!tr;$('gare').hidden=!g;
  if(g!=G){if(G)connu[G]={data,trains,liveAt,prevuAt};
   G=g;open=data=null;trains=new Map();liveAt=prevuAt=0;panne=false;
   const c=g&&connu[g];if(c&&Date.now()-c.liveAt<9e5){if(c.trains){({data,trains,liveAt,prevuAt}=c)}else if(c.direct){c.direct.forEach(pose);liveAt=c.liveAt}}scrollTo(0,0);
@@ -1991,7 +2006,7 @@ function etoile(b,ajout){const s=b?.querySelector('svg');if(!s)return;s.getAnima
  b.classList.add('pop');s.animate([{transform:'scale(1)',easing:'ease-out'},{transform:'scale(1.28)',offset:.286},{transform:'scale(1.28)',offset:.571,easing:'ease-out'},{transform:'scale(1)'}],{duration:700});etoile.t=setTimeout(()=>b.classList.remove('pop'),400)}
 // au téléphone, quatre pages qu'on fait glisser : accueil, départs et arrivées de la 1re gare favorite, train suivi
 let page=0,dirVoulu=null;
-const pageIci=()=>{const h=location.hash.slice(1);if(!h)return 0;if(h==FAV[0])return $('gare').classList.contains('vA')?2:1;if(suis&&h=='train-'+suis.n||h=='suivi')return 3;if(h=='reglages')return 4;return -1};
+const pageIci=()=>{const h=location.hash.slice(1);if(!h)return 0;if(h==FAV[0])return $('gare').classList.contains('vA')?2:1;if(suis&&h=='train-'+suis.n||h=='suivi')return 3;if(h=='reglages')return 4;if(h=='trafic')return 5;return -1};
 let rechOuverte=false;const tel=()=>innerWidth<1100;
 {const B=document.querySelector('.barre'),mesure=()=>document.documentElement.style.setProperty('--barreH',(B.hidden?0:Math.ceil(innerHeight-B.getBoundingClientRect().top))+'px');
  if('ResizeObserver'in window)new ResizeObserver(mesure).observe(B);addEventListener('resize',mesure);mesure()}
@@ -2004,6 +2019,21 @@ function majBarre(){const p=pageIci(),B=document.querySelector('.barre');page=Ma
    const go=()=>{P.style.left=n.offsetLeft+'px';P.style.width=n.offsetWidth+'px'};if(!P.dataset.ok){P.style.transition='none';go();void P.offsetWidth;P.style.transition='';P.dataset.ok=1}else go()}}}
  B.hidden=false;B.dataset.m=rechOuverte?'':'pages'; // le même menu sur téléphone et sur PC
  document.body.classList.toggle('avecBarre',true);document.body.classList.toggle('navIci',p>=0)}
+// ---------- page Trafic : une couleur par région (vert : normal, orange : perturbé, rouge : interrompu), d'après les alertes SNCF ----------
+let REG=null,TRF=null,trfA=0;
+async function trafic(){const svg=$('trfS');
+ try{if(!REG)REG=await json('regions.json');if(!TRF||Date.now()-trfA>12e4){TRF=await json(BASE+'trafic.json');trfA=Date.now()}}catch{$('trfM').textContent='Trafic indisponible pour le moment';return}
+ if(!svg.dataset.ok){const k=Math.cos(46.6*Math.PI/180),P=([x,y])=>[(x+5.3)*k*100,(51.2-y)*100];let h='';
+  for(const r of REG){const d=r.p.map(a=>'M'+a.map(q=>P(q).map(v=>v.toFixed(0)).join(' ')).join('L')+'Z').join('');h+=`<path data-c="${r.c}" d="${d}"><title>${esc(r.n)}</title></path>`}
+  svg.setAttribute('viewBox','0 0 1080 1000');svg.innerHTML=h;svg.dataset.ok=1;
+  svg.onclick=e=>{const c=e.target.closest('path')?.dataset.c;if(!c)return;const li=$('trfD').querySelector(`[data-c="${c}"]`);if(li){li.scrollIntoView({behavior:'smooth',block:'center'});li.classList.remove('vu');void li.offsetWidth;li.classList.add('vu')}}}
+ const R=TRF.regions||{},nom=c=>REG.find(r=>r.c==c)?.n||c,E=['Normal','Perturbé','Interrompu'];
+ for(const p of svg.querySelectorAll('path')){const o=R[p.dataset.c];p.setAttribute('class','e'+(o?.e||0))}
+ const t=new Date(TRF.maj);$('trfM').textContent=`Mis à jour à ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')} · d’après les alertes SNCF`;
+ const liste=REG.map(r=>({c:r.c,n:r.n,o:R[r.c]||{e:0,trains:0,msg:[]}})).sort((a,b)=>b.o.e-a.o.e||b.o.trains-a.o.trains||a.n.localeCompare(b.n));
+ $('trfD').innerHTML=liste.map(({c,n,o})=>`<section class="fi trfR e${o.e}" data-c="${c}"><div class="trfH"><b>${esc(n)}</b><span class="trfE e${o.e}">${E[o.e]}</span></div>${o.e?`<p class="trfN">${o.trains?`${o.trains} train${o.trains>1?'s':''} touché${o.trains>1?'s':''}`:''}</p>${(o.msg||[]).map(m=>`<p class="trfX">${esc(m.m&&m.m!=m.t?m.m+' · '+m.t:m.t)}</p>`).join('')}`:'<p class="trfN">Aucune perturbation signalée</p>'}</section>`).join('')}
+setInterval(()=>{if(!$('trf').hidden)trafic()},6e4);
+$('trfR').onclick=()=>ouvreRech();
 function ouvreRech(){rechOuverte=true;majBarre();$('train').focus()}
 function fermeRech(){rechOuverte=false;$('train').value='';$('trouve').hidden=true;$('train').blur();majBarre()}
 $('ferme').onclick=fermeRech;addEventListener('resize',()=>majBarre());
@@ -2012,7 +2042,7 @@ const AXE=[0,1,2,3,4];let glisseK=0;
 function vaPage(p){p=Math.max(0,Math.min(4,p));{const a=AXE.indexOf(pageIci()),b=AXE.indexOf(p);glisseK=a<0||a==b?0:Math.sign(b-a)}if((p==1||p==2)&&!FAV.length)return;const cible=p==0?'':p==3?(suis&&!superviseur()?'train-'+suis.n:'suivi'):p==4?'reglages':FAV[0];
  if(p==1||p==2){if(location.hash.slice(1)==cible){dir(p==1?'D':'A');glisseK=0;majBarre();return}dirVoulu=p==1?'D':'A'}
  if(location.hash.slice(1)!=cible){if(cible)location.hash=cible;else{history.pushState(null,'',location.pathname+location.search);route()}}majBarre()}
-document.querySelector('.pages').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset.p;if(d=='r'){ouvreRech();return}if(d=='1'&&(page==1||page==2)&&pageIci()>0)return;vaPage(+d)};
+document.querySelector('.pages').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset.p;if(d=='r'){ouvreRech();return}if(d=='5'){if(location.hash!='#trafic')location.hash='trafic';return}if(d=='1'&&(page==1||page==2)&&pageIci()>0)return;vaPage(+d)};
 {let x0=null,y0=0;/* pas de changement de page quand on fait défiler quelque chose sur le côté (rames, schémas, listes horizontales) */const glisse=el=>{for(;el&&el!=document.body;el=el.parentElement){if(el.scrollWidth>el.clientWidth+4&&/auto|scroll/.test(getComputedStyle(el).overflowX))return true}return false};
 document.addEventListener('touchstart',e=>{if(e.touches.length!=1||innerWidth>=1100||e.target.closest('.barre,input,#carte,#s3d,.voie,#rame,#rameV')||glisse(e.target)){x0=null;return}x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
  document.addEventListener('touchend',e=>{if(x0==null)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;if(Math.abs(dx)<60||Math.abs(dx)<2*Math.abs(dy))return;const p=pageIci(),k=dx<0?1:-1;

@@ -242,6 +242,9 @@ def _villes(t):
     return re.sub(r"\b[A-ZÀ-Ý][A-ZÀ-Ý'’-]+(?: [A-ZÀ-Ý][A-ZÀ-Ý'’-]+)*\b", f, t)
 
 
+TRAFIC = []
+
+
 def lire_alertes(b, now):
     """Alertes en cours, par numéro de train : {n: {"m": motif court, "t": titre, "d": détail}}."""
     ts = int(now.timestamp())
@@ -272,11 +275,16 @@ def lire_alertes(b, now):
             reste = _villes(re.sub(r"cause\s*:\s*[^\n]+", "", detail, flags=re.I).strip())
             detail = (pourquoi + ("\n" + reste if reste else ""))
             motif = motif or (pourquoi if len(pourquoi) < 60 else "")
-        nums = set()
+        nums, gares = set(), set()
+        effet = next((v for ff, v in champs if ff == 7), 0)
         for ff, v in champs:
             if ff != 5:
                 continue
             for f2, v2 in _pb(v):
+                if f2 == 5 and isinstance(v2, bytes):  # gare visée
+                    m = re.search(r"(\d{8})$", v2.decode("utf-8", "replace"))
+                    if m:
+                        gares.add(m.group(1))
                 if f2 == 4:  # trajet visé
                     for f3, v3 in _pb(v2):
                         if f3 in (1, 5) and isinstance(v3, bytes):
@@ -285,10 +293,54 @@ def lire_alertes(b, now):
                                 nums.add(str(int(m.group(1) or m.group(2))))
         if not nums:  # sinon, les numéros cités dans le titre (« Train 8827 », « TER 859503 »…)
             nums = {str(int(x)) for x in re.findall(r"(?:train|tgv|ter|ouigo|intercités|n°)\s*(?:inoui\s*)?(\d{3,6})", txt)}
+        # pour la carte du trafic : gravité de l'alerte et gares concernées
+        coupe = bool(re.search(r"interromp|aucune circulation|plus de circulation|plus aucun train|trafic (?:est )?(?:totalement )?interrompu|ligne (?:est )?fermée", f"{titre} {detail}", re.I))
+        TRAFIC.append({"g": sorted(gares), "n": sorted(nums), "r": coupe, "l": not nums or len(nums) > 2 or bool(re.search(r"trafic|circulation", titre, re.I)),
+                       "t": titre[:160], "m": motif})
         for n in nums:
             # priorité à l'alerte qui donne la cause du retard de ce train
             if n not in out or (pourquoi and not out[n].get("c")) or (motif and not out[n]["m"] and not out[n].get("c")):
                 out[n] = {"m": motif, "t": titre[:200], "d": detail[:600], "c": 1 if pourquoi else 0}
+    return out
+
+
+# ---------- carte du trafic : état par région ----------
+def _dans(x, y, anneau):
+    c = False
+    for i in range(len(anneau)):
+        x1, y1 = anneau[i - 1]; x2, y2 = anneau[i]
+        if (y1 > y) != (y2 > y) and x < (x2 - x1) * (y - y1) / (y2 - y1 + 1e-12) + x1:
+            c = not c
+    return c
+
+
+def trafic_regions(noms, now):
+    """Vert : rien de signalé ; orange : perturbations (trains en retard ou supprimés, trafic perturbé) ; rouge : circulation interrompue."""
+    regions = json.loads((Path(__file__).parent / "regions.json").read_text())
+    def region(u):
+        g = noms.get(u)
+        if not g or len(g) < 3:
+            return None
+        for r in regions:
+            if any(_dans(g[2], g[1], a) for a in r["p"]):
+                return r["c"]
+        return None
+    out = {r["c"]: {"e": 0, "trains": set(), "lignes": 0, "msg": []} for r in regions}
+    for a in TRAFIC:
+        rs = {x for x in (region(u) for u in a["g"]) if x}
+        for c in rs:
+            o = out[c]
+            o["trains"].update(a["n"])
+            if a["l"]:
+                o["lignes"] += 1
+            if a["r"]:
+                o["e"] = 2
+            if len(o["msg"]) < 8 and a["t"] not in [m["t"] for m in o["msg"]] and (a["l"] or a["r"]):
+                o["msg"].append({"t": a["t"], "m": a["m"], "r": a["r"]})
+    for c, o in out.items():
+        if o["e"] < 2 and (o["lignes"] or len(o["trains"]) >= 3):
+            o["e"] = 1
+        o["trains"] = len(o["trains"])
     return out
 
 
@@ -671,6 +723,11 @@ def main(dossier):
     try:
         al = lire_alertes(telecharge(ALERTES, essais=2), now)
         ecrire(dossier / "alertes.json", {"maj": now.isoformat(timespec="seconds"), "trains": al})
+        try:
+            noms_g = json.loads((dossier / "noms.json").read_text())
+            ecrire(dossier / "trafic.json", {"maj": now.isoformat(timespec="seconds"), "regions": trafic_regions(noms_g, now)})
+        except Exception as e:
+            print("::warning::Carte du trafic non calculée :", repr(e))
         print(len(al), "trains avec une alerte,", sum(bool(x["m"]) for x in al.values()), "avec un motif reconnu")
     except Exception as e:
         print("::warning::Alertes non lues :", repr(e))
