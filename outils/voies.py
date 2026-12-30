@@ -266,7 +266,8 @@ def lire_alertes(b, now):
         # heure de début de l'alerte (heure de Paris), affichée dans le détail de la page Trafic
         debuts = [p[1] for p in periodes if p.get(1)]
         heure = datetime.fromtimestamp(min(debuts), PARIS).strftime("%H:%M") if debuts and min(debuts) > ts - 86400 else ""
-        TRAFIC.append({"h": heure, "g": sorted(gares), "n": sorted(nums), "r": coupe, "l": not nums or len(nums) > 2 or bool(re.search(r"trafic|circulation", titre, re.I)),
+        fin = bool(re.search(r"fin des perturbations|retour à la normale|trafic (?:est )?(?:de nouveau )?normal|circulation normale|reprise normale", f"{titre} {detail}", re.I))
+        TRAFIC.append({"fin": fin, "ts": min(debuts) if debuts else 0, "h": heure, "g": sorted(gares), "n": sorted(nums), "r": coupe, "l": not nums or len(nums) > 2 or bool(re.search(r"trafic|circulation", titre, re.I)),
                        "t": titre[:160], "m": motif})
         for n in nums:
             # priorité à l'alerte qui donne la cause du retard de ce train
@@ -297,13 +298,16 @@ def trafic_regions(noms, now, dossier=None):
                 return r["c"]
         return None
     # arrêts de chaque train du jour (trajets/*.json), pour placer les alertes qui ne citent que des trains
-    arrets = {}
+    arrets, horaire = {}, {}
     if dossier:
         jour = now.strftime("%Y-%m-%d")
         for f in Path(dossier, "trajets").glob("*.json"):
             try:
                 for n, st in json.loads(f.read_text()).get(jour, {}).items():
                     arrets[str(int(n))] = [x[0] for x in st]
+                    heures = [m for x in st for m in x[1:] if m is not None]
+                    if heures:
+                        horaire[str(int(n))] = (min(heures), max(heures))
             except Exception:
                 pass
     cache = {}
@@ -327,8 +331,24 @@ def trafic_regions(noms, now, dossier=None):
         return "ter"
     vide = lambda: {r["c"]: {"e": 0, "trains": set(), "lignes": 0, "msg": []} for r in regions}
     out, parts = vide(), {"tgv": vide(), "ic": vide(), "ter": vide()}
-    morceaux = []
+    # on oublie ce qui est fini : les trains déjà arrivés (ou partant dans plus de 3 h),
+    # les alertes de fin elles-mêmes, et ce qu'une alerte de fin plus récente a clos (mêmes trains ou mêmes gares)
+    mn = now.hour * 60 + now.minute
+    roule = lambda n: n not in horaire or horaire[n][0] - 180 <= mn <= horaire[n][1] + 20
+    fins = [a for a in TRAFIC if a.get("fin")]
+    def clos(a):
+        return any(f["ts"] >= a.get("ts", 0) and ((set(f["n"]) & set(a["n"])) or (not a["n"] and set(f["g"]) & set(a["g"]))) for f in fins)
+    actives = []
     for a in TRAFIC:
+        if a.get("fin") or clos(a):
+            continue
+        if a["n"]:
+            a = dict(a, n=[n for n in a["n"] if roule(n)])
+            if not a["n"]:
+                continue
+        actives.append(a)
+    morceaux = []
+    for a in actives:
         if a["n"]:
             par = defaultdict(list)
             for n in a["n"]:
