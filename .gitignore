@@ -1,2 +1,5 @@
 __pycache__/
-functions/node_modules/
+data/
+_*.html
+rames/_*
+3d/

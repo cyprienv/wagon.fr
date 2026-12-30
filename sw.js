@@ -5,7 +5,7 @@ self.addEventListener('notificationclick', e => {
   e.notification.close();
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(l => { const u = e.notification.data?.url; if (l[0]) { if (u && l[0].navigate) l[0].navigate(u).catch(() => {}); return l[0].focus(); } return self.clients.openWindow(u || './'); }));
 });
-// Vue 3D, dessins des rames, polices et dessins de la carte (carte.js) : gardés sur le téléphone après la première ouverture, puis vérifiés en arrière-plan
+// Dessins des rames, polices et dessins de la carte (carte.js) : gardés sur le téléphone après la première ouverture, puis vérifiés en arrière-plan
 // Page et petites données : le réseau d'abord, la mémoire s'il ne répond pas
 const secours = async (req, cle, nom, ms) => {
   const c = await caches.open(nom);
@@ -19,7 +19,7 @@ self.addEventListener('fetch', e => {
   if (e.request.method != 'GET') return;
   if (e.request.mode == 'navigate' && u.origin == location.origin) return e.respondWith(secours(e.request, u.origin + u.pathname, 'wagon-page', 5000));
   if (/\/donnees\/(noms|marques)\.json$/.test(u.pathname)) return e.respondWith(secours(e.request, u.origin + u.pathname, 'wagon-page', 5000));
-  if (u.origin != location.origin || !/\/(3d|rames|polices)\/|\/carte\.js$/.test(u.pathname)) return;
+  if (u.origin != location.origin || !/\/(rames|polices|img)\/|\/carte\.js$/.test(u.pathname)) return;
   e.respondWith((async () => {
     const c = await caches.open('wagon-3d'), vieux = await c.match(e.request);
     const neuf = fetch(e.request, { cache: 'no-cache' }).then(async r => { if (r.ok) { for (const k of await c.keys()) if (k.url != e.request.url && new URL(k.url).pathname == u.pathname) await c.delete(k); await c.put(e.request, r.clone()); } return r; });
@@ -32,5 +32,5 @@ self.addEventListener('fetch', e => {
 self.addEventListener('push', e => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch { d = { title: 'Wagon', body: e.data ? e.data.text() : '' }; }
-  e.waitUntil(self.registration.showNotification(d.title || 'Wagon', { body: d.body || '', tag: d.tag || 'trajet', renotify: true, icon: 'icon-192.png', badge: 'icon-192.png', data: { url: d.url || './' } }));
+  e.waitUntil(self.registration.showNotification(d.title || 'Wagon', { body: d.body || '', tag: d.tag || 'trajet', renotify: true, icon: 'img/icon-192.png', badge: 'img/icon-192.png', data: { url: d.url || './' } }));
 });

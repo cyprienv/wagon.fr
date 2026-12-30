@@ -6,8 +6,8 @@
 <title>Wagon</title>
 <meta name="description" content="Les prochains trains de huit gares, avec leur voie et le côté du quai.">
 <meta name="theme-color" content="#faf3e6" id="tc">
-<link rel="icon" type="image/png" href="icon-192.png?w">
-<link rel="apple-touch-icon" href="icon-plein-192.png">
+<link rel="icon" type="image/png" href="img/icon-192.png?w">
+<link rel="apple-touch-icon" href="img/icon-plein-192.png">
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-title" content="Wagon">
 <link rel="preload" href="polices/outfit.woff2" as="font" type="font/woff2" crossorigin>
@@ -111,18 +111,17 @@ h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
 #pt h1{transition:opacity .2s,transform .2s;justify-self:center;background:var(--card);border-radius:24px;padding:0 20px;font-size:16px;font-weight:450;line-height:48px;letter-spacing:-.02em;white-space:nowrap}
 #vt{position:relative;z-index:2;padding:0 12px 20px;margin-top:var(--haut,50svh);pointer-events:none}#vt>*{pointer-events:auto}
 #vt.seul{margin-top:88px}
-/* le train en 3D, à la place de la carte */
 #net{position:fixed;z-index:3;top:74px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);background:var(--ink);color:var(--card);border-radius:16px;padding:7px 14px;font-size:14px;line-height:1.25;text-align:center}
-.b3{min-width:48px;display:flex;justify-content:flex-end}#b3d{height:48px;min-width:62px;padding:0 16px;border-radius:24px;background:var(--ink);color:var(--card);font-weight:500;text-align:center;box-shadow:0 3px 14px #14161c24}
-#s3d{position:fixed;inset:0 0 auto;height:100lvh;overflow:hidden;background:linear-gradient(#9fd0ea,#eef4f2 46%,#c6e2f1)}
-.nuit #s3d{background:radial-gradient(1px 1px at 12% 9%,#fffc,#fff0 2px),radial-gradient(1px 1px at 28% 17%,#fff9,#fff0 2px),radial-gradient(1.500px 1.500px at 43% 6%,#fffc,#fff0 2px),radial-gradient(1px 1px at 61% 14%,#fff9,#fff0 2px),radial-gradient(1.500px 1.500px at 77% 8%,#fffb,#fff0 2px),radial-gradient(1px 1px at 91% 19%,#fffa,#fff0 2px),linear-gradient(#04070d,#141b27 46%,#0c151d)}
-#s3d canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}#s3d canvas:active{cursor:grabbing}#s3d p{position:absolute;left:24px;right:24px;top:30%;text-align:center;font-weight:400}
+.b3{min-width:48px;display:flex;justify-content:flex-end}
+
+
+
 .w3n{position:absolute;inset:0;overflow:hidden;pointer-events:none}.w3n>div{position:absolute;left:0;top:0;white-space:nowrap;font-size:13px;font-weight:450;color:var(--ink);text-shadow:0 0 3px var(--card),0 0 3px var(--card),0 0 5px var(--card);will-change:transform}
 .w3n .arr{background:var(--card);border-radius:10px;padding:4px 10px;font-size:15px;font-weight:500;text-shadow:none}.w3n .arr.fait{color:var(--gris);font-weight:400}.w3n .arr::after{content:"";position:absolute;left:50%;top:100%;width:2px;height:var(--m,10px);background:var(--ink);margin-left:-1px}
 .w3n .vo{background:#5b4a6e;color:#fff;border-radius:7px;padding:2px 7px;font-size:13px;font-weight:500;text-shadow:none}.w3n .vo.ici{background:var(--l);font-size:15px;padding:3px 9px}.w3n .w3m{left:-19px;top:-19px;width:38px;height:38px;border-radius:50%;background:var(--l);border:3px solid #fff}.w3m svg{display:block;width:100%;height:100%}
 #cpt{position:absolute;left:12px;bottom:100%;margin-bottom:12px;width:84px;height:84px;border-radius:50%;background:var(--card);display:grid;place-content:center;justify-items:center;line-height:1;box-shadow:0 3px 14px #14161c24}
 #cpt svg{position:absolute;inset:0;width:100%;height:100%}#cpt path{fill:none;stroke:color-mix(in srgb,var(--l) 20%,var(--card));stroke-width:7;stroke-linecap:round}#cpt #cptA{stroke:var(--l);transition:stroke-dasharray .9s linear}#cpt b{font-size:25px;font-weight:500;letter-spacing:-.02em}#cpt span{font-size:12px;color:var(--gris);margin-top:3px}
-#z3d{position:absolute;right:12px;bottom:100%;margin-bottom:12px;display:flex;gap:8px}#z3d button{height:44px;min-width:44px;border-radius:22px;background:var(--card);text-align:center;font-size:22px;line-height:1;box-shadow:0 3px 14px #14161c24}#z3d [data-z=s]{font-size:15px;font-weight:500;padding:0 16px}#z3d [data-z=s][aria-pressed=true]{background:var(--ink);color:var(--card)}#z3d [data-z=r]{display:grid;place-items:center}
+
 #passe{position:absolute;z-index:-1;left:0;right:0;bottom:100%;height:40px;overflow:hidden;pointer-events:none!important}#passe img{position:absolute;left:0;bottom:0;height:34px;width:auto;max-width:none}#vt.seul #passe{display:none}
 #pt footer{background:var(--card);border-radius:32px;padding:24px 26px}
 .fi{background:var(--fb,var(--t));color:var(--fg,#fff);border-radius:32px;padding:28px 26px 26px;font-size:15px}
@@ -175,7 +174,7 @@ footer{color:var(--gris);font-size:13px;padding:22px 6px 0}footer p+p{margin-top
 #home{gap:20px;align-items:start}
 .nte{min-height:0;margin-top:20px}.tv{margin-top:28px}.tv img{height:92px}#nteL{margin-top:30px}.aut{gap:14px;margin-top:0}.aut button{padding:16px 28px}.aut h3{font-size:21px}#home footer{grid-column:1/3}
 .seg{display:none}
-#cpt{position:fixed;left:24px;bottom:calc(100px + env(safe-area-inset-bottom));margin:0}#net{left:calc(50% - 230px);max-width:calc(100% - 520px)}#z3d{position:fixed;right:484px;bottom:calc(100px + env(safe-area-inset-bottom));margin:0}#z2d{position:fixed;right:484px;bottom:calc(100px + env(safe-area-inset-bottom));margin:0}#passe{position:fixed;left:0;right:0;bottom:22px;height:60px}#passe img{height:52px}
+#cpt{position:fixed;left:24px;bottom:calc(100px + env(safe-area-inset-bottom));margin:0}#net{left:calc(50% - 230px);max-width:calc(100% - 520px)}#z2d{position:fixed;right:484px;bottom:calc(100px + env(safe-area-inset-bottom));margin:0}#passe{position:fixed;left:0;right:0;bottom:22px;height:60px}#passe img{height:52px}
 #vt,#vt.seul{width:460px;margin:-48px 0 0 auto;padding:0 24px 24px}#pt .tete{position:fixed;top:0;left:0;padding:24px 24px 0;width:calc(100% - 460px)}#pt #vt{margin-top:0;padding-top:24px}
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
 .vD .col.A,.vA .col.D{display:block}.col h2{display:block;padding:8px 6px 16px;font-size:22px;font-weight:450;letter-spacing:-.03em;position:sticky;top:0;background:var(--bg);color:var(--c);z-index:2}
@@ -535,7 +534,7 @@ body:has(#suivi:not([hidden])) #hrH{position:absolute;right:28px;top:22px;font-s
  --jcAcc:#7fb6ec;--jcAccT:#0f1c2b;--jcPas:#24405f;--jcPasT:#bcd9f5;--jcPasA:#3d2634;--jcPasAT:#9b0c36;--jcO:#9b0c36}
 /* accueil : logo en haut à droite, « o » de Wagon.fr en bordeaux */
 .jc .logoJC{display:block;position:absolute;top:16px;right:20px;width:auto;height:27px}
-.jc.nuit .logoJC{content:url(logo-jc-nuit.png)}
+.jc.nuit .logoJC{content:url(img/logo-jc-nuit.png)}
 .jc body:has(#suivi:not([hidden])) .logoJC{display:none}
 .jc .bvn h1 .o{color:var(--jcO)}
 .jc .bvn{padding-top:30px}
@@ -626,16 +625,16 @@ body:has(#suivi:not([hidden])) #hrH{position:absolute;right:28px;top:22px;font-s
 /* ===== Expert du train : thèmes de rame (palette + rame de l’accueil ; les trains suivis gardent leurs vraies rames) ===== */
 html.t-sud.t-sud.t-sud.t-sud.t-sud{--bg:#ffd4b8;--card:#fff;--ink:#000;--gris:#6a6c6b;--bleu:#fd6c0f;--vert:#717372;--bvnF:#fff;--bvnT:#717372;--fD:#fff;--fA:#f2f3f2;--sD:#b34a05;--sA:#5d605f;--cD:#fd6c0f;--cA:#717372;--sur:#fff;--favF:#ffe7d6;--favH:#fd6c0f;--favT:#fff;--favD:#d95600;--favA:#717372;--labD:#fd6c0f;--labA:#717372;--favI:#000;--jcAcc:#fd6c0f;--jcAccT:#fff;--jcPas:#ffd4b8;--jcPasT:#d95600;--jcPasA:#e5e6e5;--jcPasAT:#4d4f4e;--jcO:#717372;--sBonj:#fd6c0f;--sBarre:#fff;--sAff:#ffe0cc;--sAffT:#d95600;--tA:#fd6c0f;--tAT:#fff;--tB:#717372;--tBT:#fff;--tAF:#f0eeec;--tAH:#717372;--tAFT:#fff;--retard:#c62828;--ombre:0 1px 3px rgba(113,115,114,.12),0 8px 24px rgba(113,115,114,.14)}
 html.t-sud.t-sud.t-sud.t-sud.t-sud.nuit{color-scheme:dark;--bg:#1c3e59;--card:#25506f;--ink:#fff;--gris:#c3ccd4;--bleu:#f26a0e;--vert:#8e989f;--bvnF:#25506f;--bvnT:#ff7a1a;--fD:#2b587a;--fA:#2f4d62;--sD:#ffd2b0;--sA:#d6dde2;--cD:#f26a0e;--cA:#8e989f;--sur:#fff;--favF:#24506f;--favH:#f26a0e;--favT:#fff;--favD:#ff8a33;--favA:#cfd5da;--labD:#ffb27a;--labA:#d6dde2;--favI:#fff;--jcAcc:#f26a0e;--jcAccT:#fff;--jcPas:#2f5d80;--jcPasT:#ffb27a;--jcPasA:#3a5266;--jcPasAT:#e3e8ec;--jcO:#ff7a1a;--sBonj:#fff;--sBarre:#16324a;--sAff:#2f5d80;--sAffT:#ffb27a;--tA:#f26a0e;--tAT:#fff;--tB:#8e989f;--tBT:#fff;--tAF:#2a465b;--tAH:#6f7a82;--tAFT:#fff;--retard:#ffd166;--ombre:0 1px 3px rgba(0,0,0,.3),0 10px 28px rgba(0,0,0,.35)}
-html.t-sud.t-sud.t-sud.t-sud.t-sud .bvn .tv img{content:url(rames/accueil-pse.png)}html.t-sud.t-sud.t-sud.t-sud.t-sud .barre .pages [data-p="0"] img{content:url(nav-accueil-pse.png)}
+html.t-sud.t-sud.t-sud.t-sud.t-sud .bvn .tv img{content:url(rames/accueil-pse.png)}html.t-sud.t-sud.t-sud.t-sud.t-sud .barre .pages [data-p="0"] img{content:url(img/nav-accueil-pse.png)}
 html.t-poste.t-poste.t-poste.t-poste.t-poste{--bg:#fdf6dc;--card:#fff;--ink:#1f1f1f;--gris:#5d6164;--bleu:#f7d44c;--vert:#5d6164;--bvnF:#fff;--bvnT:#2a2a86;--fD:#fff;--fA:#f3f3f2;--sD:#2a2a86;--sA:#45484b;--cD:#e9c136;--cA:#5d6164;--sur:#fff;--favF:#f6edcf;--favH:#f9df82;--favT:#2a2a86;--favD:#2a2a86;--favA:#5d6164;--labD:#2a2a86;--labA:#5d6164;--favI:#1f1f1f;--jcAcc:#f7d44c;--jcAccT:#1f1f1f;--jcPas:#fbe9a8;--jcPasT:#2a2a86;--jcPasA:#e4e5e6;--jcPasAT:#3c3f42;--jcO:#2a2a86;--sBonj:#2a2a86;--sBarre:#fff;--sAff:#fbeeb9;--sAffT:#2a2a86;--tA:#f7d44c;--tAT:#1f1f1f;--tB:#5d6164;--tBT:#fff;--tAF:#efefee;--tAH:#d5d6d7;--tAFT:#3c3f42;--retard:#c0392b;--ombre:0 1px 3px rgba(90,80,20,.10),0 8px 24px rgba(90,80,20,.12)}
 html.t-poste.t-poste.t-poste.t-poste.t-poste.nuit{color-scheme:dark;--bg:#232527;--card:#313437;--ink:#fff;--gris:#b9bdc0;--bleu:#f2d05a;--vert:#9aa0a5;--bvnF:#313437;--bvnT:#f2d05a;--fD:#3a3d40;--fA:#34373a;--sD:#f3dd9c;--sA:#d8dbdd;--cD:#f2d05a;--cA:#80868b;--sur:#fff;--favF:#2c2f32;--favH:#e9c650;--favT:#1f1f1f;--favD:#f5da7a;--favA:#d2d5d8;--labD:#ffe066;--labA:#d2d5d8;--favI:#fff;--jcAcc:#f2d05a;--jcAccT:#1f1f1f;--jcPas:#4d4310;--jcPasT:#ffd633;--jcPasA:#3d4043;--jcPasAT:#e4e6e8;--jcO:#f2d05a;--sBonj:#fff;--sBarre:#1b1c1e;--sAff:#4d4310;--sAffT:#ffd633;--tA:#f2d05a;--tAT:#1f1f1f;--tB:#9aa0a5;--tBT:#1f1f1f;--tAF:#2f3235;--tAH:#5c6166;--tAFT:#fff;--retard:#ffb0a0;--ombre:0 1px 3px rgba(0,0,0,.3),0 10px 28px rgba(0,0,0,.35)}
-html.t-poste.t-poste.t-poste.t-poste.t-poste .bvn .tv img{content:url(rames/accueil-poste.png)}html.t-poste.t-poste.t-poste.t-poste.t-poste .barre .pages [data-p="0"] img{content:url(nav-accueil-poste.png)}
+html.t-poste.t-poste.t-poste.t-poste.t-poste .bvn .tv img{content:url(rames/accueil-poste.png)}html.t-poste.t-poste.t-poste.t-poste.t-poste .barre .pages [data-p="0"] img{content:url(img/nav-accueil-poste.png)}
 html.t-ouigo.t-ouigo.t-ouigo.t-ouigo.t-ouigo{--bg:#e2f3fc;--card:#fff;--ink:#0b2340;--gris:#5b6b7c;--bleu:#0096d6;--vert:#e5007d;--bvnF:#fff;--bvnT:#0096d6;--fD:#fff;--fA:#fff5fa;--sD:#006a99;--sA:#a3005a;--cD:#0096d6;--cA:#e5007d;--sur:#fff;--favF:#d4ecf9;--favH:#0096d6;--favT:#fff;--favD:#0078ad;--favA:#c4006b;--labD:#0078ad;--labA:#c4006b;--favI:#0b2340;--jcAcc:#0096d6;--jcAccT:#fff;--jcPas:#cdeafa;--jcPasT:#0078ad;--jcPasA:#fbd6ea;--jcPasAT:#c4006b;--jcO:#e5007d;--sBonj:#0096d6;--sBarre:#fff;--sAff:#cdeafa;--sAffT:#0078ad;--tA:#0096d6;--tAT:#fff;--tB:#e5007d;--tBT:#fff;--tAF:#fde6f2;--tAH:#f7b3d7;--tAFT:#a3005a;--retard:#c0392b;--ombre:0 1px 3px rgba(0,60,100,.08),0 8px 24px rgba(0,60,100,.10)}
 html.t-ouigo.t-ouigo.t-ouigo.t-ouigo.t-ouigo.nuit{color-scheme:dark;--bg:#0b2340;--card:#133358;--ink:#fff;--gris:#b4c3d3;--bleu:#2fb7f0;--vert:#ff4fa3;--bvnF:#133358;--bvnT:#2fb7f0;--fD:#173c66;--fA:#1f2f55;--sD:#bfe9ff;--sA:#ffc2e1;--cD:#2fb7f0;--cA:#ff4fa3;--sur:#fff;--favF:#122f52;--favH:#0096d6;--favT:#fff;--favD:#5cc8f5;--favA:#ff8cc4;--labD:#8ad8fa;--labA:#ffa6d3;--favI:#fff;--jcAcc:#2fb7f0;--jcAccT:#0b2340;--jcPas:#1c4a78;--jcPasT:#8ad8fa;--jcPasA:#4a1c45;--jcPasAT:#ffa6d3;--jcO:#ff4fa3;--sBonj:#fff;--sBarre:#081a30;--sAff:#1c4a78;--sAffT:#8ad8fa;--tA:#2fb7f0;--tAT:#0b2340;--tB:#ff4fa3;--tBT:#fff;--tAF:#1d2b50;--tAH:#c4006b;--tAFT:#fff;--retard:#ffd166;--ombre:0 1px 3px rgba(0,0,0,.3),0 10px 28px rgba(0,0,0,.35)}
-html.t-ouigo.t-ouigo.t-ouigo.t-ouigo.t-ouigo .bvn .tv img{content:url(rames/accueil-ouigo.png)}html.t-ouigo.t-ouigo.t-ouigo.t-ouigo.t-ouigo .barre .pages [data-p="0"] img{content:url(nav-accueil-ouigo.png)}
+html.t-ouigo.t-ouigo.t-ouigo.t-ouigo.t-ouigo .bvn .tv img{content:url(rames/accueil-ouigo.png)}html.t-ouigo.t-ouigo.t-ouigo.t-ouigo.t-ouigo .barre .pages [data-p="0"] img{content:url(img/nav-accueil-ouigo.png)}
 html.t-m.t-m.t-m.t-m.t-m{--bg:#ebebec;--card:#fff;--ink:#1c1c1e;--gris:#6a6a70;--bleu:#8c1d40;--vert:#8e8e93;--bvnF:#fff;--bvnT:#1c1c1e;--fD:#fff;--fA:#f5f5f6;--sD:#6b1531;--sA:#56565b;--cD:#8c1d40;--cA:#8e8e93;--sur:#fff;--favF:#e0e0e2;--favH:#8c1d40;--favT:#fff;--favD:#8c1d40;--favA:#5d5d62;--labD:#8c1d40;--labA:#5d5d62;--favI:#1c1c1e;--jcAcc:#8c1d40;--jcAccT:#fff;--jcPas:#f0dde3;--jcPasT:#8c1d40;--jcPasA:#e3e3e5;--jcPasAT:#48484c;--jcO:#8c1d40;--sBonj:#8c1d40;--sBarre:#fff;--sAff:#f0dde3;--sAffT:#8c1d40;--tA:#8c1d40;--tAT:#fff;--tB:#8e8e93;--tBT:#fff;--tAF:#efeff0;--tAH:#cfcfd2;--tAFT:#48484c;--retard:#c0392b;--ombre:0 1px 3px rgba(0,0,0,.07),0 8px 24px rgba(0,0,0,.09)}
 html.t-m.t-m.t-m.t-m.t-m.nuit{color-scheme:dark;--bg:#151517;--card:#242427;--ink:#fff;--gris:#b0b0b6;--bleu:#c23a64;--vert:#a1a1a7;--bvnF:#242427;--bvnT:#fff;--fD:#2c2c30;--fA:#28282b;--sD:#ffc0d2;--sA:#dadadd;--cD:#c23a64;--cA:#8e8e93;--sur:#fff;--favF:#222225;--favH:#8c1d40;--favT:#fff;--favD:#ff8fae;--favA:#d1d1d5;--labD:#ff9fbb;--labA:#d1d1d5;--favI:#fff;--jcAcc:#c23a64;--jcAccT:#fff;--jcPas:#45202c;--jcPasT:#ff9fbb;--jcPasA:#333336;--jcPasAT:#e5e5e8;--jcO:#ff8fae;--sBonj:#fff;--sBarre:#0f0f10;--sAff:#45202c;--sAffT:#ff9fbb;--tA:#c23a64;--tAT:#fff;--tB:#a1a1a7;--tBT:#151517;--tAF:#28282b;--tAH:#56565b;--tAFT:#fff;--retard:#ffb0c4;--ombre:0 1px 3px rgba(0,0,0,.3),0 10px 28px rgba(0,0,0,.35)}
-html.t-m.t-m.t-m.t-m.t-m .bvn .tv img{content:url(rames/accueil-m.png)}html.t-m.t-m.t-m.t-m.t-m .barre .pages [data-p="0"] img{content:url(nav-accueil-m.png)}
+html.t-m.t-m.t-m.t-m.t-m .bvn .tv img{content:url(rames/accueil-m.png)}html.t-m.t-m.t-m.t-m.t-m .barre .pages [data-p="0"] img{content:url(img/nav-accueil-m.png)}
 html.t-sud.t-sud.t-sud.t-sud.t-sud .bvn p{color:var(--sBonj)}html.t-sud.t-sud.t-sud.t-sud.t-sud .bvn h1 .o{color:var(--jcO)}
 html.t-sud.t-sud.t-sud.t-sud.t-sud .nte .fav{color:var(--favT)}
 html.t-sud.t-sud.t-sud.t-sud.t-sud #favsA .nte{--favF:var(--tAF);--favH:var(--tAH);--favT:var(--tAFT)}
@@ -840,7 +839,7 @@ html.t-res.t-res.t-res.t-res.t-res .modes [aria-checked=true]{background:var(--j
 html.t-res.t-res.t-res.t-res.t-res .pave .aff{background:var(--sAff);color:var(--sAffT)}html.t-res.t-res.t-res.t-res.t-res .tou [data-k=ok]{background:var(--tA);color:var(--tAT)}html.t-res.t-res.t-res.t-res.t-res .tou [data-k=x]{color:var(--sAffT)}
 html.t-res.t-res.t-res.t-res.t-res #gare [aria-pressed=true]#bD{background:var(--tA);color:var(--tAT)}html.t-res.t-res.t-res.t-res.t-res #gare [aria-pressed=true]#bA{background:var(--tB);color:var(--tBT)}
 html.t-res.t-res.t-res.t-res.t-res .traj .arrets .mo,html.t-res.t-res.t-res.t-res.t-res .traj .arrets .de{background:var(--jcPas)}html.t-res.t-res.t-res.t-res.t-res .traj .arrets em{color:var(--sAffT)}
-html.t-res.t-res.t-res.t-res.t-res .bvn .tv img{content:url(rames/accueil-reseau.png)}html.t-res.t-res.t-res.t-res.t-res .barre .pages [data-p="0"] img{content:url(nav-accueil-reseau.png)}
+html.t-res.t-res.t-res.t-res.t-res .bvn .tv img{content:url(rames/accueil-reseau.png)}html.t-res.t-res.t-res.t-res.t-res .barre .pages [data-p="0"] img{content:url(img/nav-accueil-reseau.png)}
 html.t-res.t-res.t-res.t-res.t-res .iso .isoT{content:url(rames/iso/train-reseau.png);--w:581.0px;--ax:11.0px;--ay:297.5px}
 /* Opérateur : choix TGV / TER / OUIGO et fiche de composition */
 .opS{display:flex;width:fit-content;margin-top:8px;padding:3px;border-radius:18px;background:color-mix(in srgb,var(--jcAcc,#057cc5) 12%,transparent)}
@@ -924,7 +923,7 @@ html body #pt :is(.fi,#ptN){background:color-mix(in srgb,var(--fb,var(--t)) 82%,
 html body #pt #ptS{box-shadow:inset 0 1px 0 rgb(255 255 255/.35),0 6px 18px rgb(0 0 0/.2)}
 html body #pt .ong::before{box-shadow:inset 0 1px 0 rgb(255 255 255/.4)}
 @media(prefers-reduced-transparency:reduce){html body :is(#pt .rond,#pt .ong,#pt #ar,#pt #rame,#pt #rameV,.barre){background:var(--card)!important}html body #pt :is(.fi,#ptN){background:var(--fb,var(--t))!important}}
-#z3d>button:first-child{display:none!important} /* la vue 3D suit toujours le train : pas de bouton Suivi */
+ /* la vue 3D suit toujours le train : pas de bouton Suivi */
 /* ---- « liquid glass » sur tout le site : fond aux lueurs douces du mode, surfaces translucides et floutées ---- */
 body::before{content:'';position:fixed;inset:-10vmax;z-index:-1;pointer-events:none;background:radial-gradient(40vmax 34vmax at 12% 8%,color-mix(in srgb,var(--zD,#0077be) 20%,transparent),transparent 70%),radial-gradient(44vmax 36vmax at 92% 30%,color-mix(in srgb,var(--zA,#5a8f00) 16%,transparent),transparent 70%),radial-gradient(50vmax 40vmax at 40% 100%,color-mix(in srgb,var(--t,#9b2743) 14%,transparent),transparent 70%)}
 html body :is(.bvn,.rechH input,#suivi,.list,.fOp button,.modes>[role=radio],#reg section,.aut button,#favs>*,#favsA>*,.tete .rond){-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);border:.5px solid var(--verreB);box-shadow:inset 0 1px 0 var(--verreL),0 8px 24px rgb(0 0 0/.12)!important}
@@ -932,7 +931,7 @@ html body :is(.bvn,.rechH input,.fOp button:not([aria-pressed=true]),.modes>[rol
 html body .list{background:none}
 html body .col h2{background:color-mix(in srgb,var(--bg) 55%,transparent)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 @media(prefers-reduced-transparency:reduce){body::before{display:none}html body :is(.bvn,.rechH input,.fOp button,.modes>[role=radio],#reg section,.aut button,.tete .rond){background-color:var(--card)!important}}
-#foc3{position:fixed;left:50%;top:84px;z-index:20;transform:translate(-50%,-8px);opacity:0;pointer-events:none;margin:0;padding:9px 16px;border-radius:20px;font-size:14px;font-weight:600;color:#fff;background:#14181ccc;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);transition:opacity .25s,transform .25s}#foc3.vu{opacity:1;transform:translate(-50%,0)}
+
 /* ---- petites animations façon « carte vivante » ---- */
 /* repère du suivi satellite : ondes qui partent de la position, comme un sonar ; la pastille respire doucement */
 #vc .vcNav i{border-style:solid;border-color:rgb(255 255 255/.18);background:radial-gradient(circle,#1a222b10 0 40%,#1a222b55 70%)}
@@ -997,7 +996,7 @@ html.nuit body .fi .l1 .etq>span:not(.umT):not(.ret){background:#f6dde4!importan
 <body>
 <main class="w" id="home">
  <div>
-  <section class="bvn"><p><span id="salut">Bonjour</span>, bienvenue sur</p><img class="logoJC" src="logo-jc.png" width="221" height="120" alt="Junior & Cie"><div class="ligneT"><h1>Wag<span class="o">o</span>n.fr</h1><time id="hrH" aria-label="Heure"></time></div><span class="tv"><img src="rames/accueil.png" width="1900" height="150" alt=""></span><div class="iso" aria-hidden="true"><img class="isoD" src="rames/iso/decor-arriere.png" width="760" height="520" alt=""><img class="isoT" src="rames/iso/train-inoui.png" alt=""><img class="isoD isoV" src="rames/iso/decor-avant.png" width="760" height="520" alt=""></div></section>
+  <section class="bvn"><p><span id="salut">Bonjour</span>, bienvenue sur</p><img class="logoJC" src="img/logo-jc.png" width="221" height="120" alt="Junior & Cie"><div class="ligneT"><h1>Wag<span class="o">o</span>n.fr</h1><time id="hrH" aria-label="Heure"></time></div><span class="tv"><img src="rames/accueil.png" width="1900" height="150" alt=""></span><div class="iso" aria-hidden="true"><img class="isoD" src="rames/iso/decor-arriere.png" width="760" height="520" alt=""><img class="isoT" src="rames/iso/train-inoui.png" alt=""><img class="isoD isoV" src="rames/iso/decor-avant.png" width="760" height="520" alt=""></div></section>
   <div class="rech rechH"><input id="trainH" type="search" inputmode="search" autocomplete="off" placeholder="Une gare ? Un train ?" aria-label="Chercher une gare ou un numéro de train"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></div><ul id="trouveH" aria-live="polite" hidden></ul>
   <section id="suivi" class="ter" aria-label="Trajet en cours" hidden></section>
 </div>
@@ -1006,7 +1005,7 @@ html.nuit body .fi .l1 .etq>span:not(.umT):not(.ret){background:#f6dde4!importan
  <footer><p id="maj"></p></footer>
 
 </main>
-<div class="barre"><ul id="trouve" aria-live="polite" hidden></ul><div class="rech"><button type="button" id="ferme" aria-label="Fermer la recherche"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><input id="train" type="search" inputmode="search" autocomplete="off" placeholder="Un train ? Une gare ?" aria-label="Numéro de train, ville ou gare"><button type="button" id="cherche" aria-label="Chercher"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button></div><nav class="pages" aria-label="Navigation"><i class="pastille" aria-hidden="true"></i><button type="button" data-p="0" class="on" aria-label="Accueil"><img src="nav-accueil.png" width="37" height="24" alt="" draggable="false"></button><button type="button" data-p="1" aria-label="Départs et arrivées de la gare favorite"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 4l9 6.5"/><path class="pl" d="M5 9v11.5h14V9"/><path d="M10 20.5v-4.5a2 2 0 0 1 4 0v4.5"/><circle cx="12" cy="11" r="1.6"/></svg></button><button type="button" data-p="3" aria-label="Suivi du train"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="5.5" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M8.5 5.5h7.5a3.5 3.5 0 0 1 0 7H8a3.5 3.5 0 0 0 0 7h7.5"/></svg></button><button type="button" data-p="5" aria-label="Trafic en France"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2 2.8 19.4a1 1 0 0 0 .9 1.5h16.6a1 1 0 0 0 .9-1.5z"/><path d="M12 9.5v4.6"/><circle cx="12" cy="17.4" r=".4" fill="currentColor"/></svg></button><button type="button" data-p="4" aria-label="Paramètres"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><defs><mask id="mCle"><g transform="translate(12 12) scale(1.22) translate(-12 -12) rotate(45 12 12)"><circle cx="12" cy="6.6" r="5.4" fill="#fff"/><rect x="9.700" y="8" width="4.600" height="14.600" rx="2.300" fill="#fff"/><rect x="10.300" y="-.5" width="3.400" height="6.300" rx="1" fill="#000"/><circle cx="12" cy="19.900" r="1.250" fill="#000"/></g></mask></defs><rect width="24" height="24" fill="currentColor" mask="url(#mCle)"/></svg></button></nav></div>
+<div class="barre"><ul id="trouve" aria-live="polite" hidden></ul><div class="rech"><button type="button" id="ferme" aria-label="Fermer la recherche"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><input id="train" type="search" inputmode="search" autocomplete="off" placeholder="Un train ? Une gare ?" aria-label="Numéro de train, ville ou gare"><button type="button" id="cherche" aria-label="Chercher"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button></div><nav class="pages" aria-label="Navigation"><i class="pastille" aria-hidden="true"></i><button type="button" data-p="0" class="on" aria-label="Accueil"><img src="img/nav-accueil.png" width="37" height="24" alt="" draggable="false"></button><button type="button" data-p="1" aria-label="Départs et arrivées de la gare favorite"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 4l9 6.5"/><path class="pl" d="M5 9v11.5h14V9"/><path d="M10 20.5v-4.5a2 2 0 0 1 4 0v4.5"/><circle cx="12" cy="11" r="1.6"/></svg></button><button type="button" data-p="3" aria-label="Suivi du train"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="5.5" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M8.5 5.5h7.5a3.5 3.5 0 0 1 0 7H8a3.5 3.5 0 0 0 0 7h7.5"/></svg></button><button type="button" data-p="5" aria-label="Trafic en France"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2 2.8 19.4a1 1 0 0 0 .9 1.5h16.6a1 1 0 0 0 .9-1.5z"/><path d="M12 9.5v4.6"/><circle cx="12" cy="17.4" r=".4" fill="currentColor"/></svg></button><button type="button" data-p="4" aria-label="Paramètres"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><defs><mask id="mCle"><g transform="translate(12 12) scale(1.22) translate(-12 -12) rotate(45 12 12)"><circle cx="12" cy="6.6" r="5.4" fill="#fff"/><rect x="9.700" y="8" width="4.600" height="14.600" rx="2.300" fill="#fff"/><rect x="10.300" y="-.5" width="3.400" height="6.300" rx="1" fill="#000"/><circle cx="12" cy="19.900" r="1.250" fill="#000"/></g></mask></defs><rect width="24" height="24" fill="currentColor" mask="url(#mCle)"/></svg></button></nav></div>
 <main class="w" id="num" hidden>
  <div class="tete"><button class="rond ret0" type="button" aria-label="Retour"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M13.500 4.500L7 11l6.500 6.500"/></svg></button><h1>Votre train</h1><span></span></div>
  <div class="numIn"><input id="numI" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="N° du train à ajouter" aria-label="Numéro du train à ajouter" enterkeyhint="go" autocomplete="off"></div>
@@ -1067,9 +1066,9 @@ html.nuit body .fi .l1 .etq>span:not(.umT):not(.ret){background:#f6dde4!importan
  <div class="credits"><p class="src"></p><p>Voies annoncées par la SNCF. Le côté du quai est donné dans le sens de la marche.</p><p>Position et vitesse approximatives, calculées d’après les horaires et la carte SNCF Réseau. Rame habituelle, elle peut changer : séries prévues (ART) vues sur <a href="https://meteotrain.fr">MeteoTrain</a>.</p></div>
 </main>
 <main class="w ter" id="pt" hidden>
- <div class="tete"><button class="rond ret0" type="button" aria-label="Retour"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M13.500 4.500L7 11l6.500 6.500"/></svg></button><h1 id="ptN"></h1><span class="b3"><button id="ptS" type="button" data-a="suivre" hidden></button><button id="b3d" type="button" aria-pressed="false" hidden>3D</button></span></div>
- <div class="carte" id="carte" hidden></div><div id="s3d" aria-label="Le train sur la carte en relief" role="img" hidden></div><i id="svh"></i><p id="net" role="status" hidden></p>
- <div id="vt"><div id="passe" aria-hidden="true"></div><div id="cpt" role="img" hidden><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M21.700 78.300A40 40 0 1 1 78.300 78.300" pathLength="100"/><path id="cptA" d="M21.700 78.300A40 40 0 1 1 78.300 78.300" pathLength="100" stroke-dasharray="0 200"/></svg><b id="cptN">0</b><span id="cptU">km/h</span></div><div id="z3d" hidden><button type="button" data-z="s" aria-pressed="false">Suivi</button><button type="button" data-z="r" aria-label="Recentrer" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button><button type="button" data-z="+" aria-label="Se rapprocher">+</button><button type="button" data-z="-" aria-label="S’éloigner">−</button></div><div class="dr2"><div class="ong" role="tablist" aria-label="Vue de la carte"><button type="button" role="tab" data-o="tr" aria-selected="false">Trajet</button><button type="button" role="tab" data-o="di" aria-selected="true">3D</button></div><section class="od" id="od" aria-label="Départ et arrivée"></section><section class="fi" id="fi"></section><section id="rame" aria-label="La rame" hidden></section><p class="rameV" id="rameV">Wagon ne connaît pas encore la rame de ce train.</p><ul class="ar" id="ar" hidden></ul><div class="act" id="act"></div><section class="fi motifC" id="motifC" aria-label="Motif du retard" hidden></section></div></div>
+ <div class="tete"><button class="rond ret0" type="button" aria-label="Retour"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M13.500 4.500L7 11l6.500 6.500"/></svg></button><h1 id="ptN"></h1><span class="b3"><button id="ptS" type="button" data-a="suivre" hidden></button></span></div>
+ <div class="carte" id="carte" hidden></div><i id="svh"></i><p id="net" role="status" hidden></p>
+ <div id="vt"><div id="passe" aria-hidden="true"></div><div id="cpt" role="img" hidden><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M21.700 78.300A40 40 0 1 1 78.300 78.300" pathLength="100"/><path id="cptA" d="M21.700 78.300A40 40 0 1 1 78.300 78.300" pathLength="100" stroke-dasharray="0 200"/></svg><b id="cptN">0</b><span id="cptU">km/h</span></div><i id="z3d" hidden></i><div class="dr2"><div class="ong" role="tablist" aria-label="Vue de la carte" hidden><button type="button" role="tab" data-o="tr" aria-selected="false">Trajet</button><button type="button" role="tab" data-o="di" aria-selected="true">Carte</button></div><section class="od" id="od" aria-label="Départ et arrivée"></section><section class="fi" id="fi"></section><section id="rame" aria-label="La rame" hidden></section><p class="rameV" id="rameV">Wagon ne connaît pas encore la rame de ce train.</p><ul class="ar" id="ar" hidden></ul><div class="act" id="act"></div><section class="fi motifC" id="motifC" aria-label="Motif du retard" hidden></section></div></div>
 </main>
 <main class="w vD" id="gare" hidden>
  <div class="tete"><button class="rond ret0" id="retour" type="button" aria-label="Retour"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M13.500 4.500L7 11l6.500 6.500"/></svg></button><h1 id="nom"></h1><div class="trc"><button class="fav" id="favG" type="button" aria-pressed="false" aria-label="Ajouter aux favoris"></button><div id="clock"></div></div></div>
@@ -1193,7 +1192,7 @@ const connu={};let homeAt=0;const debut=Date.now();
 const ligne=t=>`<div class="li ${teinte(t.t)}"><b>${t.hr&&t.hr!=t.h?`<em class="rt">${t.hr}</em>`:t.h}</b><i>${esc(t.d)}</i>${t.v?`<u>${esc(t.v)}</u>`:'<span></span>'}</div>`;
 // relevés de la gare : ils complètent le direct, qui oublie parfois des trains
 const releves={};
-async function releve(g){const c=releves[g];if(c&&Date.now()-c.at<3e5)return c.d;let d=c?.d||null;try{d=await json(BASE+g+'/panneau.json?'+Math.floor(Date.now()/6e4))}catch{}releves[g]={at:Date.now(),d};return d}
+async function releve(g){return null} // plus de relevé des voies sur GitHub : tout vient de Train Nomade
 function complete(direct,d){const m=new Map((d?.trains||[]).map(t=>[key(t),t]));for(const x of direct){const o=m.get(key(x));m.set(key(x),o?{...o,...x,d:o.d||x.d,t:/^(TGV|Train)$/.test(o.t||'')||!o.t?x.t:o.t,v:x.v||o.v}:x)}return[...m.values()]}
 async function accueil(){
  if(Date.now()-homeAt<11e4)return;homeAt=Date.now();
@@ -1506,7 +1505,7 @@ function barre(e){ // image de la barre, pour la notification
  const x=L+W*e.f;c.fillStyle='#fff';c.strokeStyle=fond;c.lineWidth=12;c.beginPath();c.roundRect(x-50,y-24,100,84,[10,50,18,10]);c.stroke();c.fill();c.fillStyle=fond;c.fillRect(x-36,y-8,26,24);c.fillRect(x-2,y-8,30,24);c.fillRect(x-50,y+32,100,6);
  return k.toDataURL('image/png')}
 async function previens(t,e,m,g,voie,c,h){if(aboActif())return;try{const r=await navigator.serviceWorker.ready;
- await r.showNotification(`${g} dans ${dans(m)}`,{body:`Arrivée à ${h}${voie?`, voie ${voie}`:''}${c?`, quai ${c=='2'?'des deux côtés':c=='G'?'à gauche':'à droite'}`:''}. ${nom(t.on)} – ${nom(t.dn)}`,tag:'trajet',renotify:true,icon:c?(PQF[teinte(type(t.n||suis?.n,t.p))]&&c!='2'?`quais/${PQF[teinte(type(t.n||suis?.n,t.p))]}_${c}.png`:pictoPng(c,PQC[teinte(type(t.n||suis?.n,t.p))]||'#9b2743')):'icon-192.png',badge:'icon-192.png',image:barre(e),vibrate:[200,100,200]})}catch{}}
+ await r.showNotification(`${g} dans ${dans(m)}`,{body:`Arrivée à ${h}${voie?`, voie ${voie}`:''}${c?`, quai ${c=='2'?'des deux côtés':c=='G'?'à gauche':'à droite'}`:''}. ${nom(t.on)} – ${nom(t.dn)}`,tag:'trajet',renotify:true,icon:c?(PQF[teinte(type(t.n||suis?.n,t.p))]&&c!='2'?`quais/${PQF[teinte(type(t.n||suis?.n,t.p))]}_${c}.png`:pictoPng(c,PQC[teinte(type(t.n||suis?.n,t.p))]||'#9b2743')):'img/icon-192.png',badge:'img/icon-192.png',image:barre(e),vibrate:[200,100,200]})}catch{}}
 // alertes du train suivi, selon le mode (le mode, la montée et la descente sont aussi gardés dans voies.suivi pour l'appli)
 function texteAlertes(){if((suis?.mode||MODE)=='voyageur'){const t=trainSuivi(),st=t?.ar||[],nm=u=>nomGare(u,t||{}),mo=suis.mo||st[0]?.s,de=suis.de||st.at(-1)?.s;return`Alerte 10 min avant le départ de ${esc(nm(mo))} et avant l’arrivée à ${esc(nm(de))}, avec la voie et le côté du quai.`}
  return`Alerte ${AVANT} min avant chaque gare${(suis?.mode||MODE)=='expert'?'':', et réveil 1 h avant le départ'}.`}
@@ -1532,8 +1531,8 @@ function changeVoie(t,e){if(!suis)return;const{st,n}=e,vu=suis.vu||={},chg=suis.
    notifie(`⚠️ Attention, changement de voie${der?' de dernière minute':''}`,`${gare} dans ${dans(Math.max(0,Math.ceil((j==0||voy&&j==im?x.d:x.a??x.d)-n)))} : ${j==0||voy&&j==im?'départ':'arrivée'} à ${h}, voie ${v}${c?`, quai ${cote2txt(c)}`:''} (au lieu de la voie ${chg[u].de}). ${nom(t.on)} – ${nom(t.dn)}`,t,e,c)}});
  if(m)garde()}
 const cote2txt=c=>c=='2'?'des deux côtés':c=='G'?'à gauche':'à droite';
-const iconeQuai=(t,c)=>{const k=teinte(type(t.n||suis?.n,t.p));return c?(PQF[k]&&c!='2'?`quais/${PQF[k]}_${c}.png`:pictoPng(c,PQC[k]||'#9b2743')):'icon-192.png'};
-async function notifie(titre,corps,t,e,c){if(aboActif())return;try{const r=await navigator.serviceWorker.ready;await r.showNotification(titre,{body:corps,tag:'trajet',renotify:true,icon:iconeQuai(t,c),badge:'icon-192.png',image:barre(e),vibrate:[200,100,200]})}catch{}}
+const iconeQuai=(t,c)=>{const k=teinte(type(t.n||suis?.n,t.p));return c?(PQF[k]&&c!='2'?`quais/${PQF[k]}_${c}.png`:pictoPng(c,PQC[k]||'#9b2743')):'img/icon-192.png'};
+async function notifie(titre,corps,t,e,c){if(aboActif())return;try{const r=await navigator.serviceWorker.ready;await r.showNotification(titre,{body:corps,tag:'trajet',renotify:true,icon:iconeQuai(t,c),badge:'img/icon-192.png',image:barre(e),vibrate:[200,100,200]})}catch{}}
 // suivre : alertes activées d'office si le navigateur les permet (sans message d'erreur : l'appli a les siennes)
 function suivre(mo,de){const t=tous.trains[T];suis={n:T,j:t?.jt||tous.jour,dit:[],notif:false,mode:MODE,...(mo?{mo,de}:{})};garde();
  if('Notification'in window&&navigator.serviceWorker){if(Notification.permission=='granted')suis.notif=true;else if(Notification.permission=='default')Notification.requestPermission().then(r=>{if(r=='granted'&&suis){suis.notif=true;garde();dessine()}})}garde()}
@@ -1556,13 +1555,7 @@ function choisirTrajet(pre){const t=tous.trains[T],e=t&&etat(t);if(!e)return sui
  (d.querySelector('.mo')||d.querySelector('ol button:not(:disabled)'))?.scrollIntoView({block:'center'})}
 // suivre : le train apparaît sur l'accueil ; un seul train suivi à la fois
 document.querySelector('.ong').onclick=e=>{const b=e.target.closest('[data-o]');if(b)onglet(b.dataset.o)};
-// vue 3D : appui long sur l'onglet 3D pour viser la motrice de tête, le milieu ou la motrice de queue
-let FOC3=(()=>{try{return+(localStorage.getItem('voies.3d.focus')||0)}catch{return 0}})();
-{const b3=document.querySelector('.ong [data-o=di]');let h=0,long=false;const NOMS={0:'Vue sur la motrice de tête',.5:'Vue sur le milieu de la rame',1:'Vue sur la motrice de queue'};
- b3.addEventListener('pointerdown',()=>{long=false;clearTimeout(h);h=setTimeout(()=>{long=true;FOC3=FOC3==0?.5:FOC3==.5?1:0;try{localStorage.setItem('voies.3d.focus',FOC3)}catch{}scene3?.focus?.(FOC3);navigator.vibrate?.(15);
-  let t=$('foc3');if(!t){t=document.createElement('p');t.id='foc3';t.setAttribute('role','status');document.body.append(t)}t.textContent=NOMS[FOC3];t.classList.add('vu');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('vu'),1600);if(ONG!='di')onglet('di')},500)});
- for(const ev of['pointerup','pointerleave','pointercancel'])b3.addEventListener(ev,()=>clearTimeout(h));
- b3.addEventListener('click',e=>{if(long){e.stopPropagation();long=false}},true);b3.addEventListener('contextmenu',e=>e.preventDefault())}setTimeout(()=>onglet(ONG));
+setTimeout(()=>onglet(ONG));
 $('fi').onclick=$('suivi').onclick=$('act').onclick=$('ptS').onclick=async e=>{const a=e.target.closest('button')?.dataset.a;if(!a)return;if(a=='voir')return va('train-'+suis.n);
  if(a=='partage'){const u=location.origin+location.pathname+'#train-'+T;try{if(navigator.share)await navigator.share({title:'Train '+T,url:u});else{await navigator.clipboard.writeText(u);e.target.closest('button').classList.add('ok');setTimeout(()=>e.target.closest('button')?.classList.remove('ok'),1500)}}catch{}return}
  if(a=='stop'){suis=null;garde();return majSuivi()}
@@ -1678,15 +1671,7 @@ function carte(t,e,k){
  const prem=pts[0],der=pts.at(-1),pr=pts.find(p=>p.q==k);
  const r=Math.max(2,Math.min(3.500,60/pts.length));
  if(!$('c2d'))ca.innerHTML='<div id="vc"></div><div id="c2d"></div>';if(!$('maq'))ca.insertAdjacentHTML('beforeend','<div id="maq" aria-hidden="true"><div class="mqB"><svg class="mqA" viewBox="0 0 760 520"></svg><img class="mqT" alt=""><svg class="mqF" viewBox="0 0 760 520"></svg></div></div>');ca.classList.toggle('maq',ONG=='mq');if(ONG=='mq'){$('z2d').hidden=true;maqu(R0,zx,zy);return}
- // vraie carte (satellite + train en 3D) par-dessus la carte dessinée, dès qu'elle est prête
- if(ONG=='ra'&&!lente())vraieCarte((()=>{
-  // tracé continu par les voies : sans le point de chaque gare (souvent à côté des voies), qui faisait faire des allers-retours au repère
-  const sg=et.map(x=>x.l.length>2?x.l.slice(1,-1):x.l),T2=sg.flat(),Lt=long(T2)||1,fr=i=>Math.min(1,long(sg.slice(0,i).flat())/Lt),fa=fr(ia),fb=a==b?fa:fr(ia+1);
-  return{cle:T+'|'+t.jt,tout:T2,f:fa+(fb-fa)*u,mv:a==b||!e.parti?null:{fa,fb,d:sa.d,a:sb.a,n:e.n,t:Date.now()},pts:pts.map(p=>({c:p.c,gros:p==prem||p==der,nom:nomCourt(nomGare(e.st[p.q].u,t))})),
-  k3:'', // suivi satellite : pas de train en 3D, juste le repère de position
-col:PQC[teinte(type(T,t.p))]||'#0077be',
-  suivi:true,vue3:false,pad:{top:zy[0]+10,bottom:(()=>{const og=document.querySelector('#vt .ong')?.getBoundingClientRect(),cr=ca.getBoundingClientRect();return og&&og.top>zy[0]+60?Math.max(10,cr.bottom-og.top+16):Math.max(10,(ca.clientHeight||Hh)-zy[1]+10)})(),left:zx[0]+10,right:Math.max(10,W-zx[1]+10)}}})());
- if(!(ONG=='ra'&&!lente()))$('carte').classList.remove('vraie');
+ $('carte').classList.remove('vraie');
  $('c2d').innerHTML=`<svg aria-label="Carte de France avec la position approximative du train" role="img"><g transform="translate(${ox} ${oy}) scale(${z})" stroke-linejoin="round"><path d="${VO}" style="fill:var(--vois);stroke:var(--cote)" stroke-width="${1/z}"/><path d="${FR}" style="fill:var(--france);stroke:var(--bord)" stroke-width="${1.5/z}"/></g><path d="M${P(tout)}" fill="none" style="stroke:var(--france)" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/><path d="M${P(tout)}" fill="none" style="stroke:color-mix(in srgb,var(--l) 48%,var(--france))" stroke-width="4.500" stroke-linejoin="round" stroke-linecap="round"/><path id="fait" d="M${P(fait)}" fill="none" style="stroke:var(--l)" stroke-width="4.500" stroke-linejoin="round" stroke-linecap="round"/>${pts.map((p,q)=>{const s=sp[q],o=p==prem||p==der||p==pr;return`<circle cx="${s[0]}" cy="${s[1]}" r="${o?5.500:r}" style="fill:${p==pr?'var(--t)':o?'var(--l)':'#fff'};stroke:${o?'#fff':'var(--l)'}" stroke-width="${o?2:1.600}"/>`}).join('')}</svg>
  ${Z2.k>=2.2?pts.filter(p=>p!=prem&&p!=der).map(p=>{const c=S(p.c);return`<span class="eti pt" style="left:${c[0].toFixed(1)}px;top:${c[1].toFixed(1)}px">${nomCourt(nomGare(e.st[p.q].u,t))}</span>`}).join(''):''}${[prem,der].map((p,q)=>{const c=S(p.c),bas=c[1]<(q?S(prem.c):S(der.c))[1]+2?0:1;return`<span class="eti${bas?' bas':''}" style="left:${c[0].toFixed(1)}px;top:${c[1].toFixed(1)}px">${nomCourt(nomGare(e.st[p.q].u,t))}</span>`}).join('')} ${R||HK?`<div class="tg" id="mob"><img alt="" draggable="false"></div>`:`<div class="ma" id="mob"><svg viewBox="0 0 28 28" fill="none" stroke="#fff" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="16" height="18" rx="5"/><path d="M6 13h16M9 25l3-4M19 25l-3-4"/><path d="M10.500 17h.01M17.500 17h.01" stroke-width="3"/></svg></div>`}`;
  roule(tout.map(S),fait.length<2?0:long(fait)/long(tout),R,R?'':HK)}
@@ -1737,10 +1722,6 @@ function z2reset(){Z2.k=1;Z2.x=Z2.y=0;z2maj()}
 function z2bout(){const ca=$('z3d')?.parentNode;if(!ca||$('z2d'))return;const b=document.createElement('div');b.id='z2d';b.innerHTML='<button type="button" data-k="r" aria-label="Vue d\'ensemble" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button><button type="button" data-k="+" aria-label="Zoomer">+</button><button type="button" data-k="-" aria-label="Dézoomer">−</button>';
  b.onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(k=='+')z2zoom(1.8);else if(k=='-')z2zoom(1/1.8);else if(k=='r')z2reset()};ca.insertBefore(b,$('z3d'))}
 
-// vraie carte : script chargé à la première ouverture d'un train ; en cas d'échec, la carte dessinée reste
-let vcCharge=null;function vraieCarte(d){if(window.VraieCarte?.ko)return;
- const go=()=>window.VraieCarte.montre($('vc'),d).then(()=>$('carte').classList.add('vraie')).catch(e=>{console.warn('carte',e);$('carte').classList.remove('vraie')});
- if(window.VraieCarte)return go();vcCharge??=new Promise((ok,ko)=>{const s=document.createElement('script');s.src='carte3d.js?v=28';s.onload=ok;s.onerror=ko;document.head.appendChild(s)});vcCharge.then(go,()=>{})}
 // le train glisse sur son trajet : depuis le départ à l'ouverture, puis d'une position à la suivante
 const long=l=>l.reduce((s,p,i)=>i?s+Math.hypot(p[0]-l[i-1][0],p[1]-l[i-1][1]):0,0);
 let ou={t:null,f:0},image=0;
@@ -1753,15 +1734,9 @@ function roule(l,fin,R,HK){cancelAnimationFrame(image);const d=[0];for(let i=1;i
    rot=Math.atan2(dy,Math.abs(dx)||1)*180/Math.PI*(sens=='g'?-1:1);rot=Math.max(-50,Math.min(50,rot))}
   el.style.transform=`translate(${p[0].toFixed(1)}px,${p[1].toFixed(1)}px) rotate(${rot.toFixed(1)}deg)`;if(x<1)image=requestAnimationFrame(pas)};
  pas(t0)}
-/* ---------- vue 3D (dossier 3d/), chargée seulement si on la demande ---------- */
-const V3D='q24'; // à changer à chaque modification de 3d/scene.js : évite de mélanger deux versions en mémoire
-const N3={ouigo:'ouigo',duplex:'inoui',reseau:'reseau'};
-let veut3=false,suit3=false,scene3=null,charge3=null,rame3=null; // veut3 : onglet « 3D » choisi (voir onglet())
-let faible='';const AVEC3D=false; // vue 3D (carte simplifiée) : onglet « 3D » de la page d'un train
-const en3D=()=>AVEC3D&&veut3&&!!rame3&&!faible;
-function affaibli(r){if(faible||!veut3)return;faible=r;if(dernier)carte(...dernier);signal()}
-const ecart3=()=>{const d=now()-Math.floor(Date.now()/6e4);return()=>Date.now()/6e4+d};
-function vues(){const on=en3D()&&!!T;$('s3d').hidden=!on;if(!$('carte').hidden||on)$('carte').style.visibility=on?'hidden':'';$('z3d').hidden=!on||!scene3;$('cpt').hidden=!T;compteur();$('b3d').hidden=true;$('b3d').textContent=on?'Carte':'3D';$('b3d').setAttribute('aria-label',on?'Voir tout le trajet sur la carte':'Voir en 3D');scene3?.marche(on&&!document.hidden)}
+/* ---------- carte du train (la vue 3D a été retirée) ---------- */
+const en3D=()=>false,N3={};let veut3=false,faible='';
+function vues(){$('cpt').hidden=!T;compteur()}
 // vitesse calculée : distance par les voies et horaires, avec un démarrage et un freinage, comme la position dans la vue 3D
 let troncon=null;
 function compteur(){if($('cpt').hidden)return;const o=troncon,u=o?(Date.now()/6e4+now()-Math.floor(Date.now()/6e4)-o.d)/Math.max(1,o.a-o.d):-1,z=.09,gps=GPS&&GPS.v!=null&&Date.now()-GPS.t<15e3;
@@ -1776,25 +1751,8 @@ $('cpt').addEventListener('click',()=>{if(GPS){navigator.geolocation.clearWatch(
  GPS={v:null,t:0,p:null,id:navigator.geolocation.watchPosition(q=>{if(!GPS)return;const c=q.coords,pt=[c.latitude,c.longitude];let v=c.speed!=null&&c.speed>=0?c.speed*3.6:null;
    if(v==null&&GPS.p&&q.timestamp>GPS.tp){v=km(GPS.p,pt)/((q.timestamp-GPS.tp)/36e5)}GPS.p=pt;GPS.tp=q.timestamp;if(v!=null&&c.accuracy<250){GPS.v=Math.min(360,v);GPS.t=Date.now()}compteur()},
   ()=>{if(GPS){navigator.geolocation.clearWatch(GPS.id);GPS=null}compteur();$('cptU').textContent='sans GPS'},{enableHighAccuracy:true,maximumAge:2000,timeout:20000})};compteur()});
-const script=u=>new Promise((ok,ko)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=ko;document.head.append(s)});
-async function ouvre3(){if(scene3)return scene3;return charge3??=(async()=>{const b=$('s3d');b.innerHTML='<p>Chargement de la vue 3D</p>';
-  if(!window.THREE)await script('3d/three.min.js');if(!window.Wagon3D)await script('3d/scene.js?v='+V3D);
-  const z=document.createElement('div');z.style.cssText='position:absolute;inset:0;visibility:hidden';b.append(z);
-  scene3=await window.Wagon3D(z,ecart3(),x=>{const r=$('z3d').querySelector('[data-z=r]');if(r.hidden==x)r.hidden=!x},lente);scene3.boite=z;window.wagonScene=scene3;z.addEventListener('wagon-faible',()=>affaibli('Téléphone ralenti : carte simple'));z.addEventListener('wagon-libre',()=>{suit3=false;try{localStorage.setItem('voies.3d.suivi','0')}catch{}$('z3d').firstChild.setAttribute('aria-pressed',false)});return scene3})().finally(()=>charge3=null)}
-async function montre3D(R,e,t,pts,et,zone){rame3=N3[R]||'sans';if(!AVEC3D){vues();return}if(veut3&&!faible&&lente())faible=navigator.onLine?'Connexion faible : carte simple':'Sans réseau : carte simple';if((N3[R]||veut3)&&passeT)finPasse();vues();if(!en3D())return;const moi=T;
- try{const delai=q=>{let h;return Promise.race([q,new Promise((_,ko)=>h=setTimeout(()=>ko('lent'),15e3))]).finally(()=>clearTimeout(h))};const s=await delai(ouvre3());if(T!=moi||!en3D())return;s.zone(zone);s.suivre(suit3);s.focus?.(FOC3);s.maquette?.(false);$('z3d').firstChild.setAttribute('aria-pressed',suit3);
-  // tracé continu : en gare, on garde la voie et pas le point de la gare, et on retire les petits allers-retours
-  let l=[],rangs=[0];et.forEach((x,i)=>{let q=x.l.length>2?x.l.slice(1,-1):x.l;if(l.length){let b=null;for(let a=Math.max(1,l.length-30);a<l.length;a++)for(let c=0;c<Math.min(30,q.length-1);c++)if(l[a][0]==q[c][0]&&l[a][1]==q[c][1]&&(!b||l.length-a+c>b[0]))b=[l.length-a+c,a,c];
-    const g=b&&long(l.slice(b[1]))+long(q.slice(0,b[2]+1));if(b&&g<2){l=l.slice(0,b[1]);q=q.slice(b[2])}rangs[i]=l.length}l=l.concat(q)});rangs.push(l.length-1);
-  const C2=COMPO[T]||{},u1=umDe(T,t)[0],S2=C2.um?serieDe(C2.n2):null,R2=C2.um?(RAMES[S2?.f]?S2.f:RAMES[C2.k2]?C2.k2:R):u1?rameDe2(u1.t,u1.n):'',k3=(N3[R]||'')+(N3[R]&&N3[R2]?'+'+N3[R2]:''); // deux rames attelées : la 2e roule derrière
-  await delai(s.train(k3,T,pts.map(p=>({u:e.st[p.q].u,v:e.st[p.q].v,c:coteDe(t,e.st,p.q),n:nomGare(e.st[p.q].u,t),a:e.st[p.q].a,d:e.st[p.q].d})),l.map(p=>[p[0]/68.8,-p[1]/100]),rangs,pts.map(p=>[p.c[0]/68.8,-p.c[1]/100]),t.p=='highSpeedRail'));
-  if(T!=moi)return;s.boite.style.visibility='';$('s3d').querySelector('p')?.remove();vues()}
- catch(x){if(T!=moi)return;if(x=='lent'||x instanceof Event||typeof x=='number'||!navigator.onLine||/Abort|Timeout|Encoding/.test(x?.name)||/fetch|network|load/i.test(x?.message||'')){lentA=Date.now()+6e4;affaibli('Connexion faible : carte simple');return} // pas assez de réseau : carte simple
-  console.error(x);veut3=false;rame3=null;$('s3d').innerHTML='';scene3=null;dernier&&carte(...dernier);$('b3d').hidden=true}}
-$('b3d').onclick=()=>{if(faible&&veut3){faible='';lentA=0}else veut3=false;try{localStorage.setItem('voies.3d',veut3?'1':'0')}catch{}if(dernier)carte(...dernier);scrollTo({top:0})};
-$('z3d').onclick=e=>{const z=e.target.closest('button')?.dataset.z;if(z=='s'){suit3=!suit3;try{localStorage.setItem('voies.3d.suivi',suit3?'1':'0')}catch{}scene3?.suivre(suit3);$('z3d').firstChild.setAttribute('aria-pressed',suit3)}else if(z=='r')scene3?.recentre();else if(z)scene3?.zoom(z=='+'?.6:1.65)};
-document.addEventListener('visibilitychange',()=>vues());
-function cacheCarte(){rame3=null;vues();$('carte').hidden=true;$('vt').classList.add('seul');dernier=null}
+function montre3D(){vues()}
+function cacheCarte(){vues();$('carte').hidden=true;$('vt').classList.add('seul');dernier=null}
 addEventListener('resize',()=>{if(T&&dernier)carte(...dernier)});
 
 /* ---------- la rame : dessins du dossier rames/ ---------- */
@@ -1928,11 +1886,10 @@ function rame(t){compoEcoute(T);const C0=COMPO[T]||{},C=EDIT==T&&BROU[T]?BROU[T]
 
 /* ---------- page d'une gare ---------- */
 let G=null,open=null,data=null,trains=new Map(),liveAt=0,panne=false,prevuAt=0;
-async function prevu(g){try{const d=await json(BASE+g+'/panneau.json?'+Math.floor(Date.now()/6e4));if(G!=g)return;prevuAt=Date.now();data=d;
-  const vieux=trains;trains=new Map(d.trains.map(t=>[key(t),t]));for(const t of vieux.values())if(t.live)pose(t)}catch{if(G==g)prevuAt=Date.now()}}
+
 function pose(x){const k=key(x),o=trains.get(k);trains.set(k,o?{...o,...x,d:o.d||x.d,t:/^(TGV|Train)$/.test(o.t||'')||!o.t?x.t:o.t,st:o.st,v:x.v||o.v,av:x.v&&o.v&&x.v!=o.v?o.v:o.av}:x)}
 async function direct(g){try{const j=await json(API+'gare/'+soeurs(g).join(',')+'.json');if(G!=g)return;lireGare(j,g).forEach(pose);liveAt=Date.parse(j.donnee_du);panne=Date.now()>Date.parse(j.perime_apres)}catch{if(G==g)panne=true}}
-async function tourGare(){const g=G;if(!g)return;await Promise.all([direct(g),Date.now()-prevuAt>3e5&&!GARES[g].dyn?prevu(g):0]);if(G==g)rendu()}
+async function tourGare(){const g=G;if(!g)return;await direct(g);if(G==g)rendu()}
 
 function rendu(){for(const s of'DA')liste(s);
  const l=liveAt?hh(paris(new Date(liveAt)).slice(11)):'';
@@ -2034,7 +1991,7 @@ function majBarre(){const p=pageIci(),B=document.querySelector('.barre');page=Ma
 // ---------- page Trafic : une couleur par région (vert : normal, orange : perturbé, rouge : interrompu), d'après les alertes SNCF ----------
 let REG=null,TRF=null,trfA=0;
 let LGV=null,trfV='l',trfP=30;async function trafic(){if(await trafic0()!==false)trfAvenir()}async function trafic0(){const svg=$('trfS');
- try{if(!REG)REG=await json('regions.json');if(!LGV)LGV=await json('lgv.json');if(!TRF||Date.now()-trfA>5e4){TRF=await viaAorus('trafic.json');trfA=Date.now()}}catch{$('trfM').textContent='Trafic indisponible pour le moment';return false}
+ try{if(!REG)REG=await json('geo/regions.json');if(!LGV)LGV=await json('geo/lgv.json');if(!TRF||Date.now()-trfA>5e4){TRF=await viaAorus('trafic.json');trfA=Date.now()}}catch{$('trfM').textContent='Trafic indisponible pour le moment';return false}
  const k=Math.cos(46.6*Math.PI/180),P=([x,y])=>[(x+5.3)*k*100,(51.2-y)*100];
  if(!svg.dataset.ok){let h='';
   for(const r of REG){const d=r.p.map(a=>'M'+a.map(q=>P(q).map(v=>v.toFixed(0)).join(' ')).join('L')+'Z').join('');h+=`<path data-c="${r.c}" d="${d}"><title>${esc(r.n)}</title></path>`}
@@ -2071,7 +2028,7 @@ function vaPage(p){p=Math.max(0,Math.min(5,p));if(p==5){if(location.hash!='#traf
  if(location.hash.slice(1)!=cible){if(cible)location.hash=cible;else{history.pushState(null,'',location.pathname+location.search);route()}}majBarre()}
 document.querySelector('.pages').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset.p;if(d=='r'){ouvreRech();return}if(d=='5'){if(location.hash!='#trafic')location.hash='trafic';return}if(d=='1'&&(page==1||page==2)&&pageIci()>0)return;vaPage(+d)};
 {let x0=null,y0=0;/* pas de changement de page quand on fait défiler quelque chose sur le côté (rames, schémas, listes horizontales) */const glisse=el=>{for(;el&&el!=document.body;el=el.parentElement){if(el.scrollWidth>el.clientWidth+4&&/auto|scroll/.test(getComputedStyle(el).overflowX))return true}return false};
-document.addEventListener('touchstart',e=>{if(e.touches.length!=1||innerWidth>=1100||e.target.closest('.barre,input,#carte,#s3d,.voie,#rame,#rameV')||glisse(e.target)){x0=null;return}x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
+document.addEventListener('touchstart',e=>{if(e.touches.length!=1||innerWidth>=1100||e.target.closest('.barre,input,#carte,.voie,#rame,#rameV')||glisse(e.target)){x0=null;return}x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
  document.addEventListener('touchend',e=>{if(x0==null)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;if(Math.abs(dx)<60||Math.abs(dx)<2*Math.abs(dy))return;const p=pageIci(),k=dx<0?1:-1;
   if(p>=0){const q=AXE[AXE.indexOf(p)+k];if(q!=null)vaPage(q)}else if(G){const s2=k>0?'A':'D';if(!$('gare').classList.contains('v'+s2))dir(s2)}},{passive:true})}
 addEventListener('hashchange',()=>setTimeout(majBarre,0));

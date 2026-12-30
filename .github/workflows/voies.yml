@@ -30,7 +30,7 @@ jobs:
           if [ "$code" = 0 ]; then git clone -q --depth 1 --branch donnees "$DEPOT" data
           elif [ "$code" = 2 ]; then mkdir data
           else echo "GitHub ne répond pas, on réessaiera"; exit 1; fi
-          python voies.py data
+          python outils/voies.py data
           cd data
           rm -rf .git
           git init -q -b donnees
