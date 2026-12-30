@@ -247,7 +247,7 @@ AVENIR = []   # titres des alertes annoncées pour plus tard, affichées replié
 
 # une alerte publiée à l'avance (« tempête le 1er janvier ») ne doit s'afficher que le jour concerné
 _MOIS = "janvier février mars avril mai juin juillet août septembre octobre novembre décembre".split()
-_DATES = re.compile(r"\b(\d{1,2})(?:er)?(?:\s*(?:,|et|au|-)\s*\d{1,2}(?:er)?)*\s+(" + "|".join(_MOIS) + r")\b|\b(\d{1,2})/(0[1-9]|1[0-2])\b", re.I)
+_DATES = re.compile(r"\b(\d{1,2})(?:er)?(?:\s*(?:,|et|au|-)\s*\d{1,2}(?:er)?)*\s+(" + "|".join(_MOIS) + r")\b|\b(\d{1,2})(?:\s*(?:,|et|au|-)\s*\d{1,2})*/(0[1-9]|1[0-2])\b", re.I)
 _DEJA = re.compile(r"aujourd.hui|ce jour|depuis|jusqu|actuellement|en cours|reprise", re.I)
 
 
