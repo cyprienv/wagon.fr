@@ -340,8 +340,51 @@ def trafic_regions(noms, now, dossier=None):
         if u not in cache:
             cache[u] = region(u)
         return cache[u]
-    out = {r["c"]: {"e": 0, "trains": set(), "lignes": 0, "msg": []} for r in regions}
+    # type de chaque train : TGV (INOUI, OUIGO, Eurostar…), Intercités (et OUIGO Classique), sinon TER
+    marques = {}
+    if dossier:
+        try:
+            marques = json.loads(Path(dossier, "marques.json").read_text())
+        except Exception:
+            pass
+    def cat(n):
+        m = marques.get(n, "")
+        if m in ("Intercités", "OUIGO Classique"):
+            return "ic"
+        if m in ("TGV INOUI", "OUIGO", "TGV", "Eurostar", "Trenitalia", "Renfe"):
+            return "tgv"
+        return "ter"
+    vide = lambda: {r["c"]: {"e": 0, "trains": set(), "lignes": 0, "msg": []} for r in regions}
+    out, parts = vide(), {"tgv": vide(), "ic": vide(), "ter": vide()}
+    morceaux = []
     for a in TRAFIC:
+        if a["n"]:
+            par = defaultdict(list)
+            for n in a["n"]:
+                par[cat(n)].append(n)
+            morceaux += [(k, dict(a, n=v)) for k, v in par.items()]
+        else:
+            t = a["t"].upper()
+            morceaux.append(("tgv" if re.search(r"TGV|INOUI|OUIGO", t) else "ic" if "INTERCIT" in t else "ter", a))
+    gares = {}
+    for k, a in morceaux:
+        # gares touchées : celles de l'alerte, sinon tous les arrêts de ses trains
+        if a["g"]:
+            ici = {u: set(a["n"]) for u in a["g"]}
+        else:  # seulement les trains qui s'arrêtent dans cette gare
+            ici = defaultdict(set)
+            for n in a["n"]:
+                for u in arrets.get(n, []):
+                    ici[u].add(n)
+        for u, ns in ici.items():
+            if u not in noms or len(noms[u]) < 3:
+                continue
+            o = gares.setdefault(u, {"n": noms[u][0], "y": noms[u][1], "x": noms[u][2], "e": 0, "c": defaultdict(set), "r": set(), "m": []})
+            o["c"][k].update(ns)
+            if a["r"]:
+                o["r"].add(k)
+            if len(o["m"]) < 4 and a["t"] not in o["m"] and (a["l"] or a["r"]):
+                o["m"].append(a["t"])
         if a["g"]:
             rs = {x for x in (reg(u) for u in a["g"]) if x}
         else:
@@ -355,19 +398,27 @@ def trafic_regions(noms, now, dossier=None):
             tot = sum(poids.values())
             rs = {x for x, p in poids.items() if p >= .25 * tot}
         for c in rs:
-            o = out[c]
-            o["trains"].update(a["n"])
-            if a["l"]:
-                o["lignes"] += 1
-            if a["r"]:
-                o["e"] = 2
-            if len(o["msg"]) < 8 and a["t"] not in [m["t"] for m in o["msg"]] and (a["l"] or a["r"]):
-                o["msg"].append({"t": a["t"], "m": a["m"], "r": a["r"]})
-    for c, o in out.items():
-        if o["e"] < 2 and (o["lignes"] or len(o["trains"]) >= 3):
-            o["e"] = 1
-        o["trains"] = len(o["trains"])
-    return out
+            for o in (out[c], parts[k][c]):
+                o["trains"].update(a["n"])
+                if a["l"] and a["t"] not in [m["t"] for m in o["msg"]]:
+                    o["lignes"] += 1
+                if a["r"]:
+                    o["e"] = 2
+                if len(o["msg"]) < 8 and a["t"] not in [m["t"] for m in o["msg"]] and (a["l"] or a["r"]):
+                    o["msg"].append({"t": a["t"], "m": a["m"], "r": a["r"]})
+    for groupe in (out, *parts.values()):
+        for c, o in groupe.items():
+            if o["e"] < 2 and (o["lignes"] or len(o["trains"]) >= 3):
+                o["e"] = 1
+            o["trains"] = len(o["trains"])
+    liste = []
+    for u, o in gares.items():
+        c = {k: len(v) for k, v in o["c"].items()}
+        if not o["r"] and sum(c.values()) < 2:
+            continue
+        liste.append((bool(o["r"]), sum(c.values()), u, {"n": o["n"], "y": o["y"], "x": o["x"], "c": c, "r": sorted(o["r"]), "m": o["m"]}))
+    liste.sort(reverse=True)
+    return out, parts, {u: o for _, _, u, o in liste[:400]}
 
 
 # ---------- horaires de la journée ----------
@@ -751,7 +802,8 @@ def main(dossier):
         ecrire(dossier / "alertes.json", {"maj": now.isoformat(timespec="seconds"), "trains": al})
         try:
             noms_g = json.loads((dossier / "noms.json").read_text())
-            ecrire(dossier / "trafic.json", {"maj": now.isoformat(timespec="seconds"), "regions": trafic_regions(noms_g, now, dossier)})
+            tous, parts, gares_t = trafic_regions(noms_g, now, dossier)
+            ecrire(dossier / "trafic.json", {"maj": now.isoformat(timespec="seconds"), "regions": tous, "types": parts, "gares": gares_t})
         except Exception as e:
             print("::warning::Carte du trafic non calculée :", repr(e))
         print(len(al), "trains avec une alerte,", sum(bool(x["m"]) for x in al.values()), "avec un motif reconnu")
