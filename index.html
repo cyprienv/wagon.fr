@@ -1602,7 +1602,7 @@ setInterval(()=>{if((suis||T)&&(!document.hidden||suis?.notif)){if(Date.now()-to
 // FR, VO et RES (dessins de la carte) sont dans carte.js, chargé juste avant ce script
 const X=p=>[p[1]*68.8,-p[0]*100]; // carte : 1 unité ≈ 1,1 km
 const POS={87481002:[47.2175,-1.5419],87484006:[47.4645,-.5567],87396002:[47.9955,.1925],87391003:[48.839,2.3185],87393702:[48.726,2.2612],87111849:[48.87,2.7826],87271494:[49.004,2.571],87212027:[48.5851,7.7343]};
-const pos=u=>noms?.[u]?.length==3?noms[u].slice(1):POS[u];
+const pos=u=>noms?.[u]?.length>=3?noms[u].slice(1,3):POS[u];
 const nomCourt=x=>x.length<29?`<i>${esc(x)}</i>`:esc(x);
 // Voyageurs : le train suivi n'est vu qu'entre la gare de montée et la gare de descente
 const voyDe=num=>suis?.n==num&&(suis.mode||MODE)=='voyageur'&&suis.mo!=null;
