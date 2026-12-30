@@ -543,7 +543,11 @@ def lire_autre(z, debut, marque_, noms_sncf, nb=2, france=False):
     fichiers = set(z.namelist())
 
     def table(f):
-        return csv.DictReader(io.TextIOWrapper(z.open(f), "utf-8-sig")) if f in fichiers else iter(())
+        # en-têtes et valeurs nettoyés : certains fichiers (Renfe) ont des espaces ou des majuscules dans les colonnes
+        if f not in fichiers:
+            return iter(())
+        lignes = csv.DictReader(io.TextIOWrapper(z.open(f), "utf-8-sig"))
+        return ({(k or "").strip().lower(): (v or "").strip() for k, v in r.items()} for r in lignes)
 
     jours = [debut + timedelta(days=i) for i in range(nb)]
     cles = {d.strftime("%Y%m%d"): d for d in jours}
@@ -551,7 +555,7 @@ def lire_autre(z, debut, marque_, noms_sncf, nb=2, france=False):
     semaine = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")
     for r in table("calendar.txt"):
         for k, d in cles.items():
-            if r["start_date"] <= k <= r["end_date"] and r.get(semaine[d.weekday()]) == "1":
+            if (r.get("start_date") or "0") <= k <= (r.get("end_date") or "99999999") and r.get(semaine[d.weekday()]) == "1":
                 actifs[r["service_id"]].add(d)
     for r in table("calendar_dates.txt"):
         if r["date"] in cles:
@@ -634,8 +638,8 @@ def main(dossier):
     # les horaires théoriques sont refaits une fois par jour
     demi = auj.isoformat()  # horaires théoriques : une fois par jour suffit
     plan = lire(dossier / "horaires.json", {"fait": ""})
-    # ("trains" : ancien format, avec les passages des 8 gares de la prédiction de quai, refait une fois)
-    if plan["fait"] != demi or "trains" in plan or not (dossier / "marques.json").exists() or not (dossier / "trajets").exists():
+    # v : version du calcul, à augmenter pour tout refaire dès le prochain relevé
+    if plan["fait"] != demi or plan.get("v") != 2 or not (dossier / "marques.json").exists() or not (dossier / "trajets").exists():
         try:
             trains, noms, marques, trajets = lire_horaires(telecharge(HORAIRES), auj)
             if not any(trajets.values()):
@@ -667,7 +671,7 @@ def main(dossier):
                     print(m, ":", ajout, "trains ajoutés")
                 except Exception as e:  # une compagnie qui ne répond pas ne bloque rien
                     print("::warning::", m, "non lu :", repr(e))
-            plan = {"fait": demi}
+            plan = {"fait": demi, "v": 2}
             ecrire(dossier / "horaires.json", plan)
             # noms et positions : gares SNCF et arrêts où passent vraiment les trains (sans les milliers d'arrêts de bus suisses)
             servis = {x[0] for tr in trajets.values() for arr in tr.values() for x in arr}
