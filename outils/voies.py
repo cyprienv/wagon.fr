@@ -334,7 +334,16 @@ def trafic_regions(noms, now, dossier=None):
     # on oublie ce qui est fini : les trains déjà arrivés (ou partant dans plus de 3 h),
     # les alertes de fin elles-mêmes, et ce qu'une alerte de fin plus récente a clos (mêmes trains ou mêmes gares)
     mn = now.hour * 60 + now.minute
-    roule = lambda n: n not in horaire or horaire[n][0] - 180 <= mn <= horaire[n][1] + 20
+    # un train compte s'il roule encore ou part dans les 3 h ; un numéro absent des horaires du jour ne compte pas
+    roule = lambda n: (n not in horaire and not horaire) or (n in horaire and horaire[n][0] - 180 <= mn <= horaire[n][1] + 20)
+    def note(o, a, ns):
+        """Ajoute l'alerte au détail (ou ses trains si elle y est déjà) ; les trains concernés servent à ouvrir leur page."""
+        m = next((x for x in o["msg"] if x["t"] == a["t"]), None)
+        if m is None and len(o["msg"]) < 8:
+            m = {"t": a["t"], "m": a["m"], "r": a["r"], "h": a.get("h", ""), "ts": a.get("ts", 0), "n": []}
+            o["msg"].append(m)
+        if m is not None:
+            m["n"] = sorted(set(m["n"]) | set(ns), key=int)[:12]
     fins = [a for a in TRAFIC if a.get("fin")]
     def clos(a):
         return any(f["ts"] >= a.get("ts", 0) and ((set(f["n"]) & set(a["n"])) or (not a["n"] and set(f["g"]) & set(a["g"]))) for f in fins)
@@ -398,14 +407,14 @@ def trafic_regions(noms, now, dossier=None):
                     o["lignes"] += 1
                 if a["r"]:
                     o["e"] = 2
-                if len(o["msg"]) < 8 and a["t"] not in [m["t"] for m in o["msg"]] and (a["l"] or a["r"]):
-                    o["msg"].append({"t": a["t"], "m": a["m"], "r": a["r"], "h": a.get("h", ""), "ts": a.get("ts", 0)})
+                if a["l"] or a["r"]:
+                    note(o, a, a["n"])
     for groupe in (out, *parts.values()):
         for c, o in groupe.items():
             if o["e"] < 2 and (o["lignes"] or len(o["trains"]) >= 3):
                 o["e"] = 1
             o["trains"] = len(o["trains"])
-    # lignes à grande vitesse : un TGV y passe s'il s'arrête de part et d'autre de la ligne
+    # axes TGV (geo/lgv.json, fait par outils/axes.py) : un TGV y passe s'il s'arrête sur le tronc commun (a) et dans une gare propre à l'axe (b)
     lgv = []
     try:
         for l in json.loads((GEO / "lgv.json").read_text()):
@@ -416,7 +425,7 @@ def trafic_regions(noms, now, dossier=None):
                     continue
                 if a["n"]:
                     ns = {n for n in a["n"] if A & set(arrets.get(n, [])) and B & set(arrets.get(n, []))}
-                elif A & set(a["g"]) or B & set(a["g"]):
+                elif B & set(a["g"]):  # alerte sans train : seulement dans une gare propre à l'axe
                     ns = set()
                 else:
                     continue
@@ -425,10 +434,10 @@ def trafic_regions(noms, now, dossier=None):
                 o["trains"] |= ns
                 if a["r"]:
                     o["e"] = 2
-                if a["t"] not in [m["t"] for m in o["msg"]] and (a["l"] or a["r"]):
-                    o["lignes"] += 1
-                    if len(o["msg"]) < 8:
-                        o["msg"].append({"t": a["t"], "m": a["m"], "r": a["r"], "h": a.get("h", ""), "ts": a.get("ts", 0)})
+                if a["l"] or a["r"]:
+                    if a["t"] not in [m["t"] for m in o["msg"]]:
+                        o["lignes"] += 1
+                    note(o, a, ns)
             if o["e"] < 2 and (o["lignes"] or len(o["trains"]) >= 3):
                 o["e"] = 1
             o["trains"] = len(o["trains"])
