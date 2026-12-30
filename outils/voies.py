@@ -415,33 +415,38 @@ def trafic_regions(noms, now, dossier=None):
                 o["e"] = 1
             o["trains"] = len(o["trains"])
     # axes TGV (geo/lgv.json, fait par outils/axes.py) : un TGV y passe s'il s'arrête sur le tronc commun (a) et dans une gare propre à l'axe (b)
-    lgv = []
+    lgv, lgv_tous = [], []
     try:
         for l in json.loads((GEO / "lgv.json").read_text()):
             A, B = set(l["a"]), set(l["b"])
-            o = {"id": l["id"], "e": 0, "trains": set(), "lignes": 0, "msg": []}
-            for k, a in morceaux:
-                if k != "tgv":
-                    continue
-                if a["n"]:
-                    ns = {n for n in a["n"] if A & set(arrets.get(n, [])) and B & set(arrets.get(n, []))}
-                elif B & set(a["g"]):  # alerte sans train : seulement dans une gare propre à l'axe
-                    ns = set()
-                else:
-                    continue
-                if not ns and a["n"]:
-                    continue
-                o["trains"] |= ns
-                if a["r"]:
-                    o["e"] = 2
-                if a["l"] or a["r"]:
-                    if a["t"] not in [m["t"] for m in o["msg"]]:
-                        o["lignes"] += 1
-                    note(o, a, ns)
-            if o["e"] < 2 and (o["lignes"] or len(o["trains"]) >= 3):
-                o["e"] = 1
-            o["trains"] = len(o["trains"])
-            lgv.append(o)
+            # deux versions : TGV seulement (onglet TGV) et tous les trains qui roulent sur l'axe (onglet Général)
+            for liste, tgv in ((lgv, True), (lgv_tous, False)):
+                o = {"id": l["id"], "e": 0, "trains": set(), "lignes": 0, "msg": []}
+                for k, a in morceaux:
+                    if tgv and k != "tgv":
+                        continue
+                    if a["n"]:
+                        if tgv:
+                            ns = {n for n in a["n"] if A & set(arrets.get(n, [])) and B & set(arrets.get(n, []))}
+                        else:  # TER, Intercités… : au moins deux arrêts sur l'axe, dont un qui lui est propre
+                            ns = {n for n in a["n"] if B & set(arrets.get(n, [])) and len((A | B) & set(arrets.get(n, []))) >= 2}
+                    elif B & set(a["g"]):  # alerte sans train : seulement dans une gare propre à l'axe
+                        ns = set()
+                    else:
+                        continue
+                    if not ns and a["n"]:
+                        continue
+                    o["trains"] |= ns
+                    if a["r"]:
+                        o["e"] = 2
+                    if a["l"] or a["r"]:
+                        if a["t"] not in [m["t"] for m in o["msg"]]:
+                            o["lignes"] += 1
+                        note(o, a, ns)
+                if o["e"] < 2 and (o["lignes"] or len(o["trains"]) >= 3):
+                    o["e"] = 1
+                o["trains"] = len(o["trains"])
+                liste.append(o)
     except Exception as e:
         print("::warning::LGV non calculées :", repr(e))
     liste = []
@@ -451,7 +456,7 @@ def trafic_regions(noms, now, dossier=None):
             continue
         liste.append((bool(o["r"]), sum(c.values()), u, {"n": o["n"], "y": o["y"], "x": o["x"], "c": c, "r": sorted(o["r"]), "m": o["m"]}))
     liste.sort(reverse=True)
-    return out, parts, {u: o for _, _, u, o in liste[:400]}, lgv
+    return out, parts, {u: o for _, _, u, o in liste[:400]}, lgv, lgv_tous
 
 
 # ---------- horaires de la journée ----------
@@ -714,8 +719,8 @@ def main(dossier):
         ecrire(dossier / "alertes.json", {"maj": now.isoformat(timespec="seconds"), "trains": al})
         try:
             noms_g = json.loads((dossier / "noms.json").read_text())
-            tous, parts, gares_t, lgv_t = trafic_regions(noms_g, now, dossier)
-            ecrire(dossier / "trafic.json", {"maj": now.isoformat(timespec="seconds"), "regions": tous, "types": parts, "gares": gares_t, "lgv": lgv_t, "avenir": AVENIR[:20]})
+            tous, parts, gares_t, lgv_t, lgv_tous = trafic_regions(noms_g, now, dossier)
+            ecrire(dossier / "trafic.json", {"maj": now.isoformat(timespec="seconds"), "regions": tous, "types": parts, "gares": gares_t, "lgv": lgv_t, "lgvTous": lgv_tous, "avenir": AVENIR[:20]})
         except Exception as e:
             print("::warning::Carte du trafic non calculée :", repr(e))
         print(len(al), "trains avec une alerte,", sum(bool(x["m"]) for x in al.values()), "avec un motif reconnu")

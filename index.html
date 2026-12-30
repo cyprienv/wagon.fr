@@ -1007,6 +1007,7 @@ html.nuit body .fi .l1 .etq>span:not(.umT):not(.ret){background:#f6dde4!importan
 #trfD.d3 .trfOk,#trfD.d3 .trfGs{display:block}#trfD.d3 .trfOk .trfN{display:block}
 .trfR.e0,.trfOk{--ec:#3e9d5f}.trfR.e1{--ec:#f0962c}.trfR.e2{--ec:#d7353f}
 body.clavier .barre,body.clavier #trfT{display:none!important}
+#trf .tete{display:flex;justify-content:center;min-height:56px}#trf .tete .ret0{display:none}#trf .tete h1{flex:1;text-align:center;margin:0}#trf .trfM{text-align:center}
 .trfT2{margin:6px 4px -4px;font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;opacity:.6}.trfF{display:flex;gap:8px;margin:0 0 2px}.trfF button{border:0;font:inherit;font-size:14px;font-weight:600;padding:8px 14px;border-radius:14px;background:var(--vBg,var(--card));color:inherit;cursor:pointer;box-shadow:inset 0 0 0 .5px var(--vBord,transparent)}.trfF [aria-pressed=true]{background:#1a1713;color:#fff}.nuit .trfF [aria-pressed=true]{background:#f3efe6;color:#1a1713}
 /* pas de sélection de texte ni de reflet bleu quand on touche les boutons et les cartes */
 button,[role=tab],.barre,#trfT,.trfR,.trfBan,.trfGa,.trfF,#trfS,.pages{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
@@ -1066,7 +1067,7 @@ html body .bvn{background-color:var(--vBg)!important}
 </main>
 <dialog id="traj" class="traj"></dialog>
 <main class="w" id="trf" hidden>
- <div class="tete"><button class="rond ret0" type="button" aria-label="Retour"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Trafic</h1><button class="rond" type="button" id="trfR" aria-label="Rechercher un train ou une gare"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button></div>
+ <div class="tete"><button class="rond ret0" type="button" aria-label="Retour"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Trafic</h1></div>
  <p class="trfM" id="trfM">Chargement du trafic…</p>
  <div class="trfT" id="trfT" role="tablist" aria-label="Affichage"><button type="button" role="tab" data-v="g" aria-selected="true">Général</button><button type="button" role="tab" data-v="t" aria-selected="false">TGV</button><button type="button" role="tab" data-v="r" aria-selected="false">Régions</button></div>
  <div class="trfC"><svg id="trfS" role="img" aria-label="Carte du trafic par région"></svg></div>
@@ -2036,8 +2037,8 @@ let LGV=null,trfV='g',trfP=30;const litTrafic=async()=>{if(!TRF||Date.now()-trfA
  const R=TRF.regions||{},E=['Normal','Perturbé','Interrompu'],pl=(n,m)=>`${n} ${m}${n>1?'s':''}`,TY={tgv:'TGV',ic:'Intercités',ter:'TER'};
  const trfGT=trfV=='t'?'tgv':'',G=Object.entries(TRF.gares||{}).map(([u,o])=>{const n=trfGT?(o.c[trfGT]||0):Object.values(o.c).reduce((a,b)=>a+b,0),e=(trfGT?o.r.includes(trfGT):o.r.length)?2:n?1:0;return{u,...o,nb:n,e}}).filter(o=>o.e).sort((a,b)=>b.e-a.e||b.nb-a.nb);
  svg.classList.toggle('vG',trfV!='r');
- const LE=Object.fromEntries((TRF.lgv||[]).map(o=>[o.id,o])),LL=LGV.map(l=>({...l,o:LE[l.id]||{e:0,trains:0,msg:[]}}));
- $('trfL').innerHTML=trfV!='r'?LL.slice().sort((a,b)=>a.o.e-b.o.e).map(l=>`<path data-l="${l.id}" class="e${l.o.e}" d="${l.p.map(a=>'M'+a.map(q=>P(q).map(v=>v.toFixed(0)).join(' ')).join('L')).join('')}"><title>${esc(l.n)}</title></path>`).join(''):'';
+ const LE=Object.fromEntries(((trfV=='g'&&TRF.lgvTous)||TRF.lgv||[]).map(o=>[o.id,o])),LL=LGV.map(l=>({...l,o:LE[l.id]||{e:0,trains:0,msg:[]}}));
+ $('trfL').innerHTML=trfV!='r'?LL.filter(l=>trfV=='t'||l.o.e).slice().sort((a,b)=>a.o.e-b.o.e).map(l=>`<path data-l="${l.id}" class="e${l.o.e}" d="${l.p.map(a=>'M'+a.map(q=>P(q).map(v=>v.toFixed(0)).join(' ')).join('L')).join('')}"><title>${esc(l.n)}</title></path>`).join(''):'';
  for(const p of svg.querySelectorAll(':scope>path')){const o=R[p.dataset.c];p.setAttribute('class','e'+(o?.e||0))}
  $('trfG').innerHTML=trfV!='r'?G.slice().reverse().map(o=>{const[x,y]=P([o.x,o.y]);return`<circle data-u="${o.u}" class="e${o.e}" cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${o.e>1?12:8}"><title>${esc(o.n)}</title></circle>`}).join(''):'';
  const t=new Date(TRF.maj);$('trfM').textContent=`Mis à jour à ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}${TRF.source=='aorus'?' · en direct':' · alertes SNCF'}`;
@@ -2056,7 +2057,7 @@ function trfAvenir(){const a=TRF?.avenir||[],d=$('trfD'),o=d.querySelector('.trf
 $('trfD').onclick=e=>{const g=e.target.closest('[data-u]');if(g){va(g.dataset.u);return}const tb=e.target.closest('[data-t]');if(tb){va('train-'+tb.dataset.t);return}const k=e.target.closest('.trfR[data-c]');if(k&&!e.target.closest('a')){k.classList.toggle('ouv');return}if(e.target.closest('.trfPlus')){trfP+=30;trafic()}};
 setInterval(()=>{if(!$('trf').hidden)trafic()},6e4);
 $('trfT').onclick=e=>{const b=e.target.closest('button');if(!b)return;trfV=b.dataset.v;trfP=30;for(const x of $('trfT').children)x.setAttribute('aria-selected',x==b);trafic()};
-$('trfR').onclick=()=>ouvreRech();
+
 function ouvreRech(){rechOuverte=true;majBarre();$('train').focus()}
 // bandeaux de trafic : sur la page d'une gare (alerte dans cette gare) et d'un train (LGV perturbée sur son trajet)
 const recente=l=>[...(l||[])].map(x=>typeof x=='string'?{t:x}:x).sort((a,b)=>(b.ts||0)-(a.ts||0))[0];

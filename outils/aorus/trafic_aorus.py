@@ -56,9 +56,10 @@ def releve():
     al = voies.lire_alertes(voies.telecharge(voies.ALERTES, essais=2), now)
     noms = json.loads((CACHE / "noms.json").read_text("utf-8"))
     r = voies.trafic_regions(noms, now, CACHE)
-    tous, parts, gares, lgv = r if len(r) == 4 else (*r, [])
+    r = list(r) + [[]] * (5 - len(r))
+    tous, parts, gares, lgv, lgv_tous = r[:5]
     maj = now.isoformat(timespec="seconds")
-    t = {"maj": maj, "regions": tous, "types": parts, "gares": gares, "lgv": lgv, "source": "aorus"}
+    t = {"maj": maj, "regions": tous, "types": parts, "gares": gares, "lgv": lgv, "lgvTous": lgv_tous, "source": "aorus"}
     if hasattr(voies, "AVENIR"):
         t["avenir"] = voies.AVENIR[:20]
     SORTIE["trafic.json"] = json.dumps(t, ensure_ascii=False, separators=(",", ":")).encode()
