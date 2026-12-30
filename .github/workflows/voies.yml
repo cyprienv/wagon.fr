@@ -1,8 +1,8 @@
 name: Voies
 on:
   schedule:
-    # secours si la chaîne du job « suivant » s'arrête : toutes les dix minutes environ, hors des minutes rondes où GitHub est chargé ; heures UTC
-    - cron: "7,17,27,37,47,57 2-23 * * *"
+    # secours de l'Aorus (qui relève le trafic chaque minute) : toutes les 30 minutes, hors des minutes rondes où GitHub est chargé ; heures UTC
+    - cron: "7,37 2-23 * * *"
   workflow_dispatch:
   push:
     branches: [main]
@@ -15,8 +15,8 @@ jobs:
       group: voies
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - name: Relever les voies
@@ -40,7 +40,7 @@ jobs:
           git commit -q -m "Relevé"
           git push -q --force "$DEPOT" donnees
 
-  # Le minuteur de GitHub n'est pas fiable : chaque relevé attend dix minutes puis lance le suivant.
+  # Le minuteur de GitHub n'est pas fiable : chaque relevé attend 25 minutes puis lance le suivant.
   # Pour tout arrêter : onglet Actions > Voies > ... > Disable workflow
   suivant:
     needs: releve
@@ -58,7 +58,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TZ: Europe/Paris
         run: |
-          attente=560
+          attente=1500
           h=$(date +%-H)
           # pause de 1 h à 4 h 30, presque aucun train ne circule
           if [ "$h" -ge 1 ] && [ "$(date +%H%M)" -lt 0430 ]; then attente=$(( $(date -d '04:30' +%s) - $(date +%s) )); fi

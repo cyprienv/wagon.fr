@@ -8,7 +8,7 @@ Les trains en direct : départs et arrivées de chaque gare avec leur voie, le s
 - `img/` : icônes et logos
 - `rames/`, `quais/`, `polices/` : dessins des trains, pictos de quai, polices
 - `geo/` : contours des régions et tracés des LGV (page Trafic)
-- `outils/voies.py` : horaires du jour, alertes SNCF et carte du trafic, lancé par `.github/workflows/voies.yml` toutes les 10 minutes environ
+- `outils/voies.py` : horaires du jour, alertes SNCF et carte du trafic, lancé par `.github/workflows/voies.yml` toutes les 30 minutes environ (secours de l’Aorus)
 - `outils/aorus/` : la même carte du trafic, chaque minute, sur l'Aorus
 - `Wagon.apk` : l'appli Android
 - branche `donnees` : créée toute seule par le relevé (horaires, trajets, alertes, trafic)

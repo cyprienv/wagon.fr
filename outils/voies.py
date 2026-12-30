@@ -633,11 +633,12 @@ def main(dossier):
 
     # les horaires théoriques sont refaits une fois par jour
     demi = auj.isoformat()  # horaires théoriques : une fois par jour suffit
-    plan = lire(dossier / "horaires.json", {"fait": "", "trains": []})
-    if plan["fait"] != demi or not (dossier / "marques.json").exists() or not (dossier / "trajets").exists():
+    plan = lire(dossier / "horaires.json", {"fait": ""})
+    # ("trains" : ancien format, avec les passages des 8 gares de la prédiction de quai, refait une fois)
+    if plan["fait"] != demi or "trains" in plan or not (dossier / "marques.json").exists() or not (dossier / "trajets").exists():
         try:
             trains, noms, marques, trajets = lire_horaires(telecharge(HORAIRES), auj)
-            if not trains:
+            if not any(trajets.values()):
                 raise ValueError("aucun train trouvé")
             # trains des autres compagnies : seulement les numéros que la SNCF n'utilise pas ce jour-là
             for url, m in AUTRES:
@@ -666,8 +667,11 @@ def main(dossier):
                     print(m, ":", ajout, "trains ajoutés")
                 except Exception as e:  # une compagnie qui ne répond pas ne bloque rien
                     print("::warning::", m, "non lu :", repr(e))
-            plan = {"fait": demi, "trains": trains}
+            plan = {"fait": demi}
             ecrire(dossier / "horaires.json", plan)
+            # noms et positions : gares SNCF et arrêts où passent vraiment les trains (sans les milliers d'arrêts de bus suisses)
+            servis = {x[0] for tr in trajets.values() for arr in tr.values() for x in arr}
+            noms = {k: v for k, v in noms.items() if k.startswith("87") or k in servis}
             ecrire(dossier / "noms.json", noms)
             ecrire(dossier / "marques.json", marques)
             # trajets rangés par les deux derniers chiffres du numéro : un petit fichier à lire par train
@@ -678,7 +682,7 @@ def main(dossier):
                     paquets[int(n) % 100].setdefault(jour, {})[n] = arr
             for k in range(100):
                 ecrire(dossier / "trajets" / f"{k:02d}.json", paquets.get(k, {}))
-            print(len(trains), "passages aux horaires")
+            print(sum(len(t) for t in trajets.values()), "trajets,", len(noms), "gares")
         except Exception as e:  # les horaires ne doivent jamais bloquer le relevé des voies
             print("Horaires non mis à jour :", repr(e))
     # motifs des retards : jamais bloquant pour le relevé des voies
