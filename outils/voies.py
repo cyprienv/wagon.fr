@@ -22,7 +22,8 @@ GARES = {
 }
 VERS = {u: g for g, (_, uics) in GARES.items() for u in uics}
 HORAIRES = "https://eu.ftp.opendatasoft.com/sncf/plandata/Export_OpenData_SNCF_GTFS_NewTripId.zip"
-ALERTES = "https://proxy.transport.data.gouv.fr/resource/sncf-gtfs-rt-service-alerts"  # motifs des retards et suppressions (GTFS-RT Service Alerts)
+ALERTES = "https://proxy.transport.data.gouv.fr/resource/sncf-gtfs-rt-service-alerts"
+TEMPS_REEL = "https://proxy.transport.data.gouv.fr/resource/sncf-gtfs-rt-trip-updates"  # trains et arrêts supprimés (GTFS-RT Trip Updates)  # motifs des retards et suppressions (GTFS-RT Service Alerts)
 # autres compagnies (horaires théoriques ouverts, transport.data.gouv.fr, Licence Ouverte 2.0)
 AUTRES = [
     ("https://integration-storage.dm.eurostar.com/gtfs-prod/gtfs_static_commercial_v2.zip", "Eurostar"),
@@ -276,6 +277,49 @@ def lire_alertes(b, now):
     return out
 
 
+def lire_suppressions(b):
+    """Trains supprimés du flux temps réel : {n: {"tout": supprimé en entier, "saute": arrêts supprimés, "arrets": gares, "h": (début, fin) en minutes}}."""
+    out = {}
+    for f, ent in _pb(b):
+        if f != 2:
+            continue
+        tu = next((v for ff, v in _pb(ent) if ff == 3), None)
+        if tu is None:
+            continue
+        champs = _pb(tu)
+        trip = next((v for ff, v in champs if ff == 1), None)
+        if trip is None:
+            continue
+        td = _pb(trip)
+        tid = next((v for ff, v in td if ff == 1 and isinstance(v, bytes)), b"").decode("utf-8", "replace")
+        m = re.search(r"(?:OCE)?SN(\d{2,6})|^(\d{2,6})(?:F|:|$)", tid)
+        if not m:
+            continue
+        n = str(int(m.group(1) or m.group(2)))
+        etat = next((v for ff, v in td if ff == 4 and isinstance(v, int)), 0)
+        arrets, saute, heures = [], set(), []
+        for ff, v in champs:
+            if ff != 2:
+                continue
+            st = _pb(v)
+            u = next((re.search(r"(\d{8})$", x.decode("utf-8", "replace")) for f2, x in st if f2 == 4 and isinstance(x, bytes)), None)
+            u = u.group(1) if u else None
+            if u:
+                arrets.append(u)
+                if any(f2 == 5 and x == 1 for f2, x in st):  # arrêt supprimé (SKIPPED)
+                    saute.add(u)
+            for f2, x in st:
+                if f2 in (2, 3) and isinstance(x, bytes):  # heure d'arrivée / de départ
+                    t = next((y for f3, y in _pb(x) if f3 == 2 and isinstance(y, int)), 0)
+                    if t:
+                        d = datetime.fromtimestamp(t, PARIS)
+                        heures.append(d.hour * 60 + d.minute)
+        tout = etat in (3, 6) or (bool(arrets) and len(saute) >= len(set(arrets)))  # CANCELED / DELETED, ou tous les arrêts sautés
+        if tout or saute:
+            out[n] = {"tout": tout, "saute": saute, "arrets": arrets, "h": (min(heures), max(heures)) if heures else None}
+    return out
+
+
 # ---------- carte du trafic : état par région ----------
 def _dans(x, y, anneau):
     c = False
@@ -287,7 +331,7 @@ def _dans(x, y, anneau):
 
 
 def trafic_regions(noms, now, dossier=None):
-    """Vert : rien de signalé ; orange : perturbations (trains en retard ou supprimés, trafic perturbé) ; rouge : circulation interrompue."""
+    """Vert : rien de signalé ; orange : perturbations (trains en retard ou supprimés, trafic perturbé) ; rouge : circulation interrompue ou au moins 40 % des trains supprimés."""
     regions = json.loads((GEO / "regions.json").read_text())
     def region(u):
         g = noms.get(u)
@@ -409,6 +453,65 @@ def trafic_regions(noms, now, dossier=None):
                     o["e"] = 2
                 if a["l"] or a["r"]:
                     note(o, a, a["n"])
+    # trains supprimés (flux temps réel) : rouge si une bonne partie des trains prévus dans les 2 h ne roulent pas
+    supp = {}
+    try:
+        supp = lire_suppressions(telecharge(TEMPS_REEL, essais=2))
+        print(sum(x["tout"] for x in supp.values()), "trains supprimés,", sum(not x["tout"] for x in supp.values()), "avec des arrêts supprimés")
+    except Exception as e:
+        print("::warning::Suppressions non lues :", repr(e))
+    for n, x in supp.items():  # un train absent des horaires du jour : ses arrêts et heures viennent du temps réel
+        if n not in arrets and x["arrets"]:
+            arrets[n] = x["arrets"]
+        if n not in horaire and x["h"]:
+            horaire[n] = x["h"]
+    fen = [n for n, (d, f) in horaire.items() if d - 120 <= mn <= f and n in arrets]
+    supprime = lambda n, u=None: n in supp and (supp[n]["tout"] or (u is not None and u in supp[n]["saute"]))
+    heure_now, ts_now = now.strftime("%H:%M"), int(now.timestamp())
+    def bilan(o, prevus, sup, rouge=.4):
+        """Ajoute le bilan des suppressions à une carte : orange dès 3 trains (ou 10 %), rouge à partir de 40 %."""
+        p, s_ = len(prevus), len(sup)
+        if not s_:
+            return
+        if s_ >= 3 and s_ >= rouge * p:
+            o["e"] = 2
+        elif s_ >= 3 or s_ >= .1 * p:
+            o["e"] = max(o["e"], 1)
+        else:
+            return
+        o["msg"].insert(0, {"t": f"{s_} train{'s' if s_ > 1 else ''} supprimé{'s' if s_ > 1 else ''} sur {p} prévu{'s' if p > 1 else ''} dans les 2 h.",
+                            "m": "Trains supprimés", "r": o["e"] == 2, "h": heure_now, "ts": ts_now, "n": sorted(sup, key=int)[:12]})
+        o["lignes"] = o.get("lignes", 0) + 1
+    # gares
+    par_gare = defaultdict(list)
+    for n in fen:
+        for u in set(arrets[n]):
+            par_gare[u].append(n)
+    for u, ns in par_gare.items():
+        sup = [n for n in ns if supprime(n, u)]
+        if len(sup) < 2 or u not in noms or len(noms[u]) < 3:
+            continue
+        o = gares.setdefault(u, {"n": noms[u][0], "y": noms[u][1], "x": noms[u][2], "e": 0, "c": defaultdict(set), "r": set(), "m": []})
+        for n in sup:
+            o["c"][cat(n)].add(n)
+        if len(sup) >= .4 * len(ns):
+            o["r"].update(cat(n) for n in sup)
+        o["m"].insert(0, {"t": f"{len(sup)} trains supprimés sur {len(ns)} prévus dans les 2 h.", "m": "Trains supprimés", "r": len(sup) >= .4 * len(ns), "h": heure_now, "ts": ts_now})
+        del o["m"][4:]
+    # régions (tous trains, puis par type)
+    dans = defaultdict(set)
+    for n in fen:
+        for u in set(arrets[n]):
+            x = reg(u)
+            if x:
+                dans[x].add(n)
+    for c, ns in dans.items():
+        if c not in out:
+            continue
+        bilan(out[c], ns, {n for n in ns if supprime(n)})
+        for k in parts:
+            nk = {n for n in ns if cat(n) == k}
+            bilan(parts[k][c], nk, {n for n in nk if supprime(n)})
     for groupe in (out, *parts.values()):
         for c, o in groupe.items():
             if o["e"] < 2 and (o["lignes"] or len(o["trains"]) >= 3):
@@ -443,6 +546,11 @@ def trafic_regions(noms, now, dossier=None):
                         if a["t"] not in [m["t"] for m in o["msg"]]:
                             o["lignes"] += 1
                         note(o, a, ns)
+                if tgv:
+                    ns = {n for n in fen if cat(n) == "tgv" and A & set(arrets[n]) and B & set(arrets[n])}
+                else:
+                    ns = {n for n in fen if B & set(arrets[n]) and len((A | B) & set(arrets[n])) >= 2}
+                bilan(o, ns, {n for n in ns if supprime(n)})
                 if o["e"] < 2 and (o["lignes"] or len(o["trains"]) >= 3):
                     o["e"] = 1
                 o["trains"] = len(o["trains"])
