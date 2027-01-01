@@ -978,7 +978,7 @@ html.nuit body .fi .l1 .etq>span:not(.umT):not(.ret){background:#f6dde4!importan
 #trfS{display:block;width:100%;height:auto;max-height:62vh}#trfS path{stroke:var(--card);stroke-width:4;stroke-linejoin:round;cursor:pointer;transition:fill .4s}
 #trfS .e0,.trfE.e0,.trfS .e0 i,.trfGa i.e0{fill:#3e9d5f;background:#3e9d5f}#trfS .e1,.trfE.e1,.trfS .e1 i,.trfGa i.e1{fill:#f0962c;background:#f0962c}#trfS .e2,.trfE.e2,.trfS .e2 i,.trfGa i.e2{fill:#d7353f;background:#d7353f}
 #trfS.vG>path{fill:var(--bg)!important;stroke:var(--gris);stroke-width:2;stroke-opacity:.35;cursor:default}#trfL path{fill:none!important;stroke-width:14;stroke-linecap:round;stroke-linejoin:round;cursor:pointer}#trfL .e0{stroke:#3e9d5f}#trfL .e1{stroke:#f0962c}#trfL .e2{stroke:#d7353f}.trfH b small{display:block;font-size:13px;font-weight:450;opacity:.6;margin-top:2px}
-#trfS circle{stroke:var(--card);stroke-width:3;cursor:pointer}#trfL path.rz{stroke:#3e9d5f;stroke-width:2.2;opacity:.55;cursor:default}#trfL path.rf{stroke-width:4.5}
+#trfS circle{stroke:var(--card);stroke-width:3;cursor:pointer}#trfL path.rz{stroke:#3e9d5f;stroke-width:2.2;opacity:.55;cursor:default}#trfL path.rf{stroke-width:4.5}#trfL path.rt{stroke-width:3.5;opacity:.9}
 .trfT{display:flex;gap:4px;padding:4px;margin:0 0 14px;background:var(--card);border-radius:20px;box-shadow:0 3px 14px #14161c14}.trfT button{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;min-width:0;border:0;background:none;color:inherit;font:inherit;font-size:15px;font-weight:550;padding:9px 0;border-radius:16px;cursor:pointer;transition:background .25s,color .25s}.trfT [aria-selected=true]{background:#1a1713;color:#fff}.nuit .trfT [aria-selected=true]{background:#f3efe6;color:#1a1713}
 .trfV{margin:14px 0}
 .trfS{display:flex;gap:10px;margin:14px 0 0}.trfS div{flex:1;background:var(--card);border-radius:20px;padding:12px 14px;box-shadow:0 3px 14px #14161c14;display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:8px}.trfS i{width:10px;height:10px;border-radius:50%}.trfS b{font-size:24px;font-weight:600;line-height:1.1}.trfS span{grid-column:1/-1;font-size:13px;opacity:.7}
@@ -2042,9 +2042,17 @@ let LGV=null,trfV='g',trfP=30;const litTrafic=async()=>{if(!TRF||Date.now()-trfA
  let rfn=null;if(trfV!='r')try{rfn=await litRFNT()}catch{}
  if(rfn){// toutes les lignes du réseau ; une ligne prend la couleur des gares en difficulté qu'elle dessert (à ~5 km)
   const grille=new Map(),cle=(x,y)=>Math.floor(x/10)+','+Math.floor(y/10);for(const o of G){const[x,y]=P([o.x,o.y]),c=cle(x,y);if(!grille.has(c))grille.set(c,[]);grille.get(c).push([x,y,o.e])}
-  const d=['','',''];for(const{l}of rfn){const q=l.map(P);let e=0;for(const[x,y]of q){const gx=Math.floor(x/10),gy=Math.floor(y/10);for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const g of grille.get((gx+i)+','+(gy+j))||[])if(g[2]>e&&Math.hypot(g[0]-x,g[1]-y)<6)e=g[2];if(e==2)break}
+  const d=['','',''];
+  if(trfV=='t'){// onglet TGV : seulement les voies qu'empruntent les TGV (tracé officiel), couleur de l'axe TGV le plus proche
+   const ax=new Map(),pose=(x,y,e)=>{const c=Math.floor(x/12)+','+Math.floor(y/12);if(!ax.has(c))ax.set(c,[]);ax.get(c).push([x,y,e])};
+   for(const L of LL)for(const a of L.p){const q=a.map(P);for(let i=1;i<q.length;i++){const[x1,y1]=q[i-1],[x2,y2]=q[i],n=Math.ceil(Math.hypot(x2-x1,y2-y1)/4);for(let k=0;k<=n;k++)pose(x1+(x2-x1)*k/n,y1+(y2-y1)*k/n,L.o.e)}}
+   const proche=(x,y,r)=>{let b=null,bd=r;const gx=Math.floor(x/12),gy=Math.floor(y/12),w=Math.ceil(r/12);for(let i=-w;i<=w;i++)for(let j=-w;j<=w;j++)for(const p of ax.get((gx+i)+','+(gy+j))||[]){const dd=Math.hypot(p[0]-x,p[1]-y);if(dd<bd){bd=dd;b=p}}return b};
+   for(const{t,l}of rfn){const q=l.map(P),r=t==2?40:10,pr=q.map(([x,y])=>proche(x,y,r)),ok=pr.filter(Boolean);if(!ok.length||(t!=2&&ok.length<.6*q.length))continue;
+    const e=Math.max(...ok.map(p=>p[2]));d[e]+='M'+q.map(p=>p[0].toFixed(0)+' '+p[1].toFixed(0)).join('L')}
+   $('trfL').innerHTML=`<path class="rz rt" d="${d[0]}"/><path class="e1 rf" d="${d[1]}"/><path class="e2 rf" d="${d[2]}"/>`}else{
+  for(const{l}of rfn){const q=l.map(P);let e=0;for(const[x,y]of q){const gx=Math.floor(x/10),gy=Math.floor(y/10);for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const g of grille.get((gx+i)+','+(gy+j))||[])if(g[2]>e&&Math.hypot(g[0]-x,g[1]-y)<6)e=g[2];if(e==2)break}
    d[e]+='M'+q.map(p=>p[0].toFixed(0)+' '+p[1].toFixed(0)).join('L')}
-  $('trfL').innerHTML=`<path class="rz" d="${d[0]}"/><path class="e1 rf" d="${d[1]}"/><path class="e2 rf" d="${d[2]}"/>`}else
+  $('trfL').innerHTML=`<path class="rz" d="${d[0]}"/><path class="e1 rf" d="${d[1]}"/><path class="e2 rf" d="${d[2]}"/>`}}else
  $('trfL').innerHTML=trfV!='r'?LL.filter(l=>trfV=='t'||l.o.e).slice().sort((a,b)=>a.o.e-b.o.e).map(l=>`<path data-l="${l.id}" class="e${l.o.e}" d="${l.p.map(a=>'M'+a.map(q=>P(q).map(v=>v.toFixed(0)).join(' ')).join('L')).join('')}"><title>${esc(l.n)}</title></path>`).join(''):'';
  for(const p of svg.querySelectorAll(':scope>path')){const o=R[p.dataset.c];p.setAttribute('class','e'+(o?.e||0))}
  $('trfG').innerHTML=trfV!='r'&&!rfn?G.slice().reverse().map(o=>{const[x,y]=P([o.x,o.y]);return`<circle data-u="${o.u}" class="e${o.e}" cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${o.e>1?12:8}"><title>${esc(o.n)}</title></circle>`}).join(''):'';
